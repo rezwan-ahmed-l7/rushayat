@@ -51,6 +51,22 @@ const products = [
   { name: "Elegant Hand Bag", price: "৳1,850", oldPrice: "", loves: "21", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=88" },
 ];
 
+
+function RushayatLogo({ footer = false }: { footer?: boolean }) {
+  return (
+    <span className={"rushayat-logo" + (footer ? " footer-rushayat-logo" : "")}>
+      <span className="rushayat-wordmark">Rushayat</span>
+      <svg className="rushayat-leafmark" viewBox="0 0 64 58" aria-hidden="true">
+        <path d="M10 51C22 39 34 25 51 8" />
+        <path d="M20 39C14 35 12 29 15 23C22 24 26 29 25 34" />
+        <path d="M29 30C25 24 26 18 31 14C37 18 38 24 34 29" />
+        <path d="M39 20C37 14 40 9 46 6C50 12 48 17 43 21" />
+        <path d="M14 45C9 44 5 40 5 35C11 34 16 38 18 43" />
+      </svg>
+    </span>
+  );
+}
+
 function ProductCard({ product }: { product: (typeof products)[number] }) {
   return (
     <article className="product-card">
@@ -94,8 +110,8 @@ export default function HomePageContent() {
 
       <header className="site-header">
         <div className="site-shell header-inner">
-          <Link className="brand" href="/">
-            <span className="brand-name">Rushayat</span><span className="brand-mark" aria-hidden="true">❧</span>
+          <Link className="brand" href="/" aria-label="Rushayat home">
+            <RushayatLogo />
             <span className="brand-tagline">FASHION · BEAUTY · ACCESSORIES</span>
           </Link>
 
@@ -120,17 +136,17 @@ export default function HomePageContent() {
       <section className="hero">
         <div className="site-shell hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow">Designed for you,</p>
+            <p className="hero-kicker">Designed for you,</p>
             <h1>Made to <em>Shine</em></h1>
-            <p className="hero-description">Jewelry, beauty &amp; accessories<br />to complete your every look.</p>
+            <p className="hero-description">Timeless jewelry, beauty &amp; accessories<br />that celebrate your elegance every day.</p>
             <div className="hero-buttons">
               <Link className="button button-primary" href="/shop">Shop Now</Link>
               <Link className="text-link" href="/shop">Explore Collections <Icon name="arrow" size={17} /></Link>
             </div>
             <div className="trust-row">
-              <div><Icon name="shield" size={21} /><span><strong>Handpicked</strong><small>Curated with care</small></span></div>
-              <div><Icon name="chat" size={21} /><span><strong>Chat Before You Pay</strong><small>Ask, bargain &amp; confirm</small></span></div>
-              <div><Icon name="truck" size={21} /><span><strong>Trusted Delivery</strong><small>CarryBee delivery</small></span></div>
+              <div><Icon name="shield" size={21} /><span><strong>Handpicked Quality</strong><small>Premium materials</small></span></div>
+              <div><Icon name="chat" size={21} /><span><strong>Chat Before You Pay</strong><small>Ask, confirm &amp; decide</small></span></div>
+              <div><Icon name="truck" size={21} /><span><strong>Flexible Delivery</strong><small>Across Bangladesh</small></span></div>
             </div>
           </div>
           <div className="hero-image">
@@ -171,15 +187,15 @@ export default function HomePageContent() {
             <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=88" alt="Woman wearing elegant jewelry" />
             <div className="collection-copy">
               <p className="eyebrow">New collection</p><h2>Elegance in Every Detail</h2>
-              <p>Discover pieces that make everyday moments feel a little more special.</p>
+              <p>Discover timeless pieces that elevate your everyday.</p>
               <Link className="button button-primary" href="/shop">Explore Now</Link>
             </div>
           </div>
           <div className="service-panel">
-            <ServiceItem icon="chat" title="Chat Before You Pay" description="Ask questions, confirm availability and agree on your order." />
-            <ServiceItem icon="truck" title="Flexible Delivery" description="Delivery options and charges depend on your location." />
-            <ServiceItem icon="shield" title="Manual Payment Check" description="Payment proof is reviewed before your order is processed." />
-            <ServiceItem icon="heart" title="Made for You" description="Save favorites and discover pieces picked around your interests." />
+            <ServiceItem icon="shield" title="Handpicked Quality" description="Premium & carefully selected pieces." />
+            <ServiceItem icon="chat" title="Chat Before You Pay" description="Ask, confirm, then order." />
+            <ServiceItem icon="truck" title="Flexible Delivery" description="Delivery options based on your location." />
+            <ServiceItem icon="heart" title="Dedicated Support" description="We’re here to help." />
           </div>
         </div>
       </section>
@@ -195,7 +211,7 @@ export default function HomePageContent() {
       <footer className="site-footer">
         <div className="site-shell footer-grid">
           <div className="footer-brand">
-            <Link className="brand footer-logo" href="/"><span className="brand-name">Rushayat</span><span className="brand-mark">❧</span></Link>
+            <Link className="brand footer-logo" href="/"><RushayatLogo footer /></Link>
             <p>Your one-stop destination for jewelry, beauty &amp; accessories.<br />Made with love, just for you.</p>
             <div className="footer-socials"><a href="#" aria-label="Facebook">f</a><a href="https://instagram.com" aria-label="Instagram">◎</a><a href="#" aria-label="TikTok">♪</a></div>
           </div>
