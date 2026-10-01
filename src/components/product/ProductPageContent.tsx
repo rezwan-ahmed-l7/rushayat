@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatBDT, getProduct, products } from "@/lib/catalog";
+import { readCart, writeCart } from "@/lib/cart";
 
 export default function ProductPageContent({ slug }: { slug: string }) {
   const product = getProduct(slug);
@@ -12,11 +13,11 @@ export default function ProductPageContent({ slug }: { slug: string }) {
   if (!product) return <main className="not-found-page"><div><p className="eyebrow">Rushayat</p><h1>Piece not found</h1><p>We could not find that product.</p><Link className="button button-primary" href="/shop">Back to Shop</Link></div></main>;
 
   const addToCart = () => {
-    const raw = localStorage.getItem("rushayat-cart");
-    const cart: Array<{slug:string;quantity:number}> = raw ? JSON.parse(raw) : [];
-    const existing = cart.find(item=>item.slug===product.slug);
-    if (existing) existing.quantity += quantity; else cart.push({slug:product.slug,quantity});
-    localStorage.setItem("rushayat-cart", JSON.stringify(cart));
+    const cart = readCart();
+    const existing = cart.find((item) => item.slug === product.slug);
+    if (existing) existing.quantity += quantity;
+    else cart.push({ slug: product.slug, quantity });
+    writeCart(cart);
     setAdded(true);
   };
 
