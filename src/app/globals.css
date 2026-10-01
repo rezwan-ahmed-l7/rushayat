@@ -14,7 +14,7 @@
 
 * { box-sizing: border-box; }
 html { background: var(--cream); scroll-behavior: smooth; }
-body { margin: 0; min-height: 100vh; background: var(--cream); color: var(--brown); font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100vh; background: var(--cream); color: var(--brown); font-family: "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button { color: inherit; }
@@ -29,7 +29,7 @@ img { display: block; max-width: 100%; }
 .site-header { background: rgba(252,250,247,.97); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); }
 .header-inner { min-height: 94px; display: flex; align-items: center; gap: 50px; }
 .brand { position: relative; width: 190px; flex: 0 0 190px; display: inline-flex; flex-direction: column; }
-.brand-name { font-family: Georgia,"Times New Roman",serif; font-size: 31px; line-height: .95; letter-spacing: -.045em; }
+ .brand-name { font-family: Georgia,"Times New Roman",serif; font-size: 31px; line-height: .95; letter-spacing: -.045em; }
 .brand-mark { position: absolute; left: 107px; top: -3px; color: var(--taupe); font-size: 25px; transform: rotate(-18deg); }
 .brand-tagline { margin-top: 9px; font-size: 7px; letter-spacing: .14em; color: var(--brown-soft); }
 
@@ -159,9 +159,9 @@ img { display: block; max-width: 100%; }
   .announcement-inner { grid-template-columns:1fr; min-height:34px; text-align:center; }
   .announcement-inner>span:nth-child(2),.announcement-links { display:none; }
   .header-inner { min-height:75px; }
-  .brand { width:165px; flex-basis:165px; }
-  .brand-name { font-size:27px; }
-  .brand-mark { left:94px; }
+   .brand { width:200px; flex-basis:200px; }
+   .rushayat-wordmark { font-size:32px; } .rushayat-leafmark { width:40px; height:36px; }
+   .brand-mark { left:94px; }
   .desktop-nav { display:none; position:absolute; left:0; right:0; top:75px; padding:12px 20px 20px; background:var(--paper); border-bottom:1px solid var(--line); flex-direction:column; align-items:stretch; gap:0; }
   .desktop-nav.mobile-open { display:flex; }
   .desktop-nav a { padding:15px 0; border-bottom:1px solid var(--line); }
@@ -185,7 +185,7 @@ img { display: block; max-width: 100%; }
   .brand-tagline { font-size:6px; }
   .header-actions { gap:7px; }
   .hero-image { min-height:300px; }
-  .hero h1 { font-size:49px; }
+   .hero h1 { font-size:49px; }
   .hero-buttons { gap:18px; }
   .trust-row { grid-template-columns:1fr; gap:13px; }
   .section { padding:42px 0; }
