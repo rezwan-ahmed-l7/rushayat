@@ -334,7 +334,19 @@ create policy order_items_customer_select on public.order_items for select to au
 create policy order_items_admin on public.order_items for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
 create policy payments_customer_select on public.payments for select to authenticated using(order_id in(select o.id from public.orders o join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
-create policy payments_customer_insert on public.payments for insert to authenticated with check(order_id in(select o.id from public.orders o join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
+create policy payments_customer_insert on public.payments
+for insert to authenticated
+with check (
+  payment_status = 'PENDING'
+  and verified_by is null
+  and verified_at is null
+  and order_id in (
+    select o.id
+    from public.orders o
+    join public.customer_profiles cp on cp.id=o.customer_id
+    where cp.id=auth.uid()
+  )
+);
 create policy payments_admin on public.payments for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy proofs_customer_select on public.payment_proofs for select to authenticated using(payment_id in(select p.id from public.payments p join public.orders o on o.id=p.order_id join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
 create policy proofs_customer_insert on public.payment_proofs for insert to authenticated with check(payment_id in(select p.id from public.payments p join public.orders o on o.id=p.order_id join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
