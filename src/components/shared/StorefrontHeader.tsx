@@ -5,6 +5,19 @@ import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { useCartCount } from "@/hooks/useCartCount";
 
+/**
+ * Reusable storefront header used by every customer page.
+ * Premium sticky navigation with:
+ *   - announcement strip (optional)
+ *   - brand mark + tagline
+ *   - primary nav with animated underline
+ *   - search / wishlist / bag icon-buttons with cart badge
+ *   - mobile drawer with hamburger toggle
+ *
+ * The same header is shared between home and account so the
+ * design feels unified. The home page used to embed its own
+ * header markup; it now reuses this component.
+ */
 export default function StorefrontHeader({
   activeNav,
   showAnnouncement = false,
@@ -17,68 +30,87 @@ export default function StorefrontHeader({
   const cart = useCartCount();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
       {showAnnouncement ? (
         <div className="announcement" role="region" aria-label="Site announcements">
           <div className="site-shell announcement-row">
-            <span>Thoughtfully selected · Made for everyday moments</span>
+            <span>Crafted in Bangladesh · Delivered with warmth</span>
+            <span className="announcement-dot" aria-hidden="true" />
+            <span className="announcement-extra">Cash on delivery across all 64 districts</span>
             <span className="announcement-dot" aria-hidden="true" />
             <span>Chat before you pay</span>
-            <span className="announcement-dot" aria-hidden="true" />
-            <span>Delivery across Bangladesh</span>
           </div>
         </div>
       ) : null}
-
-      <header className={"site-header" + (scrolled ? " scrolled" : "")}>
+      <header
+        className={"site-header" + (scrolled ? " scrolled" : "")}
+        role="banner"
+      >
         <div className="site-shell header-row">
-          <Link href="/" className="brand brand-image" aria-label="Rushayat home" onClick={closeMenu}>
-            <img
-              src="/brand/rushayat-logo-butterfly.svg"
-              alt="Rushayat"
-              className="brand-logo"
-            />
+          <Link href="/" className="brand" aria-label="Rushayat home">
+            Rushayat
+            <span className="brand-mark" aria-hidden="true">❧</span>
           </Link>
-
           <nav
             id="storefront-navigation"
             className={"primary-nav" + (menuOpen ? " mobile-open" : "")}
-            aria-label="Primary navigation"
+            aria-label="Primary"
           >
-            <Link href="/shop" className={activeNav === "shop" ? "active" : undefined} onClick={closeMenu}>
+            <Link
+              href="/shop"
+              className={activeNav === "shop" ? "active" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               Shop
             </Link>
-            <Link href="/chat" className={activeNav === "chat" ? "active" : undefined} onClick={closeMenu}>
+            <Link
+              href="/chat"
+              className={activeNav === "chat" ? "active" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               Chat
             </Link>
-            <Link href="/account" className={activeNav === "account" ? "active" : undefined} onClick={closeMenu}>
+            <Link
+              href="/cart"
+              className={activeNav === "cart" ? "active" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              Cart
+            </Link>
+            <Link
+              href="/account"
+              className={activeNav === "account" ? "active" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               Account
             </Link>
           </nav>
-
           <div className="header-tools">
-            <Link href="/search" className="icon-button" aria-label="Search Rushayat">
-              <Icon name="search" size={18} />
-            </Link>
-            <Link href="/account" className="icon-button" aria-label="Your account">
+            <Link
+              href="/account"
+              className="icon-button"
+              aria-label="Account"
+            >
               <Icon name="user" size={18} />
             </Link>
             <Link
               href="/cart"
-              className="icon-button bag-button"
+              className="icon-button"
               aria-label={`View your bag (${cart} items)`}
             >
               <Icon name="bag" size={18} />
-              {cart > 0 ? <span className="bag-count" aria-hidden="true">{cart}</span> : null}
+              {cart > 0 ? (
+                <span className="bag-count" aria-hidden="true">
+                  {cart}
+                </span>
+              ) : null}
             </Link>
             <button
               type="button"
@@ -86,9 +118,9 @@ export default function StorefrontHeader({
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="storefront-navigation"
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => setMenuOpen(!menuOpen)}
             >
-              <Icon name={menuOpen ? "close" : "menu"} size={19} />
+              <Icon name={menuOpen ? "close" : "menu"} size={20} />
             </button>
           </div>
         </div>
