@@ -137,6 +137,24 @@ $$;
 revoke all on function public.is_admin(uuid) from public;
 grant execute on function public.is_admin(uuid) to authenticated;
 
+create or replace function public.is_owner(p_user_id uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.admin_users
+    where id = p_user_id
+      and role = 'OWNER'
+      and is_active = true
+  );
+$;
+
+revoke all on function public.is_owner(uuid) from public;
+grant execute on function public.is_owner(uuid) to authenticated;
+
 create trigger admin_users_updated_at
 before update on public.admin_users
 for each row execute function public.set_updated_at();
@@ -171,24 +189,8 @@ using (id = auth.uid() or public.is_admin());
 
 create policy admin_users_owner_write
 on public.admin_users for all to authenticated
-using (
-  exists (
-    select 1
-    from public.admin_users
-    where id = auth.uid()
-      and role = 'OWNER'
-      and is_active = true
-  )
-)
-with check (
-  exists (
-    select 1
-    from public.admin_users
-    where id = auth.uid()
-      and role = 'OWNER'
-      and is_active = true
-  )
-);
+using (public.is_owner())
+with check (public.is_owner());
 
 create policy admin_sessions_self_read
 on public.admin_sessions for select to authenticated
