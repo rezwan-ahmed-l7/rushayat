@@ -8,8 +8,6 @@ import ProductCard from "@/components/shared/ProductCard";
 import { categories as catalogCategories, products } from "@/lib/catalog";
 import type { Product } from "@/lib/catalog";
 
-// Curated homepage subset — single source of truth lives in
-// `@/lib/catalog`.
 const FEATURED_SLUGS = [
   "heart-locket-necklace",
   "crystal-stud-earrings",
@@ -22,10 +20,7 @@ const featuredProducts: Product[] = FEATURED_SLUGS.map(
   (slug) => products.find((product) => product.slug === slug)!,
 );
 
-// Pick the first 4 categories for the tile grid; the 1st is
-// the featured one (larger), the rest are regular.
 const categoryTiles = catalogCategories.slice(0, 5);
-const socialImages = catalogCategories.slice(0, 8);
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1500&q=90";
@@ -34,300 +29,147 @@ const EDITORIAL_IMAGE =
 
 export default function HomePageContent() {
   return (
-    <>
+    <div className="rush-home">
       <StorefrontHeader activeNav="home" showAnnouncement />
+
       <main>
-        {/* HERO — premium composition */}
-        <section className="hero hero-redesign" aria-labelledby="hero-heading">
-          <img
-            className="hero-flower-watermark"
-            src="/brand/rushayat-flower-right.svg"
-            alt=""
-            aria-hidden="true"
-          />
-          <div className="site-shell hero-grid">
-            <div className="hero-copy rise-in">
-              <span className="hero-eyebrow">Designed for you,</span>
-              <h1 id="hero-heading" className="hero-title">
-                Made to <span className="accent">Shine</span>
+        <section className="rush-home-hero" aria-labelledby="home-heading">
+          <img className="rush-home-hero-flower" src="/brand/rushayat-flower-right.svg" alt="" aria-hidden="true" />
+          <div className="site-shell rush-home-hero-grid">
+            <div className="rush-home-hero-copy">
+              <p className="rush-home-kicker">A little more you</p>
+              <h1 id="home-heading">
+                Beautiful things,
+                <em> chosen slowly.</em>
               </h1>
-              <p className="hero-lede lede">
-                A warm, human-first storefront for jewelry, beauty and
-                accessories — crafted for Bangladesh. Chat with us before
-                you pay, bargain kindly, and we will hand-pack your order
-                with care.
+              <p className="rush-home-hero-lede">
+                Jewelry, beauty and everyday finds for the moments you want
+                to make yours. Browse, ask, bargain when available, then pay
+                with confidence.
               </p>
-              <div className="hero-actions">
-                <Link className="btn btn-primary" href="/shop">
-                  Shop the collection
-                  <Icon name="arrow" size={12} />
+              <div className="rush-home-actions">
+                <Link href="/shop" className="btn btn-primary btn-lg">
+                  Explore the collection <Icon name="arrow" size={13} />
                 </Link>
-                <Link className="btn btn-secondary" href="/chat">
-                  <Icon name="chat" size={13} />
-                  Chat with us
+                <Link href="/chat" className="rush-home-text-link">
+                  <span>Talk before you buy</span><Icon name="arrow" size={12} />
                 </Link>
               </div>
-              <div className="hero-credentials">
-                <div className="item">
-                  <span className="item-icon" aria-hidden="true">
-                    <Icon name="shield" size={16} />
-                  </span>
-                  <div>
-                    <strong>Handpicked</strong>
-                    <span>Each piece curated by our small team</span>
-                  </div>
-                </div>
-                <div className="item">
-                  <span className="item-icon" aria-hidden="true">
-                    <Icon name="chat" size={16} />
-                  </span>
-                  <div>
-                    <strong>Chat before you pay</strong>
-                    <span>Ask, bargain, confirm in real time</span>
-                  </div>
-                </div>
-                <div className="item">
-                  <span className="item-icon" aria-hidden="true">
-                    <Icon name="truck" size={16} />
-                  </span>
-                  <div>
-                    <strong>Trusted delivery</strong>
-                    <span>CarryBee across all 64 districts</span>
-                  </div>
-                </div>
+              <div className="rush-home-signature">
+                <span className="rush-home-signature-line" />
+                <span>Curated in Bangladesh</span>
               </div>
             </div>
-            <div className="hero-visual rise-in" style={{ animationDelay: "120ms" }}>
-              <img
-                src={HERO_IMAGE}
-                alt="A styled jewelry arrangement on warm cream fabric"
-              />
-              <div className="hero-badge">
-                <div className="hero-badge-eyebrow">Now in stock</div>
-                <div className="hero-badge-title">Heart Locket Necklace</div>
-                <div className="hero-badge-meta">Hand-finished · 18k gold-plated</div>
+
+            <div className="rush-home-hero-art">
+              <div className="rush-home-hero-image">
+                <img src={HERO_IMAGE} alt="Jewelry arranged on warm cream fabric" />
               </div>
-              <div className="hero-decor" aria-hidden="true" />
+              <div className="rush-home-hero-note">
+                <span>01 / 03</span>
+                <strong>Everyday, but elevated.</strong>
+                <span>Pieces that feel like you.</span>
+              </div>
+              <img className="rush-home-hero-butterfly" src="/brand/rushayat-butterfly-favicon.svg" alt="" aria-hidden="true" />
             </div>
           </div>
         </section>
 
-        {/* CATEGORIES — featured tile + supporting tiles */}
-        <section className="categories-section section" aria-labelledby="categories-heading">
-          <div className="site-shell">
-            <div className="categories-intro">
-              <p className="eyebrow">Shop by category</p>
-              <h2 id="categories-heading" className="h2">
-                Find your <span className="text-italic">favourite</span>
-              </h2>
-              <p>
-                Browse our carefully curated collection, designed for the
-                moments that make a day feel a little more yours.
-              </p>
+        <section className="rush-home-category-intro">
+          <div className="site-shell rush-home-section-head">
+            <div>
+              <p className="eyebrow">Find your corner</p>
+              <h2>Shop by <em>mood.</em></h2>
             </div>
-            <div className="categories-grid">
-              {categoryTiles.map((category, idx) => (
-                <Link
-                  href={`/shop?category=${encodeURIComponent(category.name.toLowerCase())}`}
-                  className={
-                    "category-tile" + (idx === 0 ? " category-tile-featured" : "")
-                  }
-                  key={category.name}
-                >
-                  <div className="category-tile-visual">
-                    <img src={category.image} alt="" loading="lazy" />
-                  </div>
-                  <div className="category-tile-meta">
-                    <span className="category-tile-name">{category.name}</span>
-                    <span className="category-tile-arrow" aria-hidden="true">
-                      <Icon name="arrow" size={14} />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <p>Start with what catches your eye. We&apos;ll take it from there.</p>
           </div>
         </section>
 
-        {/* VALUE STRIP — 4 trust points */}
-        <section className="value-strip" aria-label="Why shop with Rushayat">
-          <div className="site-shell value-strip-grid">
-            <div className="value-strip-item">
-              <Icon name="chat" size={20} />
-              <div>
-                <strong>Chat before you pay</strong>
-                <span>Ask, bargain, confirm in real time</span>
-              </div>
-            </div>
-            <div className="value-strip-item">
-              <Icon name="truck" size={20} />
-              <div>
-                <strong>Flexible delivery</strong>
-                <span>Inside Dhaka, across Bangladesh</span>
-              </div>
-            </div>
-            <div className="value-strip-item">
-              <Icon name="shield" size={20} />
-              <div>
-                <strong>Manual payment check</strong>
-                <span>Every bKash proof is reviewed</span>
-              </div>
-            </div>
-            <div className="value-strip-item">
-              <Icon name="heart" size={20} />
-              <div>
-                <strong>Made for you</strong>
-                <span>Save favourites, get gentle nudges</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FEATURED — handpicked products */}
-        <section className="featured-section section" aria-labelledby="featured-heading">
-          <div className="site-shell">
-            <div className="featured-head">
-              <div className="featured-text">
-                <p className="eyebrow">Handpicked just for you</p>
-                <h2 id="featured-heading">
-                  A few <span className="text-italic">favourites</span>
-                </h2>
-                <p>
-                  Pieces our community has been quietly loving this month.
-                  Limited stock, made to be treasured.
-                </p>
-              </div>
-              <div className="actions">
-                <Link className="btn btn-secondary" href="/shop">
-                  See all products
-                  <Icon name="arrow" size={12} />
-                </Link>
-              </div>
-            </div>
-            <div className="product-grid">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.slug} product={product} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* EDITORIAL — story / discovery */}
-        <section className="editorial section" aria-labelledby="editorial-heading">
-          <div className="site-shell editorial-grid">
-            <div className="editorial-visual">
-              <img src={EDITORIAL_IMAGE} alt="Woman wearing elegant jewelry" loading="lazy" />
-            </div>
-            <div className="editorial-copy">
-              <p className="eyebrow">Our story</p>
-              <h2 id="editorial-heading">
-                A warmer way to <span className="text-italic">shop</span>
-              </h2>
-              <p>
-                Rushayat is a small team that believes beautiful things
-                deserve patient conversation. Chat with us about sizes,
-                materials, or to negotiate a fair price — we&apos;ll never
-                rush you.
-              </p>
-              <ul className="editorial-points">
-                <li>
-                  <Icon name="check" size={14} />
-                  <div>
-                    <strong>Honest pricing</strong>
-                    <span>No hidden markups, fair seasonal prices.</span>
-                  </div>
-                </li>
-                <li>
-                  <Icon name="check" size={14} />
-                  <div>
-                    <strong>Hand-packed with care</strong>
-                    <span>Each order is checked and wrapped by a person.</span>
-                  </div>
-                </li>
-                <li>
-                  <Icon name="check" size={14} />
-                  <div>
-                    <strong>Real people, real chat</strong>
-                    <span>No bots — you&apos;ll talk to a small team that cares.</span>
-                  </div>
-                </li>
-              </ul>
-              <Link className="btn btn-primary" href="/chat">
-                Start a conversation
-                <Icon name="arrow" size={12} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* SOCIAL — Instagram strip */}
-        <section className="value-strip" aria-labelledby="social-heading" style={{ borderTop: 0 }}>
-          <div className="site-shell" style={{ padding: "40px 0 56px" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 16,
-                marginBottom: 20,
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <p className="eyebrow">Follow Rushayat</p>
-                <h3 className="h3" style={{ marginTop: 4 }} id="social-heading">
-                  @rushayat_official
-                </h3>
-              </div>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-secondary"
+        <section className="rush-home-categories" aria-label="Shop categories">
+          <div className="site-shell rush-home-category-grid">
+            {categoryTiles.map((category, index) => (
+              <Link
+                key={category.name}
+                href={`/shop?category=${encodeURIComponent(category.name.toLowerCase())}`}
+                className={index === 0 ? "rush-home-category rush-home-category-large" : "rush-home-category"}
               >
-                <Icon name="instagram" size={14} />
-                View on Instagram
-              </a>
+                <img src={category.image} alt="" loading="lazy" />
+                <span className="rush-home-category-shade" />
+                <span className="rush-home-category-copy">
+                  <small>{String(index + 1).padStart(2, "0")}</small>
+                  <strong>{category.name}</strong>
+                  <span>Explore <Icon name="arrow" size={11} /></span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="rush-home-featured section" aria-labelledby="featured-heading">
+          <div className="site-shell">
+            <div className="rush-home-section-head rush-home-products-head">
+              <div>
+                <p className="eyebrow">The edit</p>
+                <h2 id="featured-heading">Pieces worth <em>pausing for.</em></h2>
+              </div>
+              <Link href="/shop" className="rush-home-outline-link">View all <Icon name="arrow" size={12} /></Link>
             </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(8, 1fr)",
-                gap: 8,
-              }}
-            >
-              {socialImages.map((category, idx) => (
-                <a
-                  key={category.name + idx}
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    display: "block",
-                    aspectRatio: "1 / 1",
-                    overflow: "hidden",
-                    borderRadius: 10,
-                    background: "var(--cream-deep)",
-                  }}
-                >
-                  <img
-                    src={category.image}
-                    alt=""
-                    loading="lazy"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      transition: "transform 600ms var(--ease-soft)",
-                    }}
-                  />
-                </a>
+
+            <div className="rush-home-product-grid">
+              {featuredProducts.map((product, index) => (
+                <div key={product.slug} className={index === 0 ? "rush-home-product-featured" : ""}>
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="rush-home-story" aria-labelledby="story-heading">
+          <div className="site-shell rush-home-story-grid">
+            <div className="rush-home-story-image">
+              <img src={EDITORIAL_IMAGE} alt="Woman wearing elegant jewelry" loading="lazy" />
+              <div className="rush-home-story-stamp">R / 2026</div>
+            </div>
+            <div className="rush-home-story-copy">
+              <p className="eyebrow">The Rushayat way</p>
+              <h2 id="story-heading">A warmer way to <em>shop.</em></h2>
+              <p>
+                We are a small social-commerce brand, so the conversation
+                matters. Ask about a piece, check availability, make an offer
+                when bargaining is open, and settle the final price with us
+                before payment.
+              </p>
+              <div className="rush-home-points">
+                <div><span>01</span><strong>Ask first.</strong><p>Real conversation before you commit.</p></div>
+                <div><span>02</span><strong>Agree clearly.</strong><p>Final price and order details stay visible.</p></div>
+                <div><span>03</span><strong>Pay directly.</strong><p>Simple bKash payment, manually verified.</p></div>
+              </div>
+              <Link href="/chat" className="btn btn-secondary">Start a conversation <Icon name="arrow" size={12} /></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="rush-home-service">
+          <div className="site-shell rush-home-service-grid">
+            <div><span>01</span><strong>Human support</strong><p>Chat before you pay.</p></div>
+            <div><span>02</span><strong>Flexible discovery</strong><p>Request pieces that are not currently stocked.</p></div>
+            <div><span>03</span><strong>Clear payment</strong><p>Direct bKash with manual verification.</p></div>
+            <div><span>04</span><strong>Bangladesh delivery</strong><p>Delivery arranged through our courier partner.</p></div>
+          </div>
+        </section>
+
+        <section className="rush-home-final">
+          <img src="/brand/rushayat-flower-right.svg" alt="" aria-hidden="true" />
+          <div className="site-shell">
+            <p className="eyebrow">Whenever you&apos;re ready</p>
+            <h2>Find something that feels <em>like you.</em></h2>
+            <Link href="/shop" className="btn btn-primary btn-lg">Shop Rushayat <Icon name="arrow" size={13} /></Link>
           </div>
         </section>
       </main>
+
       <StorefrontFooter />
-    </>
+    </div>
   );
 }
