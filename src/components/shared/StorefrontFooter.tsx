@@ -25,7 +25,7 @@ export default function StorefrontFooter() {
         <div className="footer-brand-panel">
           <div className="footer-logo-wrap">
             <Link href="/" aria-label="Rushayat home">
-              <img src="/brand/rushayat-logo-fhd.svg" className="footer-logo" alt="Rushayat" />
+              <img src="/brand/rushayat-logo-transparent.svg" className="footer-logo" alt="Rushayat" />
             </Link>
             <img
               src="/brand/rushayat-butterfly-favicon.svg"
