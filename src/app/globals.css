@@ -2850,3 +2850,37 @@ h1,h2,h3,.h1,.h2,.h3{font-family:var(--rush-display)!important;font-weight:400!i
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Brand asset correction: transparent Rushayat wordmark + butterfly favicon */
+.brand-lockup,
+.brand-lockup:focus-visible,
+.footer-logo-wrap,
+.footer-logo-wrap a { background: transparent !important; }
+
+.brand-logo,
+.footer-logo {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  background: transparent !important;
+  mix-blend-mode: normal;
+}
+
+.brand-logo {
+  width: clamp(154px, 12vw, 188px) !important;
+  height: auto !important;
+  max-height: 58px !important;
+}
+
+.footer-logo {
+  width: 170px !important;
+  height: auto !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 760px) {
+  .brand-logo { width: 140px !important; max-height: 48px !important; }
+  .footer-logo { width: 150px !important; }
+}
