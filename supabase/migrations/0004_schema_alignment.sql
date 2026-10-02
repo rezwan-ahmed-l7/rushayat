@@ -279,7 +279,7 @@ using (
     join public.payments p on p.id = pp.payment_id
     join public.orders o on o.id = p.order_id
     join public.customer_profiles cp on cp.id = o.customer_id
-    where cp.auth_user_id = auth.uid()
+    where cp.id = auth.uid()
       and (pp.storage_path = name or pp.image_url = name)
       and pp.deleted_at is null
   )
@@ -297,7 +297,7 @@ with check (
     from public.payments p
     join public.orders o on o.id = p.order_id
     join public.customer_profiles cp on cp.id = o.customer_id
-    where cp.auth_user_id = auth.uid()
+    where cp.id = auth.uid()
       and split_part(name, '/', 1) = p.id::text
   )
 );
