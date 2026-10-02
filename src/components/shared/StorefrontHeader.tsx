@@ -43,7 +43,7 @@ export default function StorefrontHeader({
           <div className="site-shell announcement-row">
             <span>Crafted in Bangladesh · Delivered with warmth</span>
             <span className="announcement-dot" aria-hidden="true" />
-            <span className="announcement-extra">Cash on delivery across all 64 districts</span>
+            <span className="announcement-extra">Delivery across Bangladesh</span>
             <span className="announcement-dot" aria-hidden="true" />
             <span>Chat before you pay</span>
           </div>
@@ -55,8 +55,14 @@ export default function StorefrontHeader({
       >
         <div className="site-shell header-row">
           <Link href="/" className="brand" aria-label="Rushayat home">
-            Rushayat
-            <span className="brand-mark" aria-hidden="true">❧</span>
+            <span className="brand-wordmark">Rushayat</span>
+            <img
+              className="brand-butterfly"
+              src="/design/rushayat-butterfly-favicon.svg"
+              alt=""
+              aria-hidden="true"
+            />
+            <span className="brand-tagline">small things, beautifully chosen</span>
           </Link>
           <nav
             id="storefront-navigation"
