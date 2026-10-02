@@ -140,6 +140,20 @@ alter table public.orders
   add constraint orders_final_amount_consistent
   check (final_amount = subtotal - discount_amount + delivery_charge);
 
+alter table public.orders
+  add constraint orders_confirmed_at_state_check
+  check (
+    status = 'PAYMENT_PENDING'
+    or confirmed_at is not null
+  );
+
+alter table public.orders
+  add constraint orders_cancelled_data_check
+  check (
+    status <> 'CANCELLED'
+    or cancelled_at is not null
+  );
+
 -- ============================================================
 -- PAYMENTS
 -- ============================================================
