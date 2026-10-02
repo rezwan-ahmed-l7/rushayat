@@ -56,6 +56,8 @@ export function readCart(): CartLine[] {
 export function writeCart(cart: CartLine[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  // Notify same-window subscribers (e.g. the bag count badge)
+  window.dispatchEvent(new Event("rushayat-cart-updated"));
 }
 
 export function resolveCart(cart: CartLine[]): ResolvedCartLine[] {

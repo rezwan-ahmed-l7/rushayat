@@ -1,0 +1,131 @@
+{
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [
+    "[shop-320w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-320w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-320w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-320w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-320w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-375w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-375w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-375w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-375w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-375w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-390w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-390w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-390w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-390w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-390w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-430w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-430w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-430w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-430w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-430w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-1440w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-1440w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-1440w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[shop-1440w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[product-1440w] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[wishlist-desktop] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB",
+    "[wishlist-mobile] https://images.unsplash.com/photo-1602810318383-de9e22a9c67d?auto=format&fit=crop&w=1000&q=88 - net::ERR_BLOCKED_BY_ORB"
+  ],
+  "brokenImages": [],
+  "bugs": [
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-cta",
+      "message": "Hero CTA did not navigate to /shop, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "home-product-link",
+      "message": "Product link broken, got http://localhost:3000/"
+    },
+    {
+      "severity": "P1",
+      "label": "cart-empty",
+      "message": "Empty state heading not found"
+    },
+    {
+      "severity": "P1",
+      "label": "cart-empty",
+      "message": "Empty state heading not found"
+    },
+    {
+      "severity": "P2",
+      "label": "checkout-mobile",
+      "message": "Horizontal overflow (639 > 375)"
+    },
+    {
+      "severity": "P1",
+      "label": "order-detail-link",
+      "message": "Order detail did not load, got http://localhost:3000/account/orders"
+    },
+    {
+      "severity": "P1",
+      "label": "order-detail-link",
+      "message": "Order detail did not load, got http://localhost:3000/account/orders"
+    }
+  ],
+  "notes": [
+    "[chat-bargain] Bargain button not visible because bargain is disabled",
+    "[chat-bargain] Bargain button not visible because bargain is disabled",
+    "[overflow] checkout-mobile: docW=639 winW=375 bodyW=639"
+  ]
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
+import StorefrontFooter from "@/components/shared/StorefrontFooter";
 import BackLink from "@/components/shared/BackLink";
 import {
   CART_STORAGE_KEY,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/mock/payment";
 import { mockBargainSettings, isBargainActive, getBargainTooltip } from "@/lib/mock/bargain";
 import { bangladeshDivisions, mockAddresses } from "@/lib/mock/addresses";
+import { useHasMounted } from "@/hooks/useHasMounted";
 
 type FormErrors = {
   recipient?: string;
@@ -47,7 +49,10 @@ const NO_RETURN_TEXT = "I understand that this order is non-returnable.";
 
 export default function CheckoutPageContent() {
   const router = useRouter();
-  const [cart] = useState<ResolvedCartLine[]>(() => resolveCart(readCart()));
+  const [cart] = useState<ResolvedCartLine[]>(() =>
+    typeof window === "undefined" ? [] : resolveCart(readCart()),
+  );
+  const hydrated = useHasMounted();
   const agreedSubtotal = useMemo(() => cartSubtotal(cart), [cart]);
 
   // Address selection
@@ -226,27 +231,47 @@ export default function CheckoutPageContent() {
   }
 
 
+  if (!hydrated) {
+    return (
+      <>
+        <StorefrontHeader activeNav="checkout" />
+        <main className="page-shell">
+          <section className="page-section">
+            <div className="site-shell">
+              <div className="cart-loading">Loading checkout…</div>
+            </div>
+          </section>
+        </main>
+        <StorefrontFooter />
+      </>
+    );
+  }
+
   if (cart.length === 0) {
     return (
-      <main className="page-shell">
+      <>
         <StorefrontHeader activeNav="checkout" />
-        <section className="page-section">
-          <div className="site-shell">
-            <BackLink href="/cart" label="Cart" />
-            <div className="cart-empty">
-              <h2>Nothing to check out</h2>
-              <p>Your bag is empty. Browse the shop to add a few pieces first.</p>
-              <Link className="button button-primary" href="/shop">Continue Shopping</Link>
+        <main className="page-shell">
+          <section className="page-section">
+            <div className="site-shell">
+              <BackLink href="/cart" label="Cart" />
+              <div className="cart-empty">
+                <h2>Nothing to check out</h2>
+                <p>Your bag is empty. Browse the shop to add a few pieces first.</p>
+                <Link className="button button-primary" href="/shop">Continue Shopping</Link>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
+        <StorefrontFooter />
+      </>
     );
   }
 
   return (
-    <main className="page-shell">
+    <div className="page-shell">
       <StorefrontHeader activeNav="checkout" />
+      <main>
       <section className="checkout-section">
         <div className="site-shell">
           <BackLink href="/cart" label="Cart" />
@@ -546,6 +571,8 @@ export default function CheckoutPageContent() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </div>
   );
 }
