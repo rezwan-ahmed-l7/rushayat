@@ -10,7 +10,6 @@ create type public.product_availability as enum ('AVAILABLE','UNAVAILABLE','REQU
 
 create table public.admin_users (
   id uuid primary key references auth.users(id) on delete restrict,
-  auth_user_id uuid unique not null references auth.users(id) on delete restrict,
   full_name text not null,
   email text not null unique,
   role public.admin_role not null default 'ADMIN',
@@ -18,7 +17,7 @@ create table public.admin_users (
   totp_enabled boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint admin_identity_same_auth_user check (id = auth_user_id)
+  totp_enabled boolean not null default false
 );
 
 create table public.customer_profiles (
