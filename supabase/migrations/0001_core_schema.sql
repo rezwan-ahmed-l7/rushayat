@@ -22,8 +22,7 @@ create table public.admin_users (
 );
 
 create table public.customer_profiles (
-  id uuid primary key default gen_random_uuid(),
-  auth_user_id uuid unique not null references auth.users(id) on delete cascade,
+  id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
   phone text,
   email text,
@@ -188,16 +187,16 @@ with check (admin_id = auth.uid() or public.is_admin());
 
 create policy customer_profiles_self_read
 on public.customer_profiles for select to authenticated
-using (auth_user_id = auth.uid());
+using (id = auth.uid());
 
 create policy customer_profiles_self_insert
 on public.customer_profiles for insert to authenticated
-with check (auth_user_id = auth.uid());
+with check (id = auth.uid());
 
 create policy customer_profiles_self_update
 on public.customer_profiles for update to authenticated
-using (auth_user_id = auth.uid())
-with check (auth_user_id = auth.uid());
+using (id = auth.uid())
+with check (id = auth.uid());
 
 create policy customer_profiles_admin
 on public.customer_profiles for all to authenticated
@@ -259,4 +258,4 @@ create index products_category_idx on public.products(category_id);
 create index products_visible_idx on public.products(is_visible, is_archived);
 create index product_variations_product_idx on public.product_variations(product_id);
 create index product_images_product_idx on public.product_images(product_id, sort_order);
-create index customer_profiles_auth_user_idx on public.customer_profiles(auth_user_id);
+create index customer_profiles_created_at_idx on public.customer_profiles(created_at);
