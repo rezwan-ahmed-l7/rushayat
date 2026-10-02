@@ -55,14 +55,11 @@ export default function StorefrontHeader({
       >
         <div className="site-shell header-row">
           <Link href="/" className="brand" aria-label="Rushayat home">
-            <span className="brand-wordmark">Rushayat</span>
             <img
-              className="brand-butterfly"
-              src="/brand/rushayat-butterfly-favicon.svg"
-              alt=""
-              aria-hidden="true"
+              className="brand-logo"
+              src="/brand/rushayat-logo-fhd.svg"
+              alt="Rushayat"
             />
-            <span className="brand-tagline">small things, beautifully chosen</span>
           </Link>
           <nav
             id="storefront-navigation"
