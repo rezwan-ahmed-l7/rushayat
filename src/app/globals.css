@@ -2042,3 +2042,177 @@ button,a,input,textarea,select{font-family:inherit}
   .brand-tagline { font-size: 8px; }
 }
 
+
+
+/* ================================================================ */
+/* Rushayat visual redesign — reference-led premium layer            */
+/* ================================================================ */
+.hero-redesign {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-redesign .hero-grid {
+  position: relative;
+  z-index: 2;
+}
+.hero-flower-watermark {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  width: min(48vw, 700px);
+  height: auto;
+  right: -72px;
+  top: -8px;
+  opacity: .12;
+  filter: sepia(.18) saturate(.55);
+  transform: rotate(2deg);
+  mix-blend-mode: multiply;
+}
+.hero-redesign::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(255,255,255,.34), transparent 34%),
+    linear-gradient(90deg, rgba(247,243,237,.96) 0%, rgba(247,243,237,.42) 52%, rgba(247,243,237,0) 100%);
+}
+.hero-redesign .hero-copy {
+  max-width: 620px;
+  padding-top: clamp(70px, 8vw, 108px);
+  padding-bottom: clamp(70px, 8vw, 108px);
+}
+.hero-redesign .hero-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(58px, 7vw, 94px);
+  line-height: .9;
+  letter-spacing: -.055em;
+  margin: 0 0 22px;
+}
+.hero-redesign .hero-title .accent {
+  color: #765339;
+  font-style: italic;
+}
+.hero-redesign .hero-lede {
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--brown-soft);
+}
+.hero-redesign .hero-actions {
+  margin-top: 30px;
+}
+.hero-redesign .hero-visual {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: -28px 0 60px rgba(42,37,33,.06);
+}
+.hero-redesign .hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-soft);
+}
+.hero-redesign .hero-visual:hover img {
+  transform: scale(1.025);
+}
+.hero-redesign .hero-badge {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  z-index: 3;
+  min-width: 245px;
+  padding: 17px 19px;
+  background: rgba(252,250,247,.9);
+  border: 1px solid rgba(42,37,33,.1);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 38px rgba(42,37,33,.1);
+}
+.hero-redesign .hero-badge-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: 8px;
+  color: var(--brown-mute);
+}
+.hero-redesign .hero-badge-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+.hero-redesign .hero-badge-meta {
+  margin-top: 4px;
+  font-size: 9px;
+  color: var(--brown-mute);
+}
+.hero-redesign .hero-decor {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  width: 74px;
+  height: 74px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 50%;
+}
+.hero-redesign .hero-decor::after {
+  content: "R";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: rgba(255,255,255,.86);
+}
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 31px;
+  line-height: .95;
+  letter-spacing: -.045em;
+}
+.brand-butterfly {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+  left: 104px;
+  top: -6px;
+  opacity: .8;
+}
+.brand .brand-tagline {
+  display: block;
+  margin-top: 8px;
+  font-size: 7px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--brown-soft);
+}
+@media (max-width: 820px) {
+  .hero-redesign .hero-grid { grid-template-columns: 1fr; }
+  .hero-redesign .hero-copy {
+    padding: 62px 0 48px;
+    max-width: 650px;
+  }
+  .hero-flower-watermark {
+    width: 620px;
+    right: -210px;
+    top: 0;
+    opacity: .08;
+  }
+  .hero-redesign .hero-visual {
+    min-height: 430px;
+    margin-inline: -15px;
+  }
+}
+@media (max-width: 480px) {
+  .hero-redesign .hero-title { font-size: 57px; }
+  .hero-redesign .hero-visual { min-height: 360px; }
+  .hero-redesign .hero-badge { left: 16px; right: 16px; bottom: 16px; min-width: 0; }
+  .brand-wordmark { font-size: 26px; }
+  .brand-butterfly { left: 88px; width: 22px; height: 22px; }
+}
