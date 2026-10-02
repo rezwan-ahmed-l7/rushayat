@@ -169,10 +169,26 @@ create policy admin_users_self_select
 on public.admin_users for select to authenticated
 using (id = auth.uid() or public.is_admin());
 
-create policy admin_users_admin_write
+create policy admin_users_owner_write
 on public.admin_users for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (
+  exists (
+    select 1
+    from public.admin_users
+    where id = auth.uid()
+      and role = 'OWNER'
+      and is_active = true
+  )
+)
+with check (
+  exists (
+    select 1
+    from public.admin_users
+    where id = auth.uid()
+      and role = 'OWNER'
+      and is_active = true
+  )
+);
 
 create policy admin_sessions_self_read
 on public.admin_sessions for select to authenticated
