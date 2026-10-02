@@ -303,15 +303,15 @@ alter table public.search_events enable row level security;
 alter table public.notifications enable row level security;
 alter table public.audit_logs enable row level security;
 
-create policy conversations_customer_select on public.conversations for select to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
-create policy conversations_customer_insert on public.conversations for insert to authenticated with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy conversations_customer_select on public.conversations for select to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid()));
+create policy conversations_customer_insert on public.conversations for insert to authenticated with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy conversations_admin on public.conversations for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
 create policy context_customer_select on public.order_contexts for select to authenticated using(conversation_id in(select c.id from public.conversations c join public.customer_profiles cp on cp.id=c.customer_id where cp.id=auth.uid()));
 create policy context_customer_insert on public.order_contexts for insert to authenticated with check(conversation_id in(select c.id from public.conversations c join public.customer_profiles cp on cp.id=c.customer_id where cp.id=auth.uid()));
 create policy context_admin on public.order_contexts for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create policy carts_customer on public.carts for all to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy carts_customer on public.carts for all to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy cart_items_customer on public.cart_items for all to authenticated using(cart_id in(select c.id from public.carts c join public.customer_profiles cp on cp.id=c.customer_id where cp.id=auth.uid())) with check(cart_id in(select c.id from public.carts c join public.customer_profiles cp on cp.id=c.customer_id where cp.id=auth.uid()));
 create policy carts_admin on public.carts for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy cart_items_admin on public.cart_items for all to authenticated using(public.is_admin()) with check(public.is_admin());
@@ -328,7 +328,7 @@ create policy requests_customer_select on public.product_requests for select to 
 create policy requests_customer_insert on public.product_requests for insert to authenticated with check(order_context_id in(select oc.id from public.order_contexts oc join public.conversations c on c.id=oc.conversation_id join public.customer_profiles cp on cp.id=c.customer_id where cp.id=auth.uid()));
 create policy requests_admin on public.product_requests for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create policy orders_customer_select on public.orders for select to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy orders_customer_select on public.orders for select to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy orders_admin on public.orders for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy order_items_customer_select on public.order_items for select to authenticated using(order_id in(select o.id from public.orders o join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
 create policy order_items_admin on public.order_items for all to authenticated using(public.is_admin()) with check(public.is_admin());
@@ -340,28 +340,28 @@ create policy proofs_customer_select on public.payment_proofs for select to auth
 create policy proofs_customer_insert on public.payment_proofs for insert to authenticated with check(payment_id in(select p.id from public.payments p join public.orders o on o.id=p.order_id join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
 create policy proofs_admin on public.payment_proofs for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create policy addresses_customer on public.customer_addresses for all to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy addresses_customer on public.customer_addresses for all to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy addresses_admin on public.customer_addresses for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy delivery_addresses_customer_select on public.delivery_addresses for select to authenticated using(order_id in(select o.id from public.orders o join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
 create policy delivery_addresses_admin on public.delivery_addresses for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy shipments_customer_select on public.shipments for select to authenticated using(order_id in(select o.id from public.orders o join public.customer_profiles cp on cp.id=o.customer_id where cp.id=auth.uid()));
 create policy shipments_admin on public.shipments for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create policy loves_customer on public.product_loves for all to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
-create policy wishlist_customer on public.wishlist_items for all to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
-create policy feedback_customer_insert on public.product_feedback for insert to authenticated with check(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy loves_customer on public.product_loves for all to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
+create policy wishlist_customer on public.wishlist_items for all to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid())) with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
+create policy feedback_customer_insert on public.product_feedback for insert to authenticated with check(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy feedback_admin on public.product_feedback for all to authenticated using(public.is_admin()) with check(public.is_admin());
-create policy views_insert on public.product_views for insert to anon,authenticated with check(customer_id is null or customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
-create policy views_customer_select on public.product_views for select to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy views_insert on public.product_views for insert to anon,authenticated with check(customer_id is null or customer_id in(select id from public.customer_profiles where id=auth.uid()));
+create policy views_customer_select on public.product_views for select to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy views_admin on public.product_views for all to authenticated using(public.is_admin()) with check(public.is_admin());
-create policy searches_insert on public.search_events for insert to anon,authenticated with check(customer_id is null or customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
-create policy searches_customer_select on public.search_events for select to authenticated using(customer_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy searches_insert on public.search_events for insert to anon,authenticated with check(customer_id is null or customer_id in(select id from public.customer_profiles where id=auth.uid()));
+create policy searches_customer_select on public.search_events for select to authenticated using(customer_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy searches_admin on public.search_events for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create policy notifications_customer_select on public.notifications for select to authenticated using(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy notifications_customer_select on public.notifications for select to authenticated using(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy notifications_admin_select on public.notifications for select to authenticated using(recipient_type='ADMIN' and recipient_id=auth.uid());
 create policy notifications_admin_insert on public.notifications for insert to authenticated with check(public.is_admin());
-create policy notifications_customer_update on public.notifications for update to authenticated using(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where auth_user_id=auth.uid())) with check(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where auth_user_id=auth.uid()));
+create policy notifications_customer_update on public.notifications for update to authenticated using(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where id=auth.uid())) with check(recipient_type='CUSTOMER' and recipient_id in(select id from public.customer_profiles where id=auth.uid()));
 create policy audit_admin_select on public.audit_logs for select to authenticated using(public.is_admin());
 create policy audit_admin_insert on public.audit_logs for insert to authenticated with check(public.is_admin() and admin_id=auth.uid());
 
