@@ -38,7 +38,13 @@ export default function HomePageContent() {
       <StorefrontHeader activeNav="home" showAnnouncement />
       <main>
         {/* HERO — premium composition */}
-        <section className="hero" aria-labelledby="hero-heading">
+        <section className="hero hero-redesign" aria-labelledby="hero-heading">
+          <img
+            className="hero-flower-watermark"
+            src="/brand/rushayat-flower-right.svg"
+            alt=""
+            aria-hidden="true"
+          />
           <div className="site-shell hero-grid">
             <div className="hero-copy rise-in">
               <span className="hero-eyebrow">Designed for you,</span>
