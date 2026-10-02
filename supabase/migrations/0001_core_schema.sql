@@ -16,8 +16,7 @@ create table public.admin_users (
   is_active boolean not null default true,
   totp_enabled boolean not null default false,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  totp_enabled boolean not null default false
+  updated_at timestamptz not null default now() not null default false
 );
 
 create table public.customer_profiles (
