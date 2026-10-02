@@ -30,7 +30,8 @@
       "Bash(ls src/app/product/[slug])",
       "Bash(cat src/app/product/[slug]/page.tsx)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
-      "Bash(curl -s http://localhost:3000)"
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(ls README*)"
     ]
   }
 }
