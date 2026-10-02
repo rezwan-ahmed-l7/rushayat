@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
+import {
+  BrandButterfly,
+  BrandFlower,
+  ChapterMark,
+  BackToLink,
+} from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { LoadingState, EmptyState } from "@/components/shared/States";
@@ -54,41 +60,58 @@ export default function OrderHistoryContent() {
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
-        <section className="page-section">
-          <div className="site-shell">
-            <Link href="/account" className="back-link">
-              <Icon
-                name="arrow"
-                size={12}
-                style={{ transform: "rotate(180deg)" }}
-              />{" "}
-              Back to account
-            </Link>
-            <section className="account-hero" style={{ padding: "12px 0 12px" }}>
-              <p className="eyebrow">Your orders</p>
-              <h1>
-                Order <span className="text-italic">history</span>
-              </h1>
+        {/* Editorial order history hero */}
+        <section
+          className="ed-orders-hero"
+          aria-labelledby="orders-heading"
+        >
+          <div className="ed-orders-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={480} />
+          </div>
+          <div className="ed-orders-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={80} />
+          </div>
+          <div className="site-shell ed-orders-hero-grid">
+            <div className="ed-orders-hero-meta">
+              <ChapterMark number="02" label="Past & current" />
               <p>
-                View past and current orders. Order status, payment status
-                and shipment status are tracked separately.
+                View past and current orders. Order status, payment
+                status and shipment status are tracked separately.
               </p>
-            </section>
+            </div>
+            <div className="ed-orders-hero-title">
+              <h1 id="orders-heading">
+                Order <em>history.</em>
+              </h1>
+              <p className="ed-orders-hero-meta-row">
+                A small archive of everything you&apos;ve carried
+                home with you.
+              </p>
+            </div>
+          </div>
+        </section>
 
-            <div
-              className="shop-chip-row"
-              role="tablist"
-              aria-label="Order filter"
-            >
-              {FILTERS.map((f) => (
+        <section className="ed-orders-section">
+          <div className="site-shell">
+            <BackToLink href="/account" align="right">
+              Back to account
+            </BackToLink>
+
+            <div className="ed-orders-filters" role="tablist" aria-label="Order filter">
+              {FILTERS.map((f, idx) => (
                 <button
                   key={f.key}
                   role="tab"
                   aria-selected={filter === f.key}
-                  className={"shop-chip" + (filter === f.key ? " is-active" : "")}
+                  className={
+                    "ed-orders-filter" + (filter === f.key ? " is-active" : "")
+                  }
                   onClick={() => setFilter(f.key)}
                 >
-                  {f.label}
+                  <span className="ed-orders-filter-num">
+                    0{idx + 1}
+                  </span>
+                  <span className="ed-orders-filter-label">{f.label}</span>
                 </button>
               ))}
             </div>
@@ -105,34 +128,48 @@ export default function OrderHistoryContent() {
                 }
               />
             ) : (
-              <div className="orders-list" aria-label="Orders">
-                {filtered.map((order) => (
+              <div className="ed-orders-list" aria-label="Orders">
+                {filtered.map((order, idx) => (
                   <Link
                     href={`/account/orders/${order.orderNumber}`}
-                    className="order-row"
+                    className="ed-order-row"
                     key={order.orderNumber}
                   >
-                    <div className="left">
-                      <div className="order-number">{order.orderNumber}</div>
-                      <div className="order-meta">
-                        Placed{" "}
-                        {new Date(order.createdAt).toLocaleDateString()} ·{" "}
-                        {order.items.length} item
-                        {order.items.length === 1 ? "" : "s"} · ৳
-                        {formatBDT(order.finalAmount)}
+                    <div className="ed-order-row-num">0{idx + 1}</div>
+                    <div className="ed-order-row-body">
+                      <div className="ed-order-row-head">
+                        <span className="ed-order-row-num-tag">
+                          {order.orderNumber}
+                        </span>
+                        <span className="ed-order-row-meta">
+                          Placed{" "}
+                          {new Date(order.createdAt).toLocaleDateString()} ·{" "}
+                          {order.items.length} item
+                          {order.items.length === 1 ? "" : "s"}
+                        </span>
                       </div>
                       <div
-                        className="order-items"
+                        className="ed-order-row-thumbs"
                         aria-label="Items in this order"
                       >
                         {order.items.slice(0, 4).map((item) => (
-                          <img key={item.slug} src={item.image} alt={item.name} />
+                          <span
+                            className="ed-order-row-thumb"
+                            key={item.slug}
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                            />
+                          </span>
                         ))}
                       </div>
                     </div>
-                    <div className="right">
-                      <div className="amount">৳{formatBDT(order.finalAmount)}</div>
-                      <div className="statuses">
+                    <div className="ed-order-row-aside">
+                      <span className="ed-order-row-amount">
+                        ৳{formatBDT(order.finalAmount)}
+                      </span>
+                      <div className="ed-order-row-statuses">
                         <StatusBadge
                           kind="order"
                           status={order.orderStatus}
@@ -150,10 +187,7 @@ export default function OrderHistoryContent() {
                           />
                         ) : null}
                       </div>
-                      <span
-                        className="btn-link"
-                        style={{ fontSize: 11, marginTop: 8, display: "inline-flex", alignItems: "center", gap: 4 }}
-                      >
+                      <span className="ed-order-row-detail">
                         View detail <Icon name="arrow" size={11} />
                       </span>
                     </div>

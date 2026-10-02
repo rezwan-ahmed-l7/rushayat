@@ -3,6 +3,13 @@
 import Link from "next/link";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
+import {
+  BrandButterfly,
+  BrandFlower,
+  BrandMonogram,
+  BrandSignature,
+  ChapterMark,
+} from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { LoadingState } from "@/components/shared/States";
@@ -46,56 +53,83 @@ export default function AccountDashboardContent() {
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
-        <section className="page-section">
-          <div className="site-shell">
-            <section className="account-hero">
-              <p className="eyebrow">Your account</p>
-              <h1>
-                Welcome <span className="text-italic">back</span>
-              </h1>
+        {/* Editorial account hero */}
+        <section className="ed-account-hero" aria-labelledby="account-heading">
+          <div className="ed-account-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={520} />
+          </div>
+          <div className="ed-account-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={88} />
+          </div>
+          <div className="site-shell ed-account-hero-grid">
+            <div className="ed-account-hero-meta">
+              <ChapterMark number="01" label="Your account" />
               <p>
-                Manage your orders, addresses and wishlist. Your account is
-                optional — guest checkout is always available.
+                Manage your orders, addresses and wishlist. Your account
+                is optional — guest checkout is always available.
               </p>
-            </section>
+            </div>
+            <div className="ed-account-hero-title">
+              <span className="ed-account-hero-stamp" aria-hidden="true">
+                <BrandMonogram size={64} />
+              </span>
+              <h1 id="account-heading">
+                Welcome <em>back.</em>
+              </h1>
+              <p className="ed-account-hero-meta-row">
+                A small corner of the boutique — your orders, addresses
+                and saved pieces in one warm place.
+              </p>
+            </div>
+          </div>
+        </section>
 
-            <div
-              className="account-stats-grid"
-              aria-label="Account summary"
-            >
-              <div className="account-stat">
-                <div className="label">Total orders</div>
-                <div className="value">{totalOrders}</div>
-              </div>
-              <div className="account-stat">
-                <div className="label">Delivered</div>
-                <div className="value">{deliveredOrders}</div>
-              </div>
-              <div className="account-stat">
-                <div className="label">In progress</div>
-                <div className="value">{inFlight ? 1 : 0}</div>
-              </div>
-              <div className="account-stat">
-                <div className="label">Saved pieces</div>
-                <div className="value">{wishlist.items.length}</div>
-              </div>
+        <section className="ed-account-section">
+          <div className="site-shell">
+            <div className="ed-account-stats" aria-label="Account summary">
+              <article className="ed-account-stat">
+                <span className="ed-account-stat-label">Total orders</span>
+                <span className="ed-account-stat-value">{totalOrders}</span>
+              </article>
+              <article className="ed-account-stat">
+                <span className="ed-account-stat-label">Delivered</span>
+                <span className="ed-account-stat-value">{deliveredOrders}</span>
+              </article>
+              <article className="ed-account-stat">
+                <span className="ed-account-stat-label">In progress</span>
+                <span className="ed-account-stat-value">
+                  {inFlight ? 1 : 0}
+                </span>
+              </article>
+              <article className="ed-account-stat">
+                <span className="ed-account-stat-label">Saved pieces</span>
+                <span className="ed-account-stat-value">
+                  {wishlist.items.length}
+                </span>
+              </article>
             </div>
 
-            <div className="account-grid">
-              <div className="account-card">
-                <h2>Active order</h2>
+            <div className="ed-account-grid">
+              <article className="ed-account-card">
+                <header className="ed-account-card-head">
+                  <span className="ed-account-card-num">01</span>
+                  <div>
+                    <span className="ed-account-card-eyebrow">
+                      What&apos;s moving
+                    </span>
+                    <h2>
+                      Active <em>order</em>
+                    </h2>
+                  </div>
+                </header>
                 {inFlight ? (
                   <>
-                    <p>
+                    <p className="ed-account-card-meta">
                       <strong>{inFlight.orderNumber}</strong> · ৳
                       {formatBDT(inFlight.finalAmount)} · placed{" "}
                       {new Date(inFlight.createdAt).toLocaleDateString()}
                     </p>
-                    <div
-                      className="order-status-row"
-                      style={{ marginTop: 4, marginBottom: 0 }}
-                      aria-label="Order status"
-                    >
+                    <div className="ed-account-card-status" aria-label="Order status">
                       <StatusBadge
                         kind="order"
                         status={inFlight.orderStatus}
@@ -113,84 +147,118 @@ export default function AccountDashboardContent() {
                         />
                       ) : null}
                     </div>
-                    <div className="quick-links">
-                      <Link
-                        href={`/account/orders/${inFlight.orderNumber}`}
-                      >
-                        View order
+                    <div className="ed-account-card-links">
+                      <Link href={`/account/orders/${inFlight.orderNumber}`}>
+                        View order <Icon name="arrow" size={11} />
                       </Link>
                       <Link href="/chat">Open chat</Link>
                     </div>
                   </>
                 ) : (
-                  <p>
+                  <p className="ed-account-card-empty">
                     No active order. When you place an order, it will
                     appear here for easy tracking.
                   </p>
                 )}
-              </div>
-              <div className="account-card">
-                <h2>Default address</h2>
+              </article>
+
+              <article className="ed-account-card">
+                <header className="ed-account-card-head">
+                  <span className="ed-account-card-num">02</span>
+                  <div>
+                    <span className="ed-account-card-eyebrow">
+                      Where to
+                    </span>
+                    <h2>
+                      Default <em>address</em>
+                    </h2>
+                  </div>
+                </header>
                 {defaultAddress ? (
-                  <p>
-                    {defaultAddress.label} · {defaultAddress.area},{" "}
-                    {defaultAddress.district}, {defaultAddress.division}
+                  <p className="ed-account-card-block">
+                    <strong>{defaultAddress.label}</strong>
+                    <br />
+                    {defaultAddress.area}, {defaultAddress.district},{" "}
+                    {defaultAddress.division}
                   </p>
                 ) : (
-                  <p>No saved address yet.</p>
+                  <p className="ed-account-card-empty">
+                    No saved address yet.
+                  </p>
                 )}
-                <div className="quick-links">
-                  <Link href="/account/addresses">Manage addresses</Link>
+                <div className="ed-account-card-links">
+                  <Link href="/account/addresses">
+                    Manage addresses <Icon name="arrow" size={11} />
+                  </Link>
                 </div>
-              </div>
-              <div className="account-card">
-                <h2>My bag</h2>
-                <p>
+              </article>
+
+              <article className="ed-account-card">
+                <header className="ed-account-card-head">
+                  <span className="ed-account-card-num">03</span>
+                  <div>
+                    <span className="ed-account-card-eyebrow">
+                      Carry with you
+                    </span>
+                    <h2>
+                      My <em>bag</em>
+                    </h2>
+                  </div>
+                </header>
+                <p className="ed-account-card-block">
                   {cart > 0
                     ? `You have ${cart} item${cart === 1 ? "" : "s"} in your bag.`
                     : "Your bag is empty."}
                 </p>
-                <div className="quick-links">
-                  <Link href="/cart">Open bag</Link>
+                <div className="ed-account-card-links">
+                  <Link href="/cart">
+                    Open bag <Icon name="arrow" size={11} />
+                  </Link>
                   <Link href="/shop">Continue shopping</Link>
                 </div>
-              </div>
-              <div className="account-card">
-                <h2>Wishlist</h2>
-                <p>
+              </article>
+
+              <article className="ed-account-card">
+                <header className="ed-account-card-head">
+                  <span className="ed-account-card-num">04</span>
+                  <div>
+                    <span className="ed-account-card-eyebrow">
+                      Saved for later
+                    </span>
+                    <h2>
+                      <em>Wishlist</em>
+                    </h2>
+                  </div>
+                </header>
+                <p className="ed-account-card-block">
                   {wishlist.items.length > 0
                     ? `${wishlist.items.length} saved piece${
                         wishlist.items.length === 1 ? "" : "s"
                       }.`
                     : "Save pieces for later. They stay private to you."}
                 </p>
-                <div className="quick-links">
-                  <Link href="/account/wishlist">Open wishlist</Link>
+                <div className="ed-account-card-links">
+                  <Link href="/account/wishlist">
+                    Open wishlist <Icon name="arrow" size={11} />
+                  </Link>
                 </div>
-              </div>
+              </article>
             </div>
 
-            <div className="notice" style={{ maxWidth: 720, marginTop: 18 }}>
-              <Icon name="shield" size={14} />
+            <div className="ed-account-notice">
+              <Icon name="shield" size={16} />
               <div>
                 <strong>About your account</strong>
                 <span>
                   Rushayat does not collect your password or PIN over the
-                  phone or chat. Account deletion does not delete order or
-                  payment records Rushayat needs for business, accounting,
-                  and dispute handling.
+                  phone or chat. Account deletion does not delete order
+                  or payment records Rushayat needs for business,
+                  accounting, and dispute handling.
                 </span>
               </div>
             </div>
 
-            <div
-              style={{
-                marginTop: 28,
-                display: "flex",
-                gap: 10,
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="ed-account-actions">
               <Link href="/account/orders" className="btn btn-primary">
                 <Icon name="package" size={13} /> Order history
               </Link>
@@ -198,6 +266,8 @@ export default function AccountDashboardContent() {
                 <Icon name="chat" size={13} /> Chat with us
               </Link>
             </div>
+
+            <BrandSignature text="A small corner of the boutique" />
           </div>
         </section>
       </main>

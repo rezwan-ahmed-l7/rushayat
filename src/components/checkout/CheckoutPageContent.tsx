@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
-import BackLink from "@/components/shared/BackLink";
+import { BackToLink } from "@/components/shared/Brand";
+import {
+  BrandButterfly,
+  BrandFlower,
+  BrandMonogram,
+  BrandSignature,
+  ChapterMark,
+} from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import {
   CART_STORAGE_KEY,
@@ -247,7 +254,7 @@ export default function CheckoutPageContent() {
       <div className="page-shell">
         <StorefrontHeader activeNav="checkout" />
         <main>
-          <section className="page-section">
+          <section className="ed-checkout-section">
             <div className="site-shell">
               <div className="cart-loading">Loading checkout…</div>
             </div>
@@ -263,15 +270,20 @@ export default function CheckoutPageContent() {
       <div className="page-shell">
         <StorefrontHeader activeNav="checkout" />
         <main>
-          <section className="page-section">
+          <section className="ed-checkout-section">
             <div className="site-shell">
-              <BackLink href="/cart" label="Cart" />
-              <div className="state-card" style={{ marginTop: 16 }}>
-                <h3>Nothing to check out</h3>
-                <p>Your bag is empty. Browse the shop to add a few pieces first.</p>
+              <BackToLink href="/cart" align="left">
+                Back to your bag
+              </BackToLink>
+              <div className="ed-cart-empty" style={{ marginTop: 28 }}>
+                <BrandMonogram size={72} />
+                <h2>Nothing to check out.</h2>
+                <p>
+                  Your bag is empty. Browse the edit and pick a few pieces
+                  you love — we&apos;ll keep them warm for you here.
+                </p>
                 <Link className="btn btn-primary" href="/shop">
-                  Continue Shopping
-                  <Icon name="arrow" size={12} />
+                  Browse the collection <Icon name="arrow" size={12} />
                 </Link>
               </div>
             </div>
@@ -286,99 +298,151 @@ export default function CheckoutPageContent() {
     <div className="page-shell">
       <StorefrontHeader activeNav="checkout" />
       <main>
-        <section className="checkout-section">
-          <div className="site-shell">
-            <BackLink href="/cart" label="Cart" />
-            <div className="page-hero" style={{ padding: "24px 0 12px" }}>
-              <div className="page-hero-inner">
-                <p className="eyebrow">Confirm with Rushayat</p>
-                <h1>
-                  <span className="text-italic">Checkout</span>
-                </h1>
-                <p>
-                  {bargainTooltip} Availability, price, and delivery
-                  charge are confirmed before you pay.
-                </p>
+        {/* Editorial checkout hero */}
+        <section className="ed-checkout-hero" aria-labelledby="checkout-heading">
+          <div className="ed-checkout-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={520} />
+          </div>
+          <div className="ed-checkout-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={88} />
+          </div>
+          <div className="site-shell ed-checkout-hero-grid">
+            <div className="ed-checkout-hero-meta">
+              <ChapterMark number="03" label="Confirm with Rushayat" />
+              <p>
+                Availability, price, and delivery charge are
+                revalidated on the server before any payment is
+                finalised. Take your time — your bag is warm.
+              </p>
+              <ol className="ed-checkout-steps" aria-label="Checkout steps">
+                <li className="is-active">
+                  <span className="ed-checkout-step-num">I</span>
+                  <span>Details</span>
+                </li>
+                <li>
+                  <span className="ed-checkout-step-num">II</span>
+                  <span>Pay</span>
+                </li>
+                <li>
+                  <span className="ed-checkout-step-num">III</span>
+                  <span>Confirm</span>
+                </li>
+              </ol>
+            </div>
+            <div className="ed-checkout-hero-title">
+              <h1 id="checkout-heading">
+                <em>Checkout</em>
+              </h1>
+              <div className="ed-checkout-hero-meta-row">
+                <span>
+                  {bargainTooltip} Cart prices are not final — Rushayat
+                  revalidates before confirmation.
+                </span>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="checkout-steps" aria-label="Checkout steps">
-              <span className="checkout-step is-active">
-                <span className="step-num">1</span> Confirm details
-              </span>
-              <span className="checkout-step">
-                <span className="step-num">2</span> Pay
-              </span>
-              <span className="checkout-step">
-                <span className="step-num">3</span> Order
-              </span>
-            </div>
+        <section className="ed-checkout-section">
+          <div className="site-shell">
+            <BackToLink href="/cart" align="right">
+              Back to your bag
+            </BackToLink>
 
             {priceWarnings.length > 0 ? (
               <div
-                className="notice is-warning"
+                className="ed-checkout-warn"
                 style={{ marginBottom: 18 }}
                 role="status"
               >
-                <Icon name="warning" size={14} />
+                <Icon name="warning" size={16} />
                 <div>
                   <strong>Heads up — a price changed</strong>
                   <span>
-                    Since this item was added to your bag, its price has
-                    been updated on the server. The amount below reflects
-                    the current price.
+                    Since this item was added to your bag, its price
+                    has been updated on the server. The amount below
+                    reflects the current price.
                   </span>
                 </div>
               </div>
             ) : null}
 
-            <div className="checkout-grid">
-              <div>
+            <div className="ed-checkout-grid">
+              <div className="ed-checkout-stack">
+                {/* Items */}
                 <section
-                  className="checkout-card"
+                  className="ed-checkout-card"
                   aria-labelledby="checkout-items-heading"
                 >
-                  <h2 id="checkout-items-heading">Items in your order</h2>
-                  <p className="lede">
-                    A snapshot of the pieces in this order context.
+                  <header className="ed-checkout-card-head">
+                    <span className="ed-checkout-card-num">01</span>
+                    <div>
+                      <span className="ed-checkout-card-eyebrow">
+                        Your selection
+                      </span>
+                      <h2 id="checkout-items-heading">
+                        Pieces in <em>this order</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-checkout-card-lede">
+                    A snapshot of what you&apos;re confirming. The
+                    server revalidates each piece before payment.
                   </p>
-                  <div className="checkout-items">
-                    {cart.map((line) => (
-                      <div className="checkout-item" key={line.slug}>
-                        <img
-                          src={line.product.image}
-                          alt={line.product.name}
-                        />
-                        <div className="meta">
-                          <h3>{line.product.name}</h3>
-                          <span>
+                  <div className="ed-checkout-items">
+                    {cart.map((line, idx) => (
+                      <article className="ed-checkout-item" key={line.slug}>
+                        <span className="ed-checkout-item-num">
+                          0{idx + 1}
+                        </span>
+                        <div className="ed-checkout-item-image">
+                          <img
+                            src={line.product.image}
+                            alt={line.product.name}
+                          />
+                        </div>
+                        <div className="ed-checkout-item-meta">
+                          <span className="ed-checkout-item-name">
+                            {line.product.name}
+                          </span>
+                          <span className="ed-checkout-item-cat">
+                            {line.product.category}
+                          </span>
+                          <span className="ed-checkout-item-unit">
                             ৳{formatBDT(line.product.price)} each · Qty{" "}
                             {line.quantity}
                           </span>
                         </div>
-                        <strong>৳{formatBDT(line.lineSubtotal)}</strong>
-                      </div>
+                        <div className="ed-checkout-item-total">
+                          ৳{formatBDT(line.lineSubtotal)}
+                        </div>
+                      </article>
                     ))}
                   </div>
                 </section>
 
+                {/* Address */}
                 <section
-                  className="checkout-card"
+                  className="ed-checkout-card"
                   aria-labelledby="checkout-address-heading"
                 >
-                  <h2 id="checkout-address-heading">Delivery address</h2>
-                  <p className="lede">
-                    Used for this order only. The address is snapshotted
-                    after final confirmation.
+                  <header className="ed-checkout-card-head">
+                    <span className="ed-checkout-card-num">02</span>
+                    <div>
+                      <span className="ed-checkout-card-eyebrow">
+                        Where to
+                      </span>
+                      <h2 id="checkout-address-heading">
+                        Delivery <em>address</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-checkout-card-lede">
+                    The address is snapshotted once you confirm.
+                    Available for both guests and registered customers.
                   </p>
 
-                  <label
-                    className={
-                      "address-toggle" +
-                      (useSavedAddress ? "" : "")
-                    }
-                    style={{ marginBottom: 14 }}
-                  >
+                  <label className="ed-checkout-toggle">
                     <input
                       type="checkbox"
                       checked={useSavedAddress}
@@ -386,25 +450,25 @@ export default function CheckoutPageContent() {
                         setUseSavedAddress(event.target.checked)
                       }
                     />
-                    <span className="label">
+                    <span className="ed-checkout-toggle-text">
                       <strong>Use a saved address</strong>
                       <span>
-                        Available for registered customers. Guest
-                        customers can enter a new address below.
+                        Choose from a curated shortlist — guest
+                        customers may enter a new address below.
                       </span>
                     </span>
                   </label>
 
                   {useSavedAddress ? (
-                    <div className="field-grid">
+                    <div className="ed-checkout-fields">
                       <div
                         className={
-                          "field" + (errors.address ? " invalid" : "")
+                          "ed-checkout-field" +
+                          (errors.address ? " invalid" : "")
                         }
-                        style={{ gridColumn: "1 / -1" }}
                       >
-                        <span className="field-label">
-                          Choose saved address
+                        <span className="ed-checkout-field-label">
+                          Choose a saved address
                         </span>
                         <select
                           value={selectedAddressId}
@@ -412,7 +476,7 @@ export default function CheckoutPageContent() {
                             setSelectedAddressId(event.target.value)
                           }
                           aria-invalid={Boolean(errors.address)}
-                          className="input"
+                          className="ed-checkout-input"
                         >
                           {mockAddresses.map((address) => (
                             <option key={address.id} value={address.id}>
@@ -421,22 +485,25 @@ export default function CheckoutPageContent() {
                           ))}
                         </select>
                         {errors.address ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error">
                             {errors.address}
                           </span>
                         ) : null}
                       </div>
                     </div>
                   ) : (
-                    <div className="field-grid">
+                    <div className="ed-checkout-fields">
                       <div
                         className={
-                          "field" + (errors.recipient ? " invalid" : "")
+                          "ed-checkout-field" +
+                          (errors.recipient ? " invalid" : "")
                         }
                       >
-                        <span className="field-label">Recipient name</span>
+                        <span className="ed-checkout-field-label">
+                          Recipient name
+                        </span>
                         <input
-                          className="input"
+                          className="ed-checkout-input"
                           value={recipientName}
                           onChange={(event) =>
                             setRecipientName(event.target.value)
@@ -444,35 +511,43 @@ export default function CheckoutPageContent() {
                           placeholder="Full name"
                         />
                         {errors.recipient ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error">
                             {errors.recipient}
                           </span>
                         ) : null}
                       </div>
                       <div
                         className={
-                          "field" + (errors.phone ? " invalid" : "")
+                          "ed-checkout-field" +
+                          (errors.phone ? " invalid" : "")
                         }
                       >
-                        <span className="field-label">Phone</span>
+                        <span className="ed-checkout-field-label">
+                          Phone
+                        </span>
                         <input
-                          className="input"
+                          className="ed-checkout-input"
                           value={phone}
                           onChange={(event) => setPhone(event.target.value)}
                           placeholder="01XXXXXXXXX"
                         />
                         {errors.phone ? (
-                          <span className="field-error">{errors.phone}</span>
+                          <span className="ed-checkout-field-error">
+                            {errors.phone}
+                          </span>
                         ) : null}
                       </div>
                       <div
                         className={
-                          "field" + (errors.division ? " invalid" : "")
+                          "ed-checkout-field ed-checkout-field-wide" +
+                          (errors.division ? " invalid" : "")
                         }
                       >
-                        <span className="field-label">Division</span>
+                        <span className="ed-checkout-field-label">
+                          Division
+                        </span>
                         <select
-                          className="input"
+                          className="ed-checkout-input"
                           value={division}
                           onChange={(event) =>
                             setDivision(event.target.value)
@@ -486,73 +561,82 @@ export default function CheckoutPageContent() {
                           ))}
                         </select>
                         {errors.division ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error">
                             {errors.division}
                           </span>
                         ) : null}
                       </div>
                       <div
                         className={
-                          "field" + (errors.district ? " invalid" : "")
+                          "ed-checkout-field" +
+                          (errors.district ? " invalid" : "")
                         }
                       >
-                        <span className="field-label">District / city</span>
+                        <span className="ed-checkout-field-label">
+                          District / city
+                        </span>
                         <input
-                          className="input"
+                          className="ed-checkout-input"
                           value={district}
                           onChange={(event) =>
                             setDistrict(event.target.value)
                           }
                         />
                         {errors.district ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error">
                             {errors.district}
                           </span>
                         ) : null}
                       </div>
                       <div
                         className={
-                          "field" + (errors.area ? " invalid" : "")
+                          "ed-checkout-field" +
+                          (errors.area ? " invalid" : "")
                         }
                       >
-                        <span className="field-label">Area / thana</span>
+                        <span className="ed-checkout-field-label">
+                          Area / thana
+                        </span>
                         <input
-                          className="input"
+                          className="ed-checkout-input"
                           value={area}
                           onChange={(event) => setArea(event.target.value)}
                         />
                         {errors.area ? (
-                          <span className="field-error">{errors.area}</span>
+                          <span className="ed-checkout-field-error">
+                            {errors.area}
+                          </span>
                         ) : null}
                       </div>
                       <div
                         className={
-                          "field" +
+                          "ed-checkout-field ed-checkout-field-wide" +
                           (errors.fullAddress ? " invalid" : "")
                         }
-                        style={{ gridColumn: "1 / -1" }}
                       >
-                        <span className="field-label">Full address</span>
+                        <span className="ed-checkout-field-label">
+                          Full address
+                        </span>
                         <textarea
-                          className="input"
+                          className="ed-checkout-input ed-checkout-input-area"
                           value={fullAddress}
                           onChange={(event) =>
                             setFullAddress(event.target.value)
                           }
-                          placeholder="House, road, neighborhood"
+                          placeholder="House, road, neighbourhood"
                         />
                         {errors.fullAddress ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error">
                             {errors.fullAddress}
                           </span>
                         ) : null}
                       </div>
-                      <div className="field" style={{ gridColumn: "1 / -1" }}>
-                        <span className="field-label">
+                      <div className="ed-checkout-field ed-checkout-field-wide">
+                        <span className="ed-checkout-field-label">
                           Landmark (optional)
                         </span>
                         <input
-                          className="input"
+                          className="ed-checkout-input"
                           value={landmark}
                           onChange={(event) =>
                             setLandmark(event.target.value)
@@ -564,22 +648,31 @@ export default function CheckoutPageContent() {
                   )}
                 </section>
 
+                {/* Payment */}
                 <section
-                  className="checkout-card"
+                  className="ed-checkout-card"
                   aria-labelledby="checkout-payment-heading"
                 >
-                  <h2 id="checkout-payment-heading">
-                    Payment arrangement
-                  </h2>
-                  <p className="lede">
+                  <header className="ed-checkout-card-head">
+                    <span className="ed-checkout-card-num">03</span>
+                    <div>
+                      <span className="ed-checkout-card-eyebrow">
+                        How to pay
+                      </span>
+                      <h2 id="checkout-payment-heading">
+                        Payment <em>arrangement</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-checkout-card-lede">
                     {deliveryAreaLabel === "Inside Dhaka"
-                      ? "Inside Dhaka supports full bKash or full COD."
-                      : "Outside Dhaka supports full bKash, or delivery charge bKash + product amount COD."}
+                      ? "Inside Dhaka supports full bKash or full cash on delivery."
+                      : "Outside Dhaka supports full bKash, or delivery charge via bKash and product amount on delivery."}
                   </p>
 
                   {allowedArrangements.length === 0 ? (
-                    <div className="notice">
-                      <Icon name="info" size={14} />
+                    <div className="ed-checkout-notice">
+                      <Icon name="info" size={16} />
                       <div>
                         <strong>Choose a delivery address first</strong>
                         <span>
@@ -589,17 +682,20 @@ export default function CheckoutPageContent() {
                       </div>
                     </div>
                   ) : (
-                    <div className="payment-options">
-                      {allowedArrangements.map((arrangement) => (
+                    <div className="ed-checkout-payments">
+                      {allowedArrangements.map((arrangement, idx) => (
                         <label
                           key={arrangement}
                           className={
-                            "payment-option" +
+                            "ed-checkout-payment" +
                             (paymentArrangement === arrangement
                               ? " is-selected"
                               : "")
                           }
                         >
+                          <span className="ed-checkout-payment-num">
+                            0{idx + 1}
+                          </span>
                           <input
                             type="radio"
                             name="payment"
@@ -608,15 +704,16 @@ export default function CheckoutPageContent() {
                             onChange={() =>
                               setPaymentArrangementRaw(arrangement)
                             }
+                            className="ed-checkout-payment-radio"
                           />
-                          <span className="label">
+                          <span className="ed-checkout-payment-text">
                             <strong>
                               {paymentArrangementLabel(arrangement)}
                             </strong>
                             {arrangement === "FULL_BKASH" ? (
                               <span>
-                                Pay the full amount by bKash now. Manual
-                                verification applies.
+                                Pay the full amount by bKash now.
+                                Manual verification applies.
                               </span>
                             ) : null}
                             {arrangement === "FULL_COD" ? (
@@ -627,48 +724,59 @@ export default function CheckoutPageContent() {
                             ) : null}
                             {arrangement === "PARTIAL_BKASH_COD" ? (
                               <span>
-                                Pay the delivery charge by bKash now;
-                                remaining product amount on delivery.
+                                Delivery charge by bKash now; remaining
+                                product amount on delivery.
                               </span>
                             ) : null}
                           </span>
+                          {paymentArrangement === arrangement ? (
+                            <span
+                              className="ed-checkout-payment-mark"
+                              aria-hidden="true"
+                            >
+                              <Icon name="check" size={12} />
+                            </span>
+                          ) : null}
                         </label>
                       ))}
                     </div>
                   )}
 
                   {errors.payment ? (
-                    <span
-                      className="field-error"
-                      style={{ marginTop: 10, display: "block" }}
-                    >
+                    <span className="ed-checkout-field-error is-block">
                       {errors.payment}
                     </span>
                   ) : null}
 
                   {paymentArrangement &&
                   arrangementSupportsProof(paymentArrangement) ? (
-                    <div className="bkash-info">
-                      <div className="head">
+                    <div className="ed-checkout-bkash">
+                      <div className="ed-checkout-bkash-head">
                         <Icon name="info" size={14} />
                         <strong>Manual bKash instructions</strong>
-                        <span className="bdt-tag">Rushayat official</span>
+                        <span className="ed-checkout-bkash-tag">
+                          Rushayat official
+                        </span>
                       </div>
-                      <div className="merchant">
-                        <span className="label">Merchant number</span>
-                        <span className="number">
+                      <div className="ed-checkout-bkash-merchant">
+                        <span className="ed-checkout-bkash-merchant-label">
+                          Merchant number
+                        </span>
+                        <span className="ed-checkout-bkash-merchant-num">
                           {mockBkashMerchantNumber}
                         </span>
                       </div>
-                      <ol className="steps">
-                        {mockBkashInstructions.map((step) => (
+                      <ol className="ed-checkout-bkash-steps">
+                        {mockBkashInstructions.map((step, idx) => (
                           <li key={step}>
-                            <span className="num">·</span>
+                            <span className="ed-checkout-bkash-step-num">
+                              0{idx + 1}
+                            </span>
                             <span>{step}</span>
                           </li>
                         ))}
                       </ol>
-                      <div className="warn">
+                      <div className="ed-checkout-bkash-warn">
                         <Icon name="warning" size={11} />
                         <span>
                           Do not share your bKash PIN, password, or OTP
@@ -679,30 +787,35 @@ export default function CheckoutPageContent() {
                   ) : null}
 
                   {paymentArrangement === "FULL_COD" ? (
-                    <div className="notice" style={{ marginTop: 16 }}>
-                      <Icon name="info" size={14} />
+                    <div className="ed-checkout-notice" style={{ marginTop: 16 }}>
+                      <Icon name="info" size={16} />
                       <div>
                         <strong>Cash on delivery</strong>
                         <span>
-                          CarryBee will collect the full amount when your
-                          order is delivered. Keep the agreed amount
-                          ready.
+                          CarryBee will collect the full amount when
+                          your order is delivered. Keep the agreed
+                          amount ready.
                         </span>
                       </div>
                     </div>
                   ) : null}
 
                   {paymentArrangement === "PARTIAL_BKASH_COD" ? (
-                    <div className="partial-payment-info">
-                      <div className="col">
-                        <strong>bKash now (delivery)</strong>
-                        <span className="amount">
+                    <div className="ed-checkout-partial">
+                      <div className="ed-checkout-partial-col">
+                        <span className="ed-checkout-partial-eyebrow">
+                          bKash now · delivery
+                        </span>
+                        <span className="ed-checkout-partial-amount">
                           ৳{formatBDT(totals.deliveryCharge)}
                         </span>
                       </div>
-                      <div className="col" style={{ textAlign: "right" }}>
-                        <strong>COD on delivery (products)</strong>
-                        <span className="amount">
+                      <span className="ed-checkout-partial-divider" aria-hidden="true" />
+                      <div className="ed-checkout-partial-col">
+                        <span className="ed-checkout-partial-eyebrow">
+                          COD on delivery · products
+                        </span>
+                        <span className="ed-checkout-partial-amount">
                           ৳{formatBDT(totals.subtotal)}
                         </span>
                       </div>
@@ -710,52 +823,67 @@ export default function CheckoutPageContent() {
                   ) : null}
                 </section>
 
+                {/* Bargain */}
                 <section
-                  className="checkout-card"
+                  className="ed-checkout-card"
                   aria-labelledby="checkout-bargain-heading"
                 >
-                  <h2 id="checkout-bargain-heading">Bargain</h2>
-                  <p className="lede">
+                  <header className="ed-checkout-card-head">
+                    <span className="ed-checkout-card-num">04</span>
+                    <div>
+                      <span className="ed-checkout-card-eyebrow">
+                        Optional
+                      </span>
+                      <h2 id="checkout-bargain-heading">
+                        <em>Bargain</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-checkout-card-lede">
                     {bargainActive
-                      ? "Bargain is currently enabled. You may propose a discount on your product subtotal — delivery charge is not discounted."
-                      : "Bargain is not enabled right now. You may still chat with us to ask questions or confirm availability."}
+                      ? "Bargain is currently enabled. Propose a discount on the product subtotal — delivery charge is not discounted."
+                      : "Bargain is not enabled right now. Chat with us anytime to ask questions or confirm availability."}
                   </p>
 
                   {bargainActive ? (
                     agreedDiscount > 0 ? (
-                      <div className="notice is-success">
-                        <Icon name="check" size={14} />
+                      <div className="ed-checkout-notice is-success">
+                        <Icon name="check" size={16} />
                         <div>
                           <strong>Bargain accepted</strong>
                           <span>
                             Rushayat accepted a ৳
-                            {formatBDT(agreedDiscount)} discount on your
-                            product subtotal. This is applied to your
-                            totals below.
+                            {formatBDT(agreedDiscount)} discount on
+                            your product subtotal. Applied to your
+                            totals.
                           </span>
                         </div>
                       </div>
                     ) : bargainOpen ? (
-                      <div className="bargain-prompt">
-                        <strong>Propose a discount</strong>
-                        <span>
-                          Enter the total discount in BDT you would like
-                          to propose on your product subtotal.
-                        </span>
-                        <div className="form-row">
-                          <input
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={proposedDiscount}
-                            onChange={(event) =>
-                              setProposedDiscount(
-                                event.target.value.replace(/[^0-9]/g, ""),
-                              )
-                            }
-                            aria-label="Proposed discount in BDT"
-                            placeholder="Discount in ৳"
-                          />
-                          <div className="actions">
+                      <div className="ed-checkout-bargain">
+                        <div>
+                          <strong>Propose a discount</strong>
+                          <span>
+                            Enter the total discount in BDT you&apos;d
+                            like to propose on your product subtotal.
+                          </span>
+                        </div>
+                        <div className="ed-checkout-bargain-row">
+                          <label className="ed-checkout-bargain-input">
+                            <span>Discount in ৳</span>
+                            <input
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              value={proposedDiscount}
+                              onChange={(event) =>
+                                setProposedDiscount(
+                                  event.target.value.replace(/[^0-9]/g, ""),
+                                )
+                              }
+                              aria-label="Proposed discount in BDT"
+                            />
+                          </label>
+                          <div className="ed-checkout-bargain-actions">
                             <button
                               type="button"
                               className="btn btn-primary"
@@ -773,7 +901,7 @@ export default function CheckoutPageContent() {
                           </div>
                         </div>
                         {errors.bargain ? (
-                          <span className="field-error">
+                          <span className="ed-checkout-field-error is-block">
                             {errors.bargain}
                           </span>
                         ) : null}
@@ -788,35 +916,44 @@ export default function CheckoutPageContent() {
                       </button>
                     )
                   ) : (
-                    <div className="notice">
-                      <Icon name="info" size={14} />
+                    <div className="ed-checkout-notice">
+                      <Icon name="info" size={16} />
                       <div>
                         <strong>Bargain is disabled</strong>
                         <span>
                           Rushayat has not enabled bargain for this
-                          period. Chat with us anytime to ask questions or
-                          confirm availability.
+                          period. Chat with us anytime to ask
+                          questions or confirm availability.
                         </span>
                       </div>
                     </div>
                   )}
                 </section>
 
+                {/* Acknowledgement */}
                 <section
-                  className="checkout-card"
+                  className="ed-checkout-card"
                   aria-labelledby="checkout-ack-heading"
                 >
-                  <h2 id="checkout-ack-heading">
-                    No-return acknowledgement
-                  </h2>
-                  <p className="lede">
-                    Rushayat operates a non-returnable policy. Please read
-                    and acknowledge.
+                  <header className="ed-checkout-card-head">
+                    <span className="ed-checkout-card-num">05</span>
+                    <div>
+                      <span className="ed-checkout-card-eyebrow">
+                        Please acknowledge
+                      </span>
+                      <h2 id="checkout-ack-heading">
+                        No-return <em>policy</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-checkout-card-lede">
+                    Rushayat operates a non-returnable policy. Please
+                    read and acknowledge before continuing.
                   </p>
 
                   <label
                     className={
-                      "no-return-ack" +
+                      "ed-checkout-ack" +
                       (errors.acknowledge ? " is-invalid" : "")
                     }
                   >
@@ -828,13 +965,20 @@ export default function CheckoutPageContent() {
                       }
                       aria-invalid={Boolean(errors.acknowledge)}
                     />
-                    <span>{NO_RETURN_TEXT}</span>
+                    <span className="ed-checkout-ack-mark" aria-hidden="true">
+                      <Icon name="check" size={12} />
+                    </span>
+                    <span className="ed-checkout-ack-text">
+                      <strong>{NO_RETURN_TEXT}</strong>
+                      <span>
+                        Once confirmed, your order cannot be returned.
+                        Please confirm availability, price, and address
+                        before paying.
+                      </span>
+                    </span>
                   </label>
                   {errors.acknowledge ? (
-                    <span
-                      className="field-error"
-                      style={{ marginTop: 8, display: "block" }}
-                    >
+                    <span className="ed-checkout-field-error is-block">
                       {errors.acknowledge}
                     </span>
                   ) : null}
@@ -842,63 +986,72 @@ export default function CheckoutPageContent() {
               </div>
 
               <aside
-                className="checkout-summary"
+                className="ed-checkout-summary"
                 aria-labelledby="checkout-summary-heading"
               >
-                <h2 id="checkout-summary-heading">Order summary</h2>
-                <p className="lede">
-                  Final price is revalidated on the server at the moment
-                  of confirmation.
-                </p>
+                <header className="ed-checkout-summary-head">
+                  <span className="eyebrow">Summary</span>
+                  <h2 id="checkout-summary-heading">
+                    Order <em>summary</em>
+                  </h2>
+                  <p className="ed-checkout-summary-lede">
+                    Final price is revalidated on the server at the
+                    moment of confirmation.
+                  </p>
+                </header>
 
-                <div className="summary-list">
+                <ul className="ed-checkout-summary-list">
                   {summaryLines.map((line) => (
-                    <div
+                    <li
                       key={line.label}
                       className={
-                        "row" +
-                        (line.subtle ? " subtle" : "") +
-                        (line.label === "Total payable" ? " total" : "")
+                        (line.subtle ? "subtle " : "") +
+                        (line.label === "Total payable" ? "total" : "")
                       }
                     >
                       <span>{line.label}</span>
                       <strong>{line.value}</strong>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
-                <p className="small-note">
+                <p className="ed-checkout-summary-note">
                   Delivery charge: ৳{formatBDT(totals.deliveryCharge)} (
                   {totals.deliveryArea}). Final charge depends on your
                   exact area and is set by Rushayat.
                 </p>
 
-                <div className="actions">
+                <div className="ed-checkout-summary-actions">
                   <button
                     type="button"
-                    className="btn btn-primary btn-block btn-lg"
+                    className="ed-checkout-confirm"
                     onClick={confirmOrder}
                   >
-                    Confirm order
-                    <Icon name="check" size={14} />
+                    <span
+                      className="ed-checkout-confirm-rule"
+                      aria-hidden="true"
+                    />
+                    <span className="ed-checkout-confirm-text">
+                      Confirm order <Icon name="check" size={14} />
+                    </span>
+                    <span
+                      className="ed-checkout-confirm-rule"
+                      aria-hidden="true"
+                    />
                   </button>
-                  <Link
-                    href="/cart"
-                    className="btn btn-ghost btn-block"
-                    style={{ justifyContent: "center" }}
-                  >
+                  <Link href="/cart" className="btn btn-ghost btn-block">
                     <Icon
                       name="arrow"
                       size={12}
                       style={{ transform: "rotate(180deg)" }}
                     />{" "}
-                    Back to Cart
+                    Back to bag
                   </Link>
                 </div>
 
                 {paymentAttempted && Object.keys(errors).length > 0 ? (
                   <div
-                    className="notice is-warning"
+                    className="ed-checkout-notice is-warning"
                     style={{ marginTop: 14 }}
                     role="alert"
                   >
@@ -908,12 +1061,14 @@ export default function CheckoutPageContent() {
                         Some details still need your attention
                       </strong>
                       <span>
-                        Please review the highlighted fields above and
-                        try again.
+                        Please review the highlighted fields above
+                        and try again.
                       </span>
                     </div>
                   </div>
                 ) : null}
+
+                <BrandSignature text="A few details, then we're set" />
               </aside>
             </div>
           </div>

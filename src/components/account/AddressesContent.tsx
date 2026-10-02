@@ -1,9 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
+import {
+  BrandButterfly,
+  BrandFlower,
+  ChapterMark,
+  BackToLink,
+} from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import { EmptyState } from "@/components/shared/States";
 import { bangladeshDivisions, mockAddresses } from "@/lib/mock/addresses";
@@ -86,27 +91,38 @@ export default function AddressesContent() {
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
-        <section className="page-section">
-          <div className="site-shell">
-            <Link href="/account" className="back-link">
-              <Icon
-                name="arrow"
-                size={12}
-                style={{ transform: "rotate(180deg)" }}
-              />{" "}
-              Back to account
-            </Link>
-            <section className="account-hero" style={{ padding: "12px 0" }}>
-              <p className="eyebrow">Saved places</p>
-              <h1>
-                Delivery <span className="text-italic">addresses</span>
-              </h1>
+        <section className="ed-addresses-hero" aria-labelledby="addresses-heading">
+          <div className="ed-addresses-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={460} />
+          </div>
+          <div className="ed-addresses-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={72} />
+          </div>
+          <div className="site-shell ed-addresses-hero-grid">
+            <div className="ed-addresses-hero-meta">
+              <ChapterMark number="04" label="Saved places" />
               <p>
-                Save addresses for faster checkout. We do not require NID,
-                postal code or country. You can deliver to a different
-                address during checkout.
+                Save addresses for faster checkout. We do not require
+                NID, postal code or country. You can deliver to a
+                different address during checkout.
               </p>
-            </section>
+            </div>
+            <div className="ed-addresses-hero-title">
+              <h1 id="addresses-heading">
+                Delivery <em>addresses.</em>
+              </h1>
+              <p className="ed-addresses-hero-meta-row">
+                A short list of places we&apos;ll know how to find.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="ed-addresses-section">
+          <div className="site-shell">
+            <BackToLink href="/account" align="right">
+              Back to account
+            </BackToLink>
 
             {addresses.length === 0 ? (
               <EmptyState
@@ -125,25 +141,12 @@ export default function AddressesContent() {
               />
             ) : (
               <>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 14,
-                    flexWrap: "wrap",
-                    gap: 10,
-                  }}
-                >
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 12,
-                      color: "var(--brown-mute)",
-                    }}
-                  >
-                    {addresses.length} saved address
-                    {addresses.length === 1 ? "" : "es"}
+                <header className="ed-addresses-head">
+                  <p className="ed-addresses-count">
+                    <span className="ed-addresses-count-num">
+                      {String(addresses.length).padStart(2, "0")}
+                    </span>{" "}
+                    saved address{addresses.length === 1 ? "" : "es"}
                   </p>
                   <button
                     type="button"
@@ -156,55 +159,59 @@ export default function AddressesContent() {
                     />
                     {showAdd ? "Close" : "Add address"}
                   </button>
-                </div>
-                <div className="address-list">
-                  {addresses.map((address) => (
+                </header>
+                <div className="ed-addresses-list">
+                  {addresses.map((address, idx) => (
                     <article
                       key={address.id}
                       className={
-                        "address-card" +
+                        "ed-address-card" +
                         (address.isDefault ? " is-default" : "")
                       }
                     >
-                      <div className="head">
-                        <h3>{address.label}</h3>
-                        {address.isDefault ? (
-                          <span className="status-pill is-paid">
-                            Default
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="body">
-                        <strong>{address.recipientName}</strong> ·{" "}
-                        {address.phone}
-                        <br />
-                        {address.fullAddress}, {address.area},{" "}
-                        {address.district}, {address.division}
-                        {address.landmark ? (
-                          <>
-                            <br />· {address.landmark}
-                          </>
-                        ) : null}
-                      </p>
-                      <div className="actions">
-                        {!address.isDefault ? (
+                      <span className="ed-address-card-num">
+                        0{idx + 1}
+                      </span>
+                      <div className="ed-address-card-body">
+                        <header className="ed-address-card-header">
+                          <h3>{address.label}</h3>
+                          {address.isDefault ? (
+                            <span className="status-pill is-paid">
+                              Default
+                            </span>
+                          ) : null}
+                        </header>
+                        <p className="ed-address-card-meta">
+                          <strong>{address.recipientName}</strong> ·{" "}
+                          {address.phone}
+                          <br />
+                          {address.fullAddress}, {address.area},{" "}
+                          {address.district}, {address.division}
+                          {address.landmark ? (
+                            <>
+                              <br />· {address.landmark}
+                            </>
+                          ) : null}
+                        </p>
+                        <div className="ed-address-card-actions">
+                          {!address.isDefault ? (
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              onClick={() => setDefault(address.id)}
+                            >
+                              Make default
+                            </button>
+                          ) : null}
                           <button
                             type="button"
-                            className="btn-link"
-                            onClick={() => setDefault(address.id)}
+                            className="ed-address-card-remove"
+                            onClick={() => removeAddress(address.id)}
+                            aria-label={`Remove ${address.label}`}
                           >
-                            Make default
+                            <Icon name="x" size={11} /> Remove
                           </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          className="btn-link"
-                          onClick={() => removeAddress(address.id)}
-                          aria-label={`Remove ${address.label}`}
-                          style={{ color: "#7a4a22" }}
-                        >
-                          Remove
-                        </button>
+                        </div>
                       </div>
                     </article>
                   ))}
@@ -215,26 +222,38 @@ export default function AddressesContent() {
             {showAdd ? (
               <form
                 onSubmit={addAddress}
-                className="checkout-card"
+                className="ed-checkout-card"
                 style={{ marginTop: 22 }}
                 aria-labelledby="add-address-heading"
                 noValidate
               >
-                <h2 id="add-address-heading">New address</h2>
-                <p className="lede">
+                <header className="ed-checkout-card-head">
+                  <span className="ed-checkout-card-num">+</span>
+                  <div>
+                    <span className="ed-checkout-card-eyebrow">
+                      New address
+                    </span>
+                    <h2 id="add-address-heading">
+                      Add <em>an address</em>
+                    </h2>
+                  </div>
+                </header>
+                <p className="ed-checkout-card-lede">
                   Required: recipient name, phone, division, district,
                   area, full address. Optional: landmark, label.
                 </p>
-                <div className="field-grid">
+                <div className="ed-checkout-fields">
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field" +
                       (submitAttempted && errors.recipient ? " invalid" : "")
                     }
                   >
-                    <span className="field-label">Recipient name</span>
+                    <span className="ed-checkout-field-label">
+                      Recipient name
+                    </span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
                       placeholder="Full name"
@@ -243,20 +262,20 @@ export default function AddressesContent() {
                       )}
                     />
                     {submitAttempted && errors.recipient ? (
-                      <span className="field-error">
+                      <span className="ed-checkout-field-error">
                         {errors.recipient}
                       </span>
                     ) : null}
                   </div>
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field" +
                       (submitAttempted && errors.phone ? " invalid" : "")
                     }
                   >
-                    <span className="field-label">Phone</span>
+                    <span className="ed-checkout-field-label">Phone</span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="01XXXXXXXXX"
@@ -265,18 +284,22 @@ export default function AddressesContent() {
                       )}
                     />
                     {submitAttempted && errors.phone ? (
-                      <span className="field-error">{errors.phone}</span>
+                      <span className="ed-checkout-field-error">
+                        {errors.phone}
+                      </span>
                     ) : null}
                   </div>
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field" +
                       (submitAttempted && errors.division ? " invalid" : "")
                     }
                   >
-                    <span className="field-label">Division</span>
+                    <span className="ed-checkout-field-label">
+                      Division
+                    </span>
                     <select
-                      className="input"
+                      className="ed-checkout-input"
                       value={division}
                       onChange={(e) => setDivision(e.target.value)}
                       aria-invalid={Boolean(
@@ -291,20 +314,22 @@ export default function AddressesContent() {
                       ))}
                     </select>
                     {submitAttempted && errors.division ? (
-                      <span className="field-error">
+                      <span className="ed-checkout-field-error">
                         {errors.division}
                       </span>
                     ) : null}
                   </div>
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field" +
                       (submitAttempted && errors.district ? " invalid" : "")
                     }
                   >
-                    <span className="field-label">District / city</span>
+                    <span className="ed-checkout-field-label">
+                      District / city
+                    </span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
                       aria-invalid={Boolean(
@@ -312,32 +337,38 @@ export default function AddressesContent() {
                       )}
                     />
                     {submitAttempted && errors.district ? (
-                      <span className="field-error">
+                      <span className="ed-checkout-field-error">
                         {errors.district}
                       </span>
                     ) : null}
                   </div>
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field" +
                       (submitAttempted && errors.area ? " invalid" : "")
                     }
                   >
-                    <span className="field-label">Area / thana</span>
+                    <span className="ed-checkout-field-label">
+                      Area / thana
+                    </span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={area}
                       onChange={(e) => setArea(e.target.value)}
                       aria-invalid={Boolean(submitAttempted && errors.area)}
                     />
                     {submitAttempted && errors.area ? (
-                      <span className="field-error">{errors.area}</span>
+                      <span className="ed-checkout-field-error">
+                        {errors.area}
+                      </span>
                     ) : null}
                   </div>
-                  <div className="field">
-                    <span className="field-label">Label (optional)</span>
+                  <div className="ed-checkout-field">
+                    <span className="ed-checkout-field-label">
+                      Label (optional)
+                    </span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={label}
                       onChange={(e) => setLabel(e.target.value)}
                       placeholder="Home, Office, Family…"
@@ -345,14 +376,15 @@ export default function AddressesContent() {
                   </div>
                   <div
                     className={
-                      "field" +
+                      "ed-checkout-field ed-checkout-field-wide" +
                       (submitAttempted && errors.fullAddress ? " invalid" : "")
                     }
-                    style={{ gridColumn: "1 / -1" }}
                   >
-                    <span className="field-label">Full address</span>
+                    <span className="ed-checkout-field-label">
+                      Full address
+                    </span>
                     <textarea
-                      className="input"
+                      className="ed-checkout-input ed-checkout-input-area"
                       value={fullAddress}
                       onChange={(e) => setFullAddress(e.target.value)}
                       placeholder="House, road, neighborhood"
@@ -361,24 +393,24 @@ export default function AddressesContent() {
                       )}
                     />
                     {submitAttempted && errors.fullAddress ? (
-                      <span className="field-error">
+                      <span className="ed-checkout-field-error">
                         {errors.fullAddress}
                       </span>
                     ) : null}
                   </div>
-                  <div className="field" style={{ gridColumn: "1 / -1" }}>
-                    <span className="field-label">Landmark (optional)</span>
+                  <div className="ed-checkout-field ed-checkout-field-wide">
+                    <span className="ed-checkout-field-label">
+                      Landmark (optional)
+                    </span>
                     <input
-                      className="input"
+                      className="ed-checkout-input"
                       value={landmark}
                       onChange={(e) => setLandmark(e.target.value)}
                       placeholder="Near City Hospital"
                     />
                   </div>
                 </div>
-                <div
-                  style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}
-                >
+                <div className="ed-checkout-summary-actions" style={{ marginTop: 18 }}>
                   <button type="submit" className="btn btn-primary">
                     <Icon name="check" size={13} /> Save address
                   </button>

@@ -6,6 +6,13 @@ import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
 import { EmptyState } from "@/components/shared/States";
 import Icon from "@/components/shared/Icon";
+import {
+  BrandButterfly,
+  BrandFlower,
+  BrandMonogram,
+  ChapterMark,
+} from "@/components/shared/Brand";
+import { BackToLink } from "@/components/shared/Brand";
 import { formatBDT } from "@/lib/catalog";
 import {
   cartSubtotal,
@@ -89,179 +96,237 @@ export default function CartPageContent() {
     <div className="page-shell">
       <StorefrontHeader activeNav="cart" />
       <main>
-        <section className="cart-page">
-          <div className="site-shell">
-            <section className="cart-hero">
-              <p className="eyebrow">Your selection</p>
-              <h1>
-                Your <span className="text-italic">bag</span>
-              </h1>
-              <p className="lede" style={{ maxWidth: 540 }}>
+        {/* Editorial cart hero */}
+        <section className="ed-cart-hero">
+          <div className="ed-cart-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={520} />
+          </div>
+          <div className="ed-cart-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={84} />
+          </div>
+          <div className="site-shell ed-cart-hero-grid">
+            <div className="ed-cart-hero-meta">
+              <ChapterMark number="01" label="Your selection" />
+              <p>
                 Pieces you&apos;ve set aside. Chat with us to confirm
                 availability, address and final pricing before you pay.
               </p>
-            </section>
-
-            {!resolvedLines.length ? (
-              <EmptyState
-                icon="bag"
-                title="Your bag is empty"
-                description="Discover pieces you love, then chat with us before you pay."
-                action={
-                  <Link className="btn btn-primary" href="/shop">
-                    Continue Shopping
-                    <Icon name="arrow" size={12} />
-                  </Link>
-                }
-              />
-            ) : (
-              <section className="cart-section">
-                <p
-                  className="lede"
-                  style={{ fontSize: 13, marginBottom: 16 }}
-                  aria-live="polite"
-                >
-                  {bargainTooltip} Cart prices are not final — Rushayat
-                  revalidates availability and price in chat before
-                  confirmation.
-                </p>
-
-                <div className="cart-grid">
-                  <div className="cart-list">
-                    {resolvedLines.map((line) => (
-                      <article className="cart-line" key={line.slug}>
-                        <Link
-                          href={`/product/${line.product.slug}`}
-                          aria-label={`View ${line.product.name}`}
-                        >
-                          <img
-                            src={line.product.image}
-                            alt={line.product.name}
-                          />
-                        </Link>
-                        <div className="cart-line-meta">
-                          <h2>
-                              <Link
-                                href={`/product/${line.product.slug}`}
-                              >
-                                {line.product.name}
-                              </Link>
-                            </h2>
-                          <span className="meta">
-                            ৳{formatBDT(line.product.price)} each
-                          </span>
-                          <div className="controls">
-                            <div className="pdp-qty">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  update(line.slug, line.quantity - 1)
-                                }
-                                aria-label={`Decrease ${line.product.name}`}
-                              >
-                                −
-                              </button>
-                              <span className="qty" aria-live="polite">
-                                {line.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  update(line.slug, line.quantity + 1)
-                                }
-                                aria-label={`Increase ${line.product.name}`}
-                              >
-                                +
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={() => remove(line.slug)}
-                              aria-label={`Remove ${line.product.name} from bag`}
-                            >
-                              <Icon name="x" size={11} /> Remove
-                            </button>
-                          </div>
-                        </div>
-                        <div className="cart-line-aside">
-                          <div className="price">
-                            ৳{formatBDT(line.lineSubtotal)}
-                          </div>
-                          <div className="line-meta">
-                            {line.quantity} × ৳
-                            {formatBDT(line.product.price)}
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                  <aside
-                    className="cart-summary"
-                    aria-labelledby="cart-summary-heading"
-                  >
-                    <h2 id="cart-summary-heading">Order summary</h2>
-                    <div className="row">
-                      <span>Product subtotal</span>
-                      <strong>৳{formatBDT(subtotal)}</strong>
-                    </div>
-                    <div className="row subtle">
-                      <span>Delivery</span>
-                      <span>Calculated at checkout</span>
-                    </div>
-                    <div className="row total">
-                      <span>Estimated total</span>
-                      <strong>৳{formatBDT(subtotal)}</strong>
-                    </div>
-                    <p className="small-note">
-                      Delivery charge and final price are calculated once
-                      you have picked a delivery address. Rushayat
-                      revalidates availability before final confirmation.
-                    </p>
-                    {bargainActive ? (
-                      <div className="cart-bargain-note">
-                        <Icon name="info" size={14} />
-                        <div>
-                          <strong>Bargain is enabled</strong>
-                          <span>
-                            Propose a discount in chat — it applies to your
-                            product subtotal only.
-                          </span>
-                        </div>
-                      </div>
-                    ) : null}
-                    <div className="actions">
-                      <Link
-                        href="/chat"
-                        className="btn btn-primary btn-block btn-lg"
-                      >
-                        <Icon name="chat" size={13} /> Continue to Chat
-                      </Link>
-                      <Link
-                        href="/checkout"
-                        className="btn btn-secondary btn-block"
-                      >
-                        Continue directly to Checkout
-                        <Icon name="arrow" size={12} />
-                      </Link>
-                    </div>
-                  </aside>
-                </div>
-              </section>
-            )}
+            </div>
+            <div className="ed-cart-hero-title">
+              <h1>
+                Your <em>bag</em>
+              </h1>
+              <div className="ed-cart-hero-meta-row">
+                <span>
+                  <span className="ed-cart-hero-count">
+                    {resolvedLines.length}
+                  </span>{" "}
+                  piece{resolvedLines.length === 1 ? "" : "s"}
+                </span>
+                <span className="ed-cart-hero-divider" aria-hidden="true" />
+                <span>
+                  Subtotal{" "}
+                  <strong>৳{formatBDT(subtotal)}</strong>
+                </span>
+              </div>
+            </div>
           </div>
         </section>
+
+        {!resolvedLines.length ? (
+          <section className="cart-section">
+            <div className="site-shell">
+              <div className="ed-cart-empty">
+                <BrandMonogram size={84} />
+                <h2>Your bag is empty.</h2>
+                <p>
+                  Discover pieces you love, then chat with us before
+                  you pay. We&apos;ll keep this bag warm for you.
+                </p>
+                <Link className="btn btn-primary" href="/shop">
+                  Continue Shopping <Icon name="arrow" size={12} />
+                </Link>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section className="cart-section">
+            <div className="site-shell">
+              <BackToLink href="/shop" align="right">
+                Keep shopping the edit
+              </BackToLink>
+
+              <p className="ed-cart-lede" aria-live="polite">
+                {bargainTooltip} Cart prices are not final — Rushayat
+                revalidates availability and price in chat before
+                confirmation.
+              </p>
+
+              <div className="ed-cart-grid">
+                <div className="ed-cart-list">
+                  <header className="ed-cart-list-head">
+                    <span>In your bag</span>
+                    <span>{resolvedLines.length} item(s)</span>
+                  </header>
+                  {resolvedLines.map((line, idx) => (
+                    <article className="ed-cart-line" key={line.slug}>
+                      <span className="ed-cart-line-num">
+                        0{idx + 1}
+                      </span>
+                      <Link
+                        href={`/product/${line.product.slug}`}
+                        className="ed-cart-line-image"
+                        aria-label={`View ${line.product.name}`}
+                      >
+                        <img
+                          src={line.product.image}
+                          alt={line.product.name}
+                        />
+                      </Link>
+                      <div className="ed-cart-line-meta">
+                        <Link
+                          href={`/product/${line.product.slug}`}
+                          className="ed-cart-line-name"
+                        >
+                          {line.product.name}
+                        </Link>
+                        <span className="ed-cart-line-cat">
+                          {line.product.category}
+                        </span>
+                        <span className="ed-cart-line-price-each">
+                          ৳{formatBDT(line.product.price)} each
+                        </span>
+                        <div className="ed-cart-line-controls">
+                          <div className="pdp-qty">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                update(line.slug, line.quantity - 1)
+                              }
+                              aria-label={`Decrease ${line.product.name}`}
+                            >
+                              −
+                            </button>
+                            <span className="qty" aria-live="polite">
+                              {line.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                update(line.slug, line.quantity + 1)
+                              }
+                              aria-label={`Increase ${line.product.name}`}
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            className="ed-cart-line-remove"
+                            onClick={() => remove(line.slug)}
+                            aria-label={`Remove ${line.product.name} from bag`}
+                          >
+                            <Icon name="x" size={11} /> Remove
+                          </button>
+                        </div>
+                      </div>
+                      <div className="ed-cart-line-aside">
+                        <span className="ed-cart-line-aside-num">
+                          {line.quantity} × ৳{formatBDT(line.product.price)}
+                        </span>
+                        <span className="ed-cart-line-aside-total">
+                          ৳{formatBDT(line.lineSubtotal)}
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <aside
+                  className="ed-cart-summary"
+                  aria-labelledby="cart-summary-heading"
+                >
+                  <header className="ed-cart-summary-head">
+                    <span className="eyebrow">Summary</span>
+                    <h2 id="cart-summary-heading">
+                      Order <em>summary</em>
+                    </h2>
+                  </header>
+
+                  <ul className="ed-cart-summary-list">
+                    <li>
+                      <span>Product subtotal</span>
+                      <strong>৳{formatBDT(subtotal)}</strong>
+                    </li>
+                    <li className="subtle">
+                      <span>Delivery</span>
+                      <span>Calculated at checkout</span>
+                    </li>
+                    <li className="total">
+                      <span>Estimated total</span>
+                      <strong>৳{formatBDT(subtotal)}</strong>
+                    </li>
+                  </ul>
+
+                  <p className="ed-cart-summary-note">
+                    Delivery charge and final price are calculated once
+                    you have picked a delivery address. Rushayat
+                    revalidates availability before final confirmation.
+                  </p>
+
+                  {bargainActive ? (
+                    <div className="ed-cart-bargain-note">
+                      <Icon name="info" size={14} />
+                      <div>
+                        <strong>Bargain is enabled</strong>
+                        <span>
+                          Propose a discount in chat — it applies to
+                          your product subtotal only.
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="ed-cart-summary-actions">
+                    <Link
+                      href="/chat"
+                      className="btn btn-primary btn-block btn-lg"
+                    >
+                      <Icon name="chat" size={13} /> Continue to Chat
+                    </Link>
+                    <Link
+                      href="/checkout"
+                      className="btn btn-secondary btn-block"
+                    >
+                      Continue directly to Checkout
+                      <Icon name="arrow" size={12} />
+                    </Link>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       {resolvedLines.length ? (
-        <div className="cart-mobile-bar is-visible">
-          <div className="total">
-            <div className="label">Subtotal</div>
-            <div className="amount">৳{formatBDT(subtotal)}</div>
+        <div className="cart-mobile-bar">
+          <div className="site-shell cart-mobile-bar-inner">
+            <div className="cart-mobile-bar-meta">
+              <span className="cart-mobile-bar-label">Subtotal</span>
+              <span className="cart-mobile-bar-amount">
+                ৳{formatBDT(subtotal)}
+              </span>
+            </div>
+            <div className="cart-mobile-bar-actions">
+              <Link href="/checkout" className="btn btn-secondary btn-sm">
+                <Icon name="arrow" size={11} /> Checkout
+              </Link>
+              <Link href="/chat" className="btn btn-primary btn-sm">
+                <Icon name="chat" size={11} /> Chat &amp; pay
+              </Link>
+            </div>
           </div>
-          <Link href="/chat" className="btn btn-primary">
-            <Icon name="chat" size={12} /> Chat &amp; pay
-          </Link>
         </div>
       ) : null}
       <StorefrontFooter />

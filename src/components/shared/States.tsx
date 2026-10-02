@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "./Icon";
+import { BrandMonogram } from "./Brand";
 
 /**
  * Shared loading / empty / error / notice components used
  * across the storefront.
  *
- * These keep the look-and-feel of the design system (warm
- * cream / brown tones) consistent across pages without
- * duplicating the markup in every screen.
+ * Editorial visual treatment:
+ *   - BrandMonogram stamp on the loading / empty / error states
+ *   - Numbered "chapter" eyebrow, italic display title
+ *   - Gold hairline rule for the top of the card
+ *   - Generous spacing with serif italic body copy
  */
 
 interface LoadingStateProps {
@@ -22,19 +25,23 @@ export function LoadingState({
   if (variant === "inline") {
     return (
       <span
-        className="state-inline"
+        className="ed-state ed-state-inline"
         role="status"
         aria-live="polite"
       >
-        <span className="state-spinner" aria-hidden="true" />
-        {label}
+        <span className="ed-state-spinner" aria-hidden="true" />
+        <span className="ed-state-label">{label}</span>
       </span>
     );
   }
   return (
-    <div className="state-block" role="status" aria-live="polite">
-      <span className="state-spinner state-spinner-large" />
-      <p>{label}</p>
+    <div className="ed-state ed-state-block" role="status" aria-live="polite">
+      <span className="ed-state-stamp" aria-hidden="true">
+        <BrandMonogram size={56} />
+      </span>
+      <span className="ed-state-rule" aria-hidden="true" />
+      <span className="ed-state-spinner ed-state-spinner-large" aria-hidden="true" />
+      <p className="ed-state-label">{label}</p>
     </div>
   );
 }
@@ -53,15 +60,21 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="state-block state-empty-block">
+    <div className="ed-state ed-state-block ed-state-empty">
+      <span className="ed-state-stamp" aria-hidden="true">
+        <BrandMonogram size={64} />
+      </span>
+      <span className="ed-state-rule" aria-hidden="true" />
       {icon ? (
-        <span className="state-icon" aria-hidden="true">
-          <Icon name={icon} size={28} />
+        <span className="ed-state-icon" aria-hidden="true">
+          <Icon name={icon} size={24} />
         </span>
       ) : null}
-      <h3>{title}</h3>
-      {description ? <p>{description}</p> : null}
-      {action ? <div className="state-action">{action}</div> : null}
+      <h3 className="ed-state-title">{title}</h3>
+      {description ? (
+        <p className="ed-state-description">{description}</p>
+      ) : null}
+      {action ? <div className="ed-state-action">{action}</div> : null}
     </div>
   );
 }
@@ -78,13 +91,20 @@ export function ErrorState({
   action,
 }: ErrorStateProps) {
   return (
-    <div className="state-block state-error-block" role="alert">
-      <span className="state-icon" aria-hidden="true">
-        <Icon name="warning" size={28} />
+    <div
+      className="ed-state ed-state-block ed-state-error"
+      role="alert"
+    >
+      <span className="ed-state-stamp" aria-hidden="true">
+        <BrandMonogram size={64} />
       </span>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      {action ? <div className="state-action">{action}</div> : null}
+      <span className="ed-state-rule" aria-hidden="true" />
+      <span className="ed-state-icon" aria-hidden="true">
+        <Icon name="warning" size={24} />
+      </span>
+      <h3 className="ed-state-title">{title}</h3>
+      <p className="ed-state-description">{description}</p>
+      {action ? <div className="ed-state-action">{action}</div> : null}
     </div>
   );
 }
@@ -98,7 +118,7 @@ interface SkeletonProps {
 export function Skeleton({ width = "100%", height = 12, rounded = false }: SkeletonProps) {
   return (
     <span
-      className={rounded ? "skeleton skeleton-rounded" : "skeleton"}
+      className={"ed-skeleton" + (rounded ? " is-rounded" : "")}
       style={{ width, height }}
       aria-hidden="true"
     />
@@ -107,9 +127,9 @@ export function Skeleton({ width = "100%", height = 12, rounded = false }: Skele
 
 export function ProductCardSkeleton() {
   return (
-    <div className="product-card-skeleton" aria-hidden="true">
+    <div className="ed-skeleton-card" aria-hidden="true">
       <Skeleton height="100%" rounded />
-      <div className="product-card-skeleton-meta">
+      <div className="ed-skeleton-card-meta">
         <Skeleton width="70%" height={12} />
         <Skeleton width="40%" height={12} />
       </div>

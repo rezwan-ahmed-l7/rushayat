@@ -14,6 +14,11 @@ export const metadata = {
   description: "Search the Rushayat catalog of jewelry, beauty and accessories.",
 };
 
-export default function SearchPage() {
-  return <ShopPageContent />;
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const params = await searchParams;
+  return <ShopPageContent initialQuery={params.q ?? ""} />;
 }

@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
+import {
+  BrandButterfly,
+  BrandFlower,
+  BrandMonogram,
+  BrandSignature,
+  ChapterMark,
+} from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import OrderTimeline from "@/components/shared/OrderTimeline";
 import StatusBadge from "@/components/shared/StatusBadge";
@@ -69,6 +76,7 @@ export default function OrderSuccessPageContent() {
   const [attempts, setAttempts] = useState<PaymentRecord[]>(() =>
     initialOrder ? readAttempts(initialOrder.orderNumber) : [],
   );
+  const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
 
   const [senderNumber, setSenderNumber] = useState("");
   const [transactionId, setTransactionId] = useState("");
@@ -99,18 +107,18 @@ export default function OrderSuccessPageContent() {
       <div className="page-shell">
         <StorefrontHeader activeNav="cart" />
         <main>
-          <section className="page-section">
-            <div className="site-shell success-page">
-              <div className="success-hero">
-                <h1>No recent order</h1>
+          <section className="ed-success-section">
+            <div className="site-shell">
+              <div className="ed-success-empty">
+                <BrandMonogram size={84} />
+                <h2>No recent order found.</h2>
                 <p>
-                  We could not find a recent order on this session. Start
-                  by adding a piece to your bag and proceeding to
-                  checkout.
+                  We could not find a recent order on this session.
+                  Start by adding a piece to your bag and proceeding to
+                  checkout — we&apos;ll be here to confirm with you.
                 </p>
                 <Link className="btn btn-primary" href="/shop">
-                  Continue Shopping
-                  <Icon name="arrow" size={12} />
+                  Browse the collection <Icon name="arrow" size={12} />
                 </Link>
               </div>
             </div>
@@ -168,34 +176,54 @@ export default function OrderSuccessPageContent() {
     setSubmitted(false);
   }
 
+  async function copyOrderNumber() {
+    if (!order) return;
+    const text = order.orderNumber;
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard?.writeText
+      ) {
+        await navigator.clipboard.writeText(text);
+      } else if (typeof document !== "undefined") {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "absolute";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+      }
+      setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), 1800);
+    } catch {
+      setCopyState("idle");
+    }
+  }
+
   return (
     <div className="page-shell">
       <StorefrontHeader activeNav="cart" />
       <main>
-        <section className="success-page">
-          <div className="site-shell">
-            <div className="success-hero">
-              <div className="success-icon" aria-hidden="true">
-                <Icon name="check" size={36} />
-              </div>
-              <p className="eyebrow">Order received</p>
-              <h1>
-                Thank you — your order is being{" "}
-                <span className="text-italic">confirmed</span>
-              </h1>
+        {/* Editorial success hero */}
+        <section className="ed-success-hero" aria-labelledby="success-heading">
+          <div className="ed-success-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={520} />
+          </div>
+          <div className="ed-success-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={120} />
+          </div>
+          <div className="site-shell ed-success-hero-grid">
+            <div className="ed-success-hero-meta">
+              <ChapterMark number="04" label="Order received" />
               <p>
-                Order number <strong>{order.orderNumber}</strong>.
                 Availability, price and payment proof are reviewed by
-                Rushayat before any shipment is created. We will message
-                you in chat as things progress.
+                Rushayat before any shipment is created. We&apos;ll
+                message you in chat as things progress.
               </p>
-              <div className="order-number">{order.orderNumber}</div>
-
-              <div
-                className="notice is-warning"
-                style={{ maxWidth: 580, margin: "18px auto 0" }}
-                role="status"
-              >
+              <div className="ed-success-warn" role="status">
                 <Icon name="warning" size={14} />
                 <div>
                   <strong>Heads up</strong>
@@ -208,12 +236,70 @@ export default function OrderSuccessPageContent() {
                 </div>
               </div>
             </div>
+            <div className="ed-success-hero-title">
+              <span className="ed-success-hero-stamp" aria-hidden="true">
+                <BrandMonogram size={64} />
+              </span>
+              <h1 id="success-heading">
+                Thank you — your order is being{" "}
+                <em>confirmed.</em>
+              </h1>
+              <div className="ed-success-hero-meta-row">
+                <span className="ed-success-hero-num-label">
+                  Order number
+                </span>
+                <span className="ed-success-hero-num">
+                  {order.orderNumber}
+                </span>
+                <button
+                  type="button"
+                  className="ed-success-hero-copy"
+                  onClick={copyOrderNumber}
+                  aria-label={
+                    copyState === "copied"
+                      ? "Order number copied"
+                      : "Copy order number"
+                  }
+                  aria-live="polite"
+                >
+                  <Icon
+                    name={copyState === "copied" ? "check" : "paperclip"}
+                    size={11}
+                  />
+                  {copyState === "copied" ? "Copied" : "Copy"}
+                </button>
+                <span className="ed-success-hero-divider" aria-hidden="true" />
+                <span className="ed-success-hero-date">
+                  {new Date(order.createdAt).toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
 
-            <div className="order-detail-grid">
-              <div>
-                <div className="order-block">
-                  <h2>Order progress</h2>
-                  <div className="order-status-row">
+        <section className="ed-success-section">
+          <div className="site-shell">
+            <div className="ed-success-grid">
+              <div className="ed-success-stack">
+                {/* Progress */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">01</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        Where it stands
+                      </span>
+                      <h2>
+                        Order <em>progress</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <div className="ed-success-status">
+                    <span className="ed-success-status-label">Status</span>
                     <StatusBadge
                       kind="order"
                       status={order.orderStatus}
@@ -233,73 +319,124 @@ export default function OrderSuccessPageContent() {
                     current={order.orderStatus}
                     createdAt={order.createdAt}
                   />
-                </div>
+                </section>
 
-                <div className="order-block">
-                  <h2>Items</h2>
-                  {order.items.map((item) => (
-                    <div className="order-item" key={item.slug}>
-                      <img src={item.image} alt={item.name} />
-                      <div className="meta">
-                        <h3>{item.name}</h3>
-                        <span>
-                          ৳{formatBDT(item.unitPrice)} each · Qty{" "}
-                          {item.quantity}
-                        </span>
-                      </div>
-                      <strong>৳{formatBDT(item.lineTotal)}</strong>
+                {/* Items */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">02</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        Confirmed pieces
+                      </span>
+                      <h2>
+                        Your <em>items</em>
+                      </h2>
                     </div>
-                  ))}
-                </div>
+                  </header>
+                  <div className="ed-success-items">
+                    {order.items.map((item, idx) => (
+                      <article className="ed-success-item" key={item.slug}>
+                        <span className="ed-success-item-num">
+                          0{idx + 1}
+                        </span>
+                        <div className="ed-success-item-image">
+                          <img src={item.image} alt={item.name} />
+                        </div>
+                        <div className="ed-success-item-meta">
+                          <span className="ed-success-item-name">
+                            {item.name}
+                          </span>
+                          <span className="ed-success-item-unit">
+                            ৳{formatBDT(item.unitPrice)} each · Qty{" "}
+                            {item.quantity}
+                          </span>
+                        </div>
+                        <div className="ed-success-item-total">
+                          ৳{formatBDT(item.lineTotal)}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
 
+                {/* bKash proof or COD notice */}
                 {needProof ? (
-                  <div className="order-block">
-                    <h2>Submit your bKash payment</h2>
-                    <p className="lede">
+                  <section className="ed-success-card">
+                    <header className="ed-success-card-head">
+                      <span className="ed-success-card-num">03</span>
+                      <div>
+                        <span className="ed-success-card-eyebrow">
+                          Required next step
+                        </span>
+                        <h2>
+                          Submit your <em>bKash payment</em>
+                        </h2>
+                      </div>
+                    </header>
+                    <p className="ed-success-card-lede">
                       Send <strong>৳{formatBDT(expectedAmount)}</strong> to{" "}
                       <strong>{mockBkashMerchantNumber}</strong> from
-                      your personal bKash. Then enter the details below.
-                      Rushayat will verify before confirming your order.
+                      your personal bKash. Then enter the details
+                      below. Rushayat will verify before confirming your
+                      order.
                     </p>
 
-                    <div className="bkash-info" style={{ marginTop: 14 }}>
-                      <div className="head">
+                    <div className="ed-checkout-bkash">
+                      <div className="ed-checkout-bkash-head">
                         <Icon name="info" size={14} />
                         <strong>Step-by-step</strong>
+                        <span className="ed-checkout-bkash-tag">
+                          Rushayat official
+                        </span>
                       </div>
-                      <ol className="steps">
+                      <ol className="ed-checkout-bkash-steps">
                         <li>
-                          <span className="num">1</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            01
+                          </span>
                           <span>Open bKash / dial *247#</span>
                         </li>
                         <li>
-                          <span className="num">2</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            02
+                          </span>
                           <span>Choose Send Money</span>
                         </li>
                         <li>
-                          <span className="num">3</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            03
+                          </span>
                           <span>
                             Send the exact amount to{" "}
                             {mockBkashMerchantNumber}
                           </span>
                         </li>
                         <li>
-                          <span className="num">4</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            04
+                          </span>
                           <span>
-                            Copy the Transaction ID from your confirmation
-                            SMS
+                            Copy the Transaction ID from your
+                            confirmation SMS
                           </span>
                         </li>
                         <li>
-                          <span className="num">5</span>
-                          <span>Take a screenshot as payment proof</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            05
+                          </span>
+                          <span>
+                            Take a screenshot as payment proof
+                          </span>
                         </li>
                         <li>
-                          <span className="num">6</span>
+                          <span className="ed-checkout-bkash-step-num">
+                            06
+                          </span>
                           <span>Submit the details below</span>
                         </li>
                       </ol>
-                      <div className="warn">
+                      <div className="ed-checkout-bkash-warn">
                         <Icon name="warning" size={11} />
                         <span>
                           Never share your bKash PIN, password, or OTP
@@ -325,153 +462,150 @@ export default function OrderSuccessPageContent() {
                       />
                     ) : (
                       <div
-                        className="notice is-success"
-                        style={{ marginTop: 14 }}
+                        className="ed-checkout-notice is-success"
+                        style={{ marginTop: 18 }}
                         role="status"
                       >
-                        <Icon name="check" size={14} />
+                        <Icon name="check" size={16} />
                         <div>
                           <strong>Payment submitted</strong>
                           <span>
-                            Your payment proof is queued for verification.
-                            We will message you in chat once Rushayat has
-                            confirmed it.
+                            Your payment proof is queued for
+                            verification. We will message you in chat
+                            once Rushayat has confirmed it.
                           </span>
                         </div>
                       </div>
                     )}
 
                     {attempts.length > 0 ? (
-                      <div className="payment-attempts">
-                        {attempts.map((attempt) => (
-                          <div
-                            className="payment-attempt-card"
+                      <div className="ed-success-attempts">
+                        {attempts.map((attempt, idx) => (
+                          <article
+                            className="ed-success-attempt"
                             key={attempt.id}
                           >
-                            <div className="head">
-                              <strong>
-                                ৳
-                                {formatBDT(
-                                  attempt.paidAmount ?? attempt.expectedAmount,
-                                )}{" "}
-                                · {attempt.transactionId}
-                              </strong>
-                              <StatusBadge
-                                kind="payment"
-                                status={attempt.status}
-                              />
-                            </div>
-                            <div className="meta">
-                              Sender {attempt.senderNumber} ·{" "}
-                              {new Date(attempt.createdAt).toLocaleString()}
-                            </div>
-                            {attempt.rejectionReason ? (
-                              <div className="rejection">
-                                <Icon name="warning" size={11} /> Rejected:{" "}
-                                {attempt.rejectionReason}
+                            <span className="ed-success-attempt-num">
+                              0{idx + 1}
+                            </span>
+                            <div className="ed-success-attempt-body">
+                              <div className="ed-success-attempt-head">
+                                <strong>
+                                  ৳
+                                  {formatBDT(
+                                    attempt.paidAmount ??
+                                      attempt.expectedAmount,
+                                  )}{" "}
+                                  · {attempt.transactionId}
+                                </strong>
+                                <StatusBadge
+                                  kind="payment"
+                                  status={attempt.status}
+                                />
                               </div>
-                            ) : null}
-                          </div>
+                              <div className="ed-success-attempt-meta">
+                                Sender {attempt.senderNumber} ·{" "}
+                                {new Date(
+                                  attempt.createdAt,
+                                ).toLocaleString()}
+                              </div>
+                              {attempt.rejectionReason ? (
+                                <div className="ed-success-attempt-reject">
+                                  <Icon name="warning" size={11} />{" "}
+                                  Rejected: {attempt.rejectionReason}
+                                </div>
+                              ) : null}
+                            </div>
+                          </article>
                         ))}
                       </div>
                     ) : null}
-                  </div>
+                  </section>
                 ) : (
-                  <div className="order-block">
-                    <h2>Payment arrangement</h2>
-                    <p className="lede">
+                  <section className="ed-success-card">
+                    <header className="ed-success-card-head">
+                      <span className="ed-success-card-num">03</span>
+                      <div>
+                        <span className="ed-success-card-eyebrow">
+                          Payment arrangement
+                        </span>
+                        <h2>
+                          <em>Cash</em> on delivery
+                        </h2>
+                      </div>
+                    </header>
+                    <p className="ed-success-card-lede">
                       You chose <strong>Cash on delivery</strong>.
                       CarryBee will collect{" "}
-                      <strong>৳{formatBDT(order.finalAmount)}</strong> on
-                      delivery. Please keep the agreed amount ready.
+                      <strong>৳{formatBDT(order.finalAmount)}</strong>{" "}
+                      on delivery. Please keep the agreed amount ready.
                     </p>
-                    <p
-                      style={{
-                        fontSize: 12,
-                        color: "var(--brown-mute)",
-                        display: "flex",
-                        gap: 6,
-                        alignItems: "flex-start",
-                        marginTop: 10,
-                      }}
-                    >
-                      <Icon name="info" size={12} /> Rushayat does not
-                      collect the delivery charge. The courier keeps the
-                      delivery charge according to the courier
-                      arrangement.
+                    <p className="ed-success-card-foot">
+                      <Icon name="info" size={12} />
+                      Rushayat does not collect the delivery charge. The
+                      courier keeps the delivery charge according to the
+                      courier arrangement.
                     </p>
-                  </div>
+                  </section>
                 )}
               </div>
 
-              <div>
-                <div className="order-block">
-                  <h2>Order summary</h2>
-                  <div className="row subtle">
-                    <span>Product subtotal</span>
-                    <strong>৳{formatBDT(order.subtotal)}</strong>
-                  </div>
-                  {order.discount > 0 ? (
-                    <div className="row subtle">
-                      <span>Bargain discount</span>
-                      <strong>−৳{formatBDT(order.discount)}</strong>
-                    </div>
-                  ) : null}
-                  <div className="row subtle">
-                    <span>Delivery ({order.deliveryArea})</span>
-                    <strong>৳{formatBDT(order.deliveryCharge)}</strong>
-                  </div>
-                  <div className="row total">
-                    <span>Total payable</span>
-                    <strong>৳{formatBDT(order.finalAmount)}</strong>
-                  </div>
+              <aside className="ed-success-aside">
+                {/* Summary */}
+                <section className="ed-success-summary" aria-labelledby="success-summary-heading">
+                  <header className="ed-cart-summary-head">
+                    <span className="eyebrow">Summary</span>
+                    <h2 id="success-summary-heading">
+                      Order <em>summary</em>
+                    </h2>
+                  </header>
+                  <ul className="ed-cart-summary-list">
+                    <li>
+                      <span>Product subtotal</span>
+                      <strong>৳{formatBDT(order.subtotal)}</strong>
+                    </li>
+                    {order.discount > 0 ? (
+                      <li className="subtle">
+                        <span>Bargain discount</span>
+                        <strong>−৳{formatBDT(order.discount)}</strong>
+                      </li>
+                    ) : null}
+                    <li className="subtle">
+                      <span>Delivery ({order.deliveryArea})</span>
+                      <strong>৳{formatBDT(order.deliveryCharge)}</strong>
+                    </li>
+                    <li className="total">
+                      <span>Total payable</span>
+                      <strong>৳{formatBDT(order.finalAmount)}</strong>
+                    </li>
+                  </ul>
 
-                  <hr className="divider-hair" />
+                  <hr className="ed-success-rule" />
 
-                  <p className="micro" style={{ marginBottom: 6 }}>
+                  <span className="ed-success-eyebrow">
                     Payment arrangement
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 13,
-                      color: "var(--brown)",
-                    }}
-                  >
+                  </span>
+                  <p className="ed-success-block">
                     {paymentArrangementLabel(order.paymentArrangement)}
                   </p>
-                  <ul
-                    style={{
-                      margin: "8px 0 0",
-                      paddingLeft: 18,
-                      fontSize: 12,
-                      color: "var(--brown-mute)",
-                      lineHeight: 1.6,
-                    }}
-                  >
+                  <ul className="ed-success-list">
                     {order.paymentAllocations.map((allocation) => (
                       <li key={allocation.purpose}>
-                        {allocation.method} ·{" "}
-                        {allocation.purpose
-                          .replace(/_/g, " ")
-                          .toLowerCase()}{" "}
-                        · ৳{formatBDT(allocation.expectedAmount)}
+                        <span>{allocation.method}</span>
+                        <span>
+                          {allocation.purpose
+                            .replace(/_/g, " ")
+                            .toLowerCase()}{" "}
+                          · ৳{formatBDT(allocation.expectedAmount)}
+                        </span>
                       </li>
                     ))}
                   </ul>
 
-                  <hr className="divider-hair" />
+                  <hr className="ed-success-rule" />
 
-                  <p className="micro" style={{ marginBottom: 6 }}>
-                    Delivery to
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 13,
-                      color: "var(--brown)",
-                    }}
-                  >
+                  <span className="ed-success-eyebrow">Delivery to</span>
+                  <p className="ed-success-block">
                     {order.address.recipientName} · {order.address.phone}
                     <br />
                     {order.address.fullAddress}, {order.address.area},{" "}
@@ -480,42 +614,62 @@ export default function OrderSuccessPageContent() {
                       <> · {order.address.landmark}</>
                     ) : null}
                   </p>
-                </div>
+                </section>
 
-                <div className="order-block">
-                  <h2>What happens next</h2>
-                  <ol
-                    style={{
-                      margin: 0,
-                      paddingLeft: 18,
-                      fontSize: 13,
-                      color: "var(--brown-soft)",
-                      lineHeight: 1.7,
-                    }}
-                  >
-                    <li>Rushayat reviews your order in chat</li>
-                    <li>Submit your payment proof above (if applicable)</li>
-                    <li>Rushayat verifies your payment</li>
-                    <li>Your order is packed and shipped via CarryBee</li>
-                    <li>You receive tracking updates in your account</li>
+                {/* What happens next */}
+                <section className="ed-success-next" aria-labelledby="success-next-heading">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">→</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        A short list
+                      </span>
+                      <h2 id="success-next-heading">
+                        What happens <em>next</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <ol className="ed-success-next-list">
+                    <li>
+                      <span className="ed-success-next-num">I</span>
+                      <span>Rushayat reviews your order in chat</span>
+                    </li>
+                    <li>
+                      <span className="ed-success-next-num">II</span>
+                      <span>
+                        Submit your payment proof above (if applicable)
+                      </span>
+                    </li>
+                    <li>
+                      <span className="ed-success-next-num">III</span>
+                      <span>Rushayat verifies your payment</span>
+                    </li>
+                    <li>
+                      <span className="ed-success-next-num">IV</span>
+                      <span>
+                        Your order is packed and shipped via CarryBee
+                      </span>
+                    </li>
+                    <li>
+                      <span className="ed-success-next-num">V</span>
+                      <span>
+                        You receive tracking updates in your account
+                      </span>
+                    </li>
                   </ol>
-                </div>
-              </div>
+                  <BrandSignature text="Confirmation is a warm handshake" />
+                </section>
+              </aside>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                gap: 14,
-                justifyContent: "center",
-                marginTop: 32,
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="ed-success-foot">
               <Link className="btn btn-primary btn-lg" href="/chat">
                 <Icon name="chat" size={14} /> Open chat
               </Link>
-              <Link className="btn btn-secondary" href="/account/orders">
+              <Link
+                className="btn btn-secondary"
+                href="/account/orders"
+              >
                 <Icon name="package" size={14} /> View my orders
               </Link>
               <Link className="btn btn-ghost" href="/shop">
@@ -566,34 +720,39 @@ function PaymentForm({
 }: PaymentFormProps) {
   return (
     <form
-      className="payment-form"
+      className="ed-success-payment"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
       }}
       noValidate
     >
-      <div className="payment-amount-tile">
-        <div>
-          <div className="label">Expected amount</div>
-          <div className="amount">৳{formatBDT(expectedAmount)}</div>
+      <div className="ed-success-payment-amount">
+        <div className="ed-success-payment-amount-meta">
+          <span className="ed-success-eyebrow">Expected amount</span>
+          <span className="ed-success-payment-amount-num">
+            ৳{formatBDT(expectedAmount)}
+          </span>
         </div>
-        <div className="right">
+        <div className="ed-success-payment-amount-note">
           <Icon name="info" size={12} />
           Send at least this much to{" "}
           <strong>{mockBkashMerchantNumber}</strong>
         </div>
       </div>
 
-      <div className="field-grid">
+      <div className="ed-success-payment-fields">
         <div
           className={
-            "field" + (showErrors && errors.sender ? " invalid" : "")
+            "ed-checkout-field" +
+            (showErrors && errors.sender ? " invalid" : "")
           }
         >
-          <span className="field-label">Sender bKash number</span>
+          <span className="ed-checkout-field-label">
+            Sender bKash number
+          </span>
           <input
-            className="input"
+            className="ed-checkout-input"
             type="tel"
             value={senderNumber}
             onChange={(e) => setSenderNumber(e.target.value)}
@@ -602,15 +761,20 @@ function PaymentForm({
             aria-invalid={Boolean(showErrors && errors.sender)}
           />
           {showErrors && errors.sender ? (
-            <span className="field-error">{errors.sender}</span>
+            <span className="ed-checkout-field-error">
+              {errors.sender}
+            </span>
           ) : null}
         </div>
         <div
-          className={"field" + (showErrors && errors.trx ? " invalid" : "")}
+          className={
+            "ed-checkout-field" +
+            (showErrors && errors.trx ? " invalid" : "")
+          }
         >
-          <span className="field-label">Transaction ID</span>
+          <span className="ed-checkout-field-label">Transaction ID</span>
           <input
-            className="input"
+            className="ed-checkout-input"
             value={transactionId}
             onChange={(e) =>
               setTransactionId(e.target.value.toUpperCase())
@@ -620,17 +784,22 @@ function PaymentForm({
             aria-invalid={Boolean(showErrors && errors.trx)}
           />
           {showErrors && errors.trx ? (
-            <span className="field-error">{errors.trx}</span>
+            <span className="ed-checkout-field-error">
+              {errors.trx}
+            </span>
           ) : null}
         </div>
         <div
           className={
-            "field" + (showErrors && errors.amount ? " invalid" : "")
+            "ed-checkout-field" +
+            (showErrors && errors.amount ? " invalid" : "")
           }
         >
-          <span className="field-label">Amount you sent (৳)</span>
+          <span className="ed-checkout-field-label">
+            Amount you sent (৳)
+          </span>
           <input
-            className="input"
+            className="ed-checkout-input"
             inputMode="numeric"
             value={paidAmount}
             onChange={(e) =>
@@ -640,23 +809,29 @@ function PaymentForm({
             aria-invalid={Boolean(showErrors && errors.amount)}
           />
           {showErrors && errors.amount ? (
-            <span className="field-error">{errors.amount}</span>
+            <span className="ed-checkout-field-error">
+              {errors.amount}
+            </span>
           ) : null}
         </div>
         <div
           className={
-            "field" + (showErrors && errors.proof ? " invalid" : "")
+            "ed-checkout-field" +
+            (showErrors && errors.proof ? " invalid" : "")
           }
         >
-          <span className="field-label">Payment proof screenshot</span>
-          <label htmlFor="payment-proof" className="payment-upload-area">
-            <span className="icon">
+          <span className="ed-checkout-field-label">
+            Payment proof screenshot
+          </span>
+          <label
+            htmlFor="payment-proof"
+            className="ed-success-payment-upload"
+          >
+            <span className="ed-success-payment-upload-icon" aria-hidden="true">
               <Icon name="image" size={16} />
             </span>
-            <span className="meta">
-              <strong>
-                {proofName ?? "Choose a screenshot"}
-              </strong>
+            <span className="ed-success-payment-upload-meta">
+              <strong>{proofName ?? "Choose a screenshot"}</strong>
               <span>PNG, JPG up to 10MB</span>
             </span>
           </label>
@@ -664,49 +839,31 @@ function PaymentForm({
             id="payment-proof"
             type="file"
             accept="image/*"
+            className="ed-success-payment-upload-input"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) setProofName(file.name);
             }}
-            style={{
-              position: "absolute",
-              width: 1,
-              height: 1,
-              opacity: 0,
-              overflow: "hidden",
-            }}
             aria-invalid={Boolean(showErrors && errors.proof)}
           />
           {proofName ? (
-            <div className="payment-upload-preview">
+            <div className="ed-success-payment-upload-preview">
               <Icon name="image" size={14} /> {proofName}
             </div>
           ) : null}
           {showErrors && errors.proof ? (
-            <span className="field-error">{errors.proof}</span>
+            <span className="ed-checkout-field-error">
+              {errors.proof}
+            </span>
           ) : null}
         </div>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          flexWrap: "wrap",
-          alignItems: "center",
-        }}
-      >
+      <div className="ed-success-payment-foot">
         <button type="submit" className="btn btn-primary btn-lg">
           <Icon name="send" size={13} /> Submit for verification
         </button>
-        <span
-          style={{
-            fontSize: 12,
-            color: "var(--brown-mute)",
-            maxWidth: 280,
-            lineHeight: 1.55,
-          }}
-        >
+        <span className="ed-success-payment-foot-note">
           Rushayat verifies each payment manually. You will be notified
           in chat.
         </span>

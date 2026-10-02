@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useMemo } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
+import {
+  BrandButterfly,
+  BrandFlower,
+  BrandMonogram,
+  ChapterMark,
+  BackToLink,
+} from "@/components/shared/Brand";
 import StatusBadge from "@/components/shared/StatusBadge";
 import OrderTimeline from "@/components/shared/OrderTimeline";
 import Icon from "@/components/shared/Icon";
@@ -41,20 +48,23 @@ export default function OrderDetailContent({
       <div className="page-shell">
         <StorefrontHeader activeNav="account" />
         <main>
-          <section className="page-section">
+          <section className="ed-order-detail-section">
             <div className="site-shell">
-              <ErrorState
-                title="Order not found"
-                description={`We could not find order ${orderNumber}. It may belong to another customer, or it may not exist on this account.`}
-                action={
-                  <Link
-                    href="/account/orders"
-                    className="btn btn-primary"
-                  >
-                    <Icon name="package" size={13} /> Back to order history
-                  </Link>
-                }
-              />
+              <div className="ed-cart-empty">
+                <BrandMonogram size={72} />
+                <h2>Order not found.</h2>
+                <p>
+                  We could not find order {orderNumber}. It may belong
+                  to another customer, or it may not exist on this
+                  account.
+                </p>
+                <Link
+                  href="/account/orders"
+                  className="btn btn-primary"
+                >
+                  <Icon name="package" size={13} /> Back to order history
+                </Link>
+              </div>
             </div>
           </section>
         </main>
@@ -70,167 +80,267 @@ export default function OrderDetailContent({
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
-        <section className="page-section">
-          <div className="site-shell">
-            <Link href="/account/orders" className="back-link">
-              <Icon
-                name="arrow"
-                size={12}
-                style={{ transform: "rotate(180deg)" }}
-              />{" "}
-              Back to order history
-            </Link>
-            <p className="eyebrow">Order {order.orderNumber}</p>
-            <h1 style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              {order.orderNumber}
-            </h1>
-            <p className="lede">
-              Placed on{" "}
-              <strong>{new Date(order.createdAt).toLocaleString()}</strong>.
-              Order status, payment status and shipment status are tracked
-              separately.
-            </p>
-
-            <div className="order-status-row">
-              <StatusBadge kind="order" status={order.orderStatus} />
-              {latestPayment ? (
+        {/* Editorial order detail hero */}
+        <section className="ed-order-detail-hero" aria-labelledby="order-detail-heading">
+          <div className="ed-order-detail-hero-flower" aria-hidden="true">
+            <BrandFlower variant="watermark" size={460} />
+          </div>
+          <div className="ed-order-detail-hero-butterfly" aria-hidden="true">
+            <BrandButterfly size={72} />
+          </div>
+          <div className="site-shell ed-order-detail-hero-grid">
+            <div className="ed-order-detail-hero-meta">
+              <ChapterMark number="03" label="Order snapshot" />
+              <p>
+                Order status, payment status and shipment status are
+                tracked separately — each piece of this order has its
+                own rhythm.
+              </p>
+              <div className="ed-success-status" aria-label="Order status">
                 <StatusBadge
-                  kind="payment"
-                  status={latestPayment.status}
+                  kind="order"
+                  status={order.orderStatus}
                 />
-              ) : null}
-              {order.shipment ? (
-                <StatusBadge
-                  kind="shipment"
-                  status={order.shipment.status}
-                />
-              ) : null}
+                {latestPayment ? (
+                  <StatusBadge
+                    kind="payment"
+                    status={latestPayment.status}
+                  />
+                ) : null}
+                {order.shipment ? (
+                  <StatusBadge
+                    kind="shipment"
+                    status={order.shipment.status}
+                  />
+                ) : null}
+              </div>
             </div>
+            <div className="ed-order-detail-hero-title">
+              <h1 id="order-detail-heading">
+                {order.orderNumber}
+              </h1>
+              <p className="ed-order-detail-hero-meta-row">
+                Placed on{" "}
+                <strong>
+                  {new Date(order.createdAt).toLocaleString()}
+                </strong>
+                .
+              </p>
+            </div>
+          </div>
+        </section>
 
-            <div className="order-detail-grid">
-              <div>
-                <div className="order-block">
-                  <h2>Progress</h2>
+        <section className="ed-order-detail-section">
+          <div className="site-shell">
+            <BackToLink href="/account/orders" align="right">
+              Back to order history
+            </BackToLink>
+
+            <div className="ed-success-grid">
+              <div className="ed-success-stack">
+                {/* Progress */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">01</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        Where it stands
+                      </span>
+                      <h2>
+                        Order <em>progress</em>
+                      </h2>
+                    </div>
+                  </header>
                   <OrderTimeline
                     current={order.orderStatus}
                     createdAt={order.createdAt}
                   />
-                </div>
+                </section>
 
-                <div className="order-block">
-                  <h2>Items</h2>
-                  {order.items.map((item) => (
-                    <div className="order-item" key={item.slug}>
-                      <img src={item.image} alt={item.name} />
-                      <div className="meta">
-                        <h3>{item.name}</h3>
-                        <span>
-                          ৳{formatBDT(item.unitPrice)} each · Qty{" "}
-                          {item.quantity}
-                        </span>
-                      </div>
-                      <strong>৳{formatBDT(item.lineTotal)}</strong>
+                {/* Items */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">02</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        What you ordered
+                      </span>
+                      <h2>
+                        <em>Items</em>
+                      </h2>
                     </div>
-                  ))}
-                </div>
-
-                {order.paymentRecords.length > 0 ? (
-                  <div className="order-block">
-                    <h2>Payment attempts</h2>
-                    {order.paymentRecords.map((attempt) => (
-                      <div
-                        className="payment-attempt-card"
-                        key={attempt.id}
-                      >
-                        <div className="head">
-                          <strong>
-                            ৳
-                            {formatBDT(
-                              attempt.paidAmount ?? attempt.expectedAmount,
-                            )}{" "}
-                            · {attempt.method}
-                          </strong>
-                          <StatusBadge
-                            kind="payment"
-                            status={attempt.status}
-                          />
+                  </header>
+                  <div className="ed-success-items">
+                    {order.items.map((item, idx) => (
+                      <article className="ed-success-item" key={item.slug}>
+                        <span className="ed-success-item-num">
+                          0{idx + 1}
+                        </span>
+                        <div className="ed-success-item-image">
+                          <img src={item.image} alt={item.name} />
                         </div>
-                        <div className="meta">
-                          {attempt.transactionId
-                            ? `Trx ${attempt.transactionId} · `
-                            : null}
-                          {attempt.senderNumber
-                            ? `Sender ${attempt.senderNumber} · `
-                            : null}
-                          {new Date(attempt.createdAt).toLocaleString()}
+                        <div className="ed-success-item-meta">
+                          <span className="ed-success-item-name">
+                            {item.name}
+                          </span>
+                          <span className="ed-success-item-unit">
+                            ৳{formatBDT(item.unitPrice)} each · Qty{" "}
+                            {item.quantity}
+                          </span>
                         </div>
-                        {attempt.rejectionReason ? (
-                          <div className="rejection">
-                            <Icon name="warning" size={11} /> Rejected:{" "}
-                            {attempt.rejectionReason}
-                          </div>
-                        ) : null}
-                      </div>
+                        <div className="ed-success-item-total">
+                          ৳{formatBDT(item.lineTotal)}
+                        </div>
+                      </article>
                     ))}
                   </div>
+                </section>
+
+                {/* Payment attempts */}
+                {order.paymentRecords.length > 0 ? (
+                  <section className="ed-success-card">
+                    <header className="ed-success-card-head">
+                      <span className="ed-success-card-num">03</span>
+                      <div>
+                        <span className="ed-success-card-eyebrow">
+                          History
+                        </span>
+                        <h2>
+                          Payment <em>attempts</em>
+                        </h2>
+                      </div>
+                    </header>
+                    <div className="ed-success-attempts">
+                      {order.paymentRecords.map((attempt, idx) => (
+                        <article
+                          className="ed-success-attempt"
+                          key={attempt.id}
+                        >
+                          <span className="ed-success-attempt-num">
+                            0{idx + 1}
+                          </span>
+                          <div className="ed-success-attempt-body">
+                            <div className="ed-success-attempt-head">
+                              <strong>
+                                ৳
+                                {formatBDT(
+                                  attempt.paidAmount ??
+                                    attempt.expectedAmount,
+                                )}{" "}
+                                · {attempt.method}
+                              </strong>
+                              <StatusBadge
+                                kind="payment"
+                                status={attempt.status}
+                              />
+                            </div>
+                            <div className="ed-success-attempt-meta">
+                              {attempt.transactionId
+                                ? `Trx ${attempt.transactionId} · `
+                                : null}
+                              {attempt.senderNumber
+                                ? `Sender ${attempt.senderNumber} · `
+                                : null}
+                              {new Date(
+                                attempt.createdAt,
+                              ).toLocaleString()}
+                            </div>
+                            {attempt.rejectionReason ? (
+                              <div className="ed-success-attempt-reject">
+                                <Icon name="warning" size={11} />{" "}
+                                Rejected: {attempt.rejectionReason}
+                              </div>
+                            ) : null}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
                 ) : null}
 
+                {/* Shipment */}
                 {order.shipment ? (
-                  <div className="order-block">
-                    <h2>Shipment</h2>
-                    <div className="row subtle">
-                      <span>Courier</span>
-                      <strong>{order.shipment.courier}</strong>
-                    </div>
-                    {order.shipment.trackingId ? (
-                      <div className="row subtle">
-                        <span>Tracking ID</span>
-                        <strong>{order.shipment.trackingId}</strong>
+                  <section className="ed-success-card">
+                    <header className="ed-success-card-head">
+                      <span className="ed-success-card-num">04</span>
+                      <div>
+                        <span className="ed-success-card-eyebrow">
+                          In motion
+                        </span>
+                        <h2>
+                          <em>Shipment</em>
+                        </h2>
                       </div>
-                    ) : null}
-                    <div className="row subtle">
-                      <span>Last update</span>
-                      <strong>
-                        {new Date(order.shipment.updatedAt).toLocaleString()}
-                      </strong>
-                    </div>
-                  </div>
+                    </header>
+                    <ul className="ed-success-list">
+                      <li>
+                        <span>Courier</span>
+                        <span>{order.shipment.courier}</span>
+                      </li>
+                      {order.shipment.trackingId ? (
+                        <li>
+                          <span>Tracking ID</span>
+                          <span>{order.shipment.trackingId}</span>
+                        </li>
+                      ) : null}
+                      <li>
+                        <span>Last update</span>
+                        <span>
+                          {new Date(
+                            order.shipment.updatedAt,
+                          ).toLocaleString()}
+                        </span>
+                      </li>
+                    </ul>
+                  </section>
                 ) : null}
               </div>
 
-              <div>
-                <div className="order-block">
-                  <h2>Totals</h2>
-                  <div className="row subtle">
-                    <span>Product subtotal</span>
-                    <strong>৳{formatBDT(order.subtotal)}</strong>
-                  </div>
-                  {order.discount > 0 ? (
-                    <div className="row subtle">
-                      <span>Bargain discount</span>
-                      <strong>−৳{formatBDT(order.discount)}</strong>
-                    </div>
-                  ) : null}
-                  <div className="row subtle">
-                    <span>Delivery ({order.deliveryArea})</span>
-                    <strong>৳{formatBDT(order.deliveryCharge)}</strong>
-                  </div>
-                  <div className="row total">
-                    <span>Total payable</span>
-                    <strong>৳{formatBDT(order.finalAmount)}</strong>
-                  </div>
-                </div>
+              <aside className="ed-success-aside">
+                {/* Totals */}
+                <section className="ed-success-summary">
+                  <header className="ed-cart-summary-head">
+                    <span className="eyebrow">Summary</span>
+                    <h2>
+                      Order <em>totals</em>
+                    </h2>
+                  </header>
+                  <ul className="ed-cart-summary-list">
+                    <li>
+                      <span>Product subtotal</span>
+                      <strong>৳{formatBDT(order.subtotal)}</strong>
+                    </li>
+                    {order.discount > 0 ? (
+                      <li className="subtle">
+                        <span>Bargain discount</span>
+                        <strong>−৳{formatBDT(order.discount)}</strong>
+                      </li>
+                    ) : null}
+                    <li className="subtle">
+                      <span>Delivery ({order.deliveryArea})</span>
+                      <strong>৳{formatBDT(order.deliveryCharge)}</strong>
+                    </li>
+                    <li className="total">
+                      <span>Total payable</span>
+                      <strong>৳{formatBDT(order.finalAmount)}</strong>
+                    </li>
+                  </ul>
+                </section>
 
-                <div className="order-block">
-                  <h2>Delivery address</h2>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 13,
-                      lineHeight: 1.65,
-                      color: "var(--brown-soft)",
-                    }}
-                  >
+                {/* Delivery */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">→</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        Where it went
+                      </span>
+                      <h2>
+                        Delivery <em>address</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-success-block">
                     {order.address.recipientName} · {order.address.phone}
                     <br />
                     {order.address.fullAddress}, {order.address.area},{" "}
@@ -239,59 +349,51 @@ export default function OrderDetailContent({
                       <> · {order.address.landmark}</>
                     ) : null}
                   </p>
-                  <div
-                    className="notice"
-                    style={{ marginTop: 14, padding: "10px 14px" }}
-                  >
+                  <div className="ed-checkout-notice">
                     <Icon name="info" size={12} />
-                    <span>
-                      This address was snapshotted at final confirmation.
-                      To change it after payment, contact Rushayat in
-                      chat.
-                    </span>
+                    <div>
+                      <strong>Snapshot at confirmation</strong>
+                      <span>
+                        This address was snapshotted at final
+                        confirmation. To change it after payment,
+                        contact Rushayat in chat.
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </section>
 
-                <div className="order-block">
-                  <h2>Payment arrangement</h2>
-                  <p
-                    style={{
-                      margin: "0 0 10px",
-                      fontSize: 13,
-                      color: "var(--brown)",
-                    }}
-                  >
+                {/* Payment arrangement */}
+                <section className="ed-success-card">
+                  <header className="ed-success-card-head">
+                    <span className="ed-success-card-num">৳</span>
+                    <div>
+                      <span className="ed-success-card-eyebrow">
+                        Arrangement
+                      </span>
+                      <h2>
+                        Payment <em>method</em>
+                      </h2>
+                    </div>
+                  </header>
+                  <p className="ed-success-block">
                     {paymentArrangementLabel(order.paymentArrangement)}
                   </p>
-                  <ul
-                    style={{
-                      margin: 0,
-                      paddingLeft: 18,
-                      fontSize: 12,
-                      color: "var(--brown-mute)",
-                      lineHeight: 1.6,
-                    }}
-                  >
+                  <ul className="ed-success-list">
                     {order.paymentAllocations.map((allocation) => (
                       <li key={allocation.purpose}>
-                        {allocation.method} ·{" "}
-                        {allocation.purpose
-                          .replace(/_/g, " ")
-                          .toLowerCase()}{" "}
-                        · ৳{formatBDT(allocation.expectedAmount)}
+                        <span>{allocation.method}</span>
+                        <span>
+                          {allocation.purpose
+                            .replace(/_/g, " ")
+                            .toLowerCase()}{" "}
+                          · ৳{formatBDT(allocation.expectedAmount)}
+                        </span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    flexWrap: "wrap",
-                    marginTop: 4,
-                  }}
-                >
+                <div className="ed-account-actions">
                   <Link href="/chat" className="btn btn-primary">
                     <Icon name="chat" size={13} /> Chat with us
                   </Link>
@@ -299,7 +401,7 @@ export default function OrderDetailContent({
                     <Icon name="bag" size={13} /> Continue shopping
                   </Link>
                 </div>
-              </div>
+              </aside>
             </div>
           </div>
         </section>
