@@ -359,4 +359,16 @@ create index if not exists notifications_admin_idx
 create index if not exists audit_logs_admin_created
   on public.audit_logs(admin_id, created_at desc);
 
+-- ============================================================
+-- HISTORICAL ORDER ITEM INTEGRITY
+-- ============================================================
+-- product_id may be NULL after product deletion; snapshots preserve history.
+-- Variation deletion is likewise non-destructive to historical order rows.
+alter table public.order_items
+  drop constraint if exists order_items_variation_id_fkey;
+
+alter table public.order_items
+  add constraint order_items_variation_id_fkey
+  foreign key (variation_id) references public.product_variations(id) on delete set null;
+
 -- End of schema alignment migration.
