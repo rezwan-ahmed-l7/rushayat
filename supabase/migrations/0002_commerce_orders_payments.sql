@@ -141,7 +141,7 @@ create table public.payments (
  supersedes_payment_id uuid references public.payments(id) on delete set null,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
- check(payment_method='COD' or payment_status in ('PENDING','NOT_REQUIRED') or (transaction_id is not null and sender_bkash_number is not null)),
+ check(payment_method='COD' or payment_status='PENDING' or (transaction_id is not null and sender_bkash_number is not null)),
  check(payment_status<>'VERIFIED' or (verified_by is not null and verified_at is not null)),
  check(payment_status<>'REJECTED' or length(trim(coalesce(rejection_reason,'')))>0)
 );
