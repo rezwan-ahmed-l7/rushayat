@@ -22,7 +22,11 @@ import {
   type MockOffer,
   type OfferStatus,
 } from "@/lib/mock/chat";
-import { getBargainTooltip, isBargainActive, mockBargainSettings } from "@/lib/mock/bargain";
+import {
+  getBargainTooltip,
+  isBargainActive,
+  mockBargainSettings,
+} from "@/lib/mock/bargain";
 import { useHasMounted } from "@/hooks/useHasMounted";
 
 const POLLING_INTERVAL_MS = 7000;
@@ -33,26 +37,35 @@ type ConnectionState = "loading" | "live" | "reconnecting" | "error";
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
-  return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function offerStatusLabel(status: OfferStatus): string {
   switch (status) {
-    case "PENDING": return "Awaiting Rushayat";
-    case "COUNTERED": return "Countered by Rushayat";
-    case "ACCEPTED": return "Accepted";
-    case "REJECTED": return "Rejected";
-    case "EXPIRED": return "Expired";
-    case "CANCELLED": return "Cancelled";
+    case "PENDING":
+      return "Awaiting Rushayat";
+    case "COUNTERED":
+      return "Countered by Rushayat";
+    case "ACCEPTED":
+      return "Accepted";
+    case "REJECTED":
+      return "Rejected";
+    case "EXPIRED":
+      return "Expired";
+    case "CANCELLED":
+      return "Cancelled";
   }
 }
 
 function statusPillClass(status: OfferStatus): string {
-  if (status === "ACCEPTED") return "accepted";
-  if (status === "REJECTED") return "rejected";
-  if (status === "COUNTERED") return "countered";
-  if (status === "EXPIRED") return "rejected";
-  return "pending";
+  if (status === "ACCEPTED") return "is-paid";
+  if (status === "REJECTED") return "is-rejected";
+  if (status === "COUNTERED") return "is-processing";
+  if (status === "EXPIRED") return "is-rejected";
+  return "is-pending";
 }
 
 function isChatExpired(iso: string | null): boolean {
@@ -68,8 +81,8 @@ function daysUntil(iso: string): number {
 export default function ChatPageContent() {
   const hydrated = useHasMounted();
   const [connection, setConnection] = useState<ConnectionState>("live");
-  const [conversation, setConversation] = useState<MockConversation | null>(() =>
-    typeof window === "undefined" ? null : initialConversation,
+  const [conversation, setConversation] = useState<MockConversation | null>(
+    () => (typeof window === "undefined" ? null : initialConversation),
   );
   const [draft, setDraft] = useState("");
   const [attachmentLabel, setAttachmentLabel] = useState<string | null>(null);
@@ -81,13 +94,16 @@ export default function ChatPageContent() {
   );
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll on new messages
   useEffect(() => {
     if (!conversation || !messagesEndRef.current) return;
     messagesEndRef.current.scrollTop = messagesEndRef.current.scrollHeight;
-  }, [conversation?.orderContext.messages.length, conversation?.orderContext.offers.length, adminTyping]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    conversation?.orderContext.messages.length,
+    conversation?.orderContext.offers.length,
+    adminTyping,
+  ]);
 
-  // Polling fallback
   useEffect(() => {
     if (connection !== "live" || !conversation) return;
     const id = window.setInterval(() => {
@@ -102,7 +118,9 @@ export default function ChatPageContent() {
           orderContext: {
             ...prev.orderContext,
             messages: prev.orderContext.messages.map((message) =>
-              message.senderType === "CUSTOMER" ? message : { ...message, isRead: true },
+              message.senderType === "CUSTOMER"
+                ? message
+                : { ...message, isRead: true },
             ),
           },
         };
@@ -114,7 +132,10 @@ export default function ChatPageContent() {
   const bargainActive = isBargainActive(mockBargainSettings);
   const bargainTooltip = getBargainTooltip(mockBargainSettings);
 
-  const subtotal = useMemo(() => cart.reduce((s, l) => s + l.lineSubtotal, 0), [cart]);
+  const subtotal = useMemo(
+    () => cart.reduce((s, l) => s + l.lineSubtotal, 0),
+    [cart],
+  );
   const totals = useMemo(() => {
     if (!conversation) {
       return calculateCheckoutTotals(cart, null, 0, []);
@@ -155,7 +176,6 @@ export default function ChatPageContent() {
     setDraft("");
     setAttachmentLabel(null);
 
-    // Simulate admin typing + reply
     setAdminTyping(true);
     window.setTimeout(() => {
       setAdminTyping(false);
@@ -235,7 +255,8 @@ export default function ChatPageContent() {
         setAdminTyping(false);
         setConversation((prev) => {
           if (!prev) return prev;
-          const lastOffer = prev.orderContext.offers[prev.orderContext.offers.length - 1];
+          const lastOffer =
+            prev.orderContext.offers[prev.orderContext.offers.length - 1];
           if (!lastOffer) return prev;
           const counterOffer: MockOffer = {
             id: makeId("offer"),
@@ -281,10 +302,14 @@ export default function ChatPageContent() {
       const offer = prev.orderContext.offers.find((o) => o.id === offerId);
       if (!offer) return prev;
       const updates = prev.orderContext.offers.map((existing) =>
-        existing.id === offerId ? { ...existing, status: response as OfferStatus } : existing,
+        existing.id === offerId
+          ? { ...existing, status: response as OfferStatus }
+          : existing,
       );
       const agreedDiscount =
-        response === "ACCEPTED" ? offer.offeredAmount : prev.orderContext.agreedDiscount;
+        response === "ACCEPTED"
+          ? offer.offeredAmount
+          : prev.orderContext.agreedDiscount;
       const eventMessage: MockMessage = {
         id: makeId("m"),
         senderType: "SYSTEM",
@@ -316,165 +341,174 @@ export default function ChatPageContent() {
 
   if (!hydrated || !conversation) {
     return (
-      <>
+      <div className="page-shell">
         <StorefrontHeader activeNav="chat" />
-        <main className="chat-page">
+        <main>
           <LoadingState label="Loading conversation…" />
         </main>
         <StorefrontFooter />
-      </>
+      </div>
     );
   }
 
   const hasCart = cart.length > 0;
   const lastOffer =
-    conversation.orderContext.offers[conversation.orderContext.offers.length - 1];
+    conversation.orderContext.offers[
+      conversation.orderContext.offers.length - 1
+    ];
   const chatExpired = isChatExpired(conversation.customerAccessExpiresAt);
   const accessDaysLeft = conversation.customerAccessExpiresAt
     ? daysUntil(conversation.customerAccessExpiresAt)
     : null;
 
   return (
-    <div className="chat-page">
+    <div className="page-shell chat-page">
       <StorefrontHeader activeNav="chat" />
       <section className="site-shell" style={{ paddingTop: 24 }}>
         <BackLink href="/cart" label="Cart" />
       </section>
 
-      <div
-        className="chat-shell site-shell"
-        style={{ paddingInline: 0, marginInline: "auto" }}
-      >
+      <div className="chat-shell site-shell">
         <aside className="chat-sidebar" aria-label="Order context">
-          <div>
+          <div className="chat-sidebar-header">
             <h2>Order context</h2>
-            <p className="subtle">{bargainTooltip}</p>
+            <p>{bargainTooltip}</p>
           </div>
 
-          <div className="order-summary-card" aria-label="Items in this conversation">
-            <strong>Items in this conversation</strong>
+          <div className="chat-context-card" aria-label="Items in this conversation">
+            <span className="label">Items in this conversation</span>
             {hasCart ? (
               cart.map((line) => (
-                <div className="line" key={line.slug}>
-                  <span
-                    style={{
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {line.product.name} × {line.quantity}
+                <div className="item" key={line.slug}>
+                  <img src={line.product.image} alt="" />
+                  <div className="info">
+                    <strong>{line.product.name}</strong>
+                    <span>× {line.quantity}</span>
+                  </div>
+                  <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                    ৳{formatBDT(line.lineSubtotal)}
                   </span>
-                  <span>৳{formatBDT(line.lineSubtotal)}</span>
                 </div>
               ))
             ) : (
-              <span style={{ fontSize: 10 }}>
-                Your bag is empty. Add pieces from the shop to start a context.
-              </span>
+              <p
+                style={{
+                  fontSize: 12,
+                  color: "var(--brown-mute)",
+                  margin: 0,
+                  lineHeight: 1.55,
+                }}
+              >
+                Your bag is empty. Add pieces from the shop to start a
+                context.
+              </p>
             )}
-            <div
-              className="line"
-              style={{
-                justifyContent: "space-between",
-                borderTop: "1px solid var(--line)",
-                paddingTop: 8,
-                marginTop: 4,
-              }}
-            >
-              <strong>Subtotal</strong>
-              <strong>৳{formatBDT(subtotal)}</strong>
-            </div>
-            {conversation.orderContext.agreedDiscount > 0 ? (
-              <div className="line" style={{ justifyContent: "space-between" }}>
-                <span>Discount</span>
-                <span>−৳{formatBDT(conversation.orderContext.agreedDiscount)}</span>
+            <div className="totals">
+              <div className="row">
+                <span>Subtotal</span>
+                <span>৳{formatBDT(subtotal)}</span>
               </div>
-            ) : null}
-            <div className="line" style={{ justifyContent: "space-between" }}>
-              <span>Delivery</span>
-              <span>৳{formatBDT(totals.deliveryCharge)}</span>
-            </div>
-            <div
-              className="line"
-              style={{
-                justifyContent: "space-between",
-                borderTop: "1px solid var(--line)",
-                paddingTop: 8,
-                marginTop: 4,
-              }}
-            >
-              <strong>Total</strong>
-              <strong>৳{formatBDT(totals.finalAmount)}</strong>
+              {conversation.orderContext.agreedDiscount > 0 ? (
+                <div className="row discount">
+                  <span>Discount</span>
+                  <span>−৳{formatBDT(conversation.orderContext.agreedDiscount)}</span>
+                </div>
+              ) : null}
+              <div className="row">
+                <span>Delivery</span>
+                <span>৳{formatBDT(totals.deliveryCharge)}</span>
+              </div>
+              <div className="row total">
+                <span>Total</span>
+                <span>৳{formatBDT(totals.finalAmount)}</span>
+              </div>
             </div>
           </div>
 
-          <div className="notice-panel">
-            <strong>What you can do here</strong>
-            <span>
-              Ask questions, request an unavailable piece, propose a bargain if enabled, and prepare your final confirmation.
-            </span>
+          <div className="notice">
+            <Icon name="info" size={14} />
+            <div>
+              <strong>What you can do here</strong>
+              <span>
+                Ask questions, request an unavailable piece, propose a
+                bargain if enabled, and prepare your final confirmation.
+              </span>
+            </div>
           </div>
 
           {bargainActive ? (
             bargainOpen ? (
-              <div className="bargain-card">
+              <div className="bargain-prompt">
                 <strong>Propose a discount</strong>
                 <span>
-                  Enter the total discount in BDT on your product subtotal.
-                  Delivery charge is not discounted.
+                  Enter the total discount in BDT on your product
+                  subtotal. Delivery is not discounted.
                 </span>
-                <div className="button-row">
+                <div className="form-row">
                   <input
                     inputMode="numeric"
                     pattern="[0-9]*"
                     value={bargainDraft}
                     onChange={(event) =>
-                      setBargainDraft(event.target.value.replace(/[^0-9]/g, ""))
+                      setBargainDraft(
+                        event.target.value.replace(/[^0-9]/g, ""),
+                      )
                     }
                     aria-label="Proposed discount in BDT"
                     placeholder="Discount in ৳"
                   />
-                  <button
-                    type="button"
-                    className="button button-primary"
-                    onClick={submitBargain}
-                  >
-                    Propose
-                  </button>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => setBargainOpen(false)}
-                  >
-                    Cancel
-                  </button>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={submitBargain}
+                    >
+                      Propose
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => setBargainOpen(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
               <button
                 type="button"
-                className="button"
+                className="btn btn-secondary"
                 onClick={openBargain}
                 disabled={chatExpired}
               >
-                Propose a bargain
+                <Icon name="info" size={12} /> Propose a bargain
               </button>
             )
           ) : null}
 
           <Link
-            className="text-link"
+            className="btn btn-primary"
             href="/checkout"
             style={{ alignSelf: "flex-start" }}
           >
-            Continue to Checkout →
+            Continue to Checkout
+            <Icon name="arrow" size={12} />
           </Link>
 
           {accessDaysLeft !== null && accessDaysLeft <= 7 ? (
-            <p style={{ fontSize: 10, color: "var(--brown-soft)" }}>
-              <Icon name="info" size={11} /> This conversation remains available for
-              about {accessDaysLeft} more day{accessDaysLeft === 1 ? "" : "s"}.
+            <p
+              style={{
+                fontSize: 11,
+                color: "var(--brown-mute)",
+                display: "flex",
+                gap: 6,
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon name="info" size={11} /> This conversation remains
+              available for about {accessDaysLeft} more day
+              {accessDaysLeft === 1 ? "" : "s"}.
             </p>
           ) : null}
         </aside>
@@ -483,13 +517,15 @@ export default function ChatPageContent() {
           <header className="chat-toolbar">
             <div className="context">
               <strong>Rushayat</strong>
-              <span>One conversation per order context. Reconnect on failure.</span>
+              <span>
+                One conversation per order context. Reconnect on failure.
+              </span>
             </div>
             <span
               className={
                 "chat-status-pill" +
-                (connection === "live" ? " active" : "") +
-                (connection === "reconnecting" ? " expired" : "")
+                (connection === "live" ? " is-live" : "") +
+                (connection === "reconnecting" ? " is-reconnecting" : "")
               }
               role="status"
               aria-live="polite"
@@ -505,12 +541,18 @@ export default function ChatPageContent() {
             <div className="chat-expired-notice" role="status">
               <h3>Conversation no longer accessible</h3>
               <p>
-                This conversation is older than {CHAT_ACCESS_DAYS} days. Your order
-                and payment records are still preserved by Rushayat. To continue
-                this discussion please start a new conversation from your bag.
+                This conversation is older than {CHAT_ACCESS_DAYS} days.
+                Your order and payment records are still preserved by
+                Rushayat. To continue, please start a new conversation
+                from your bag.
               </p>
-              <Link className="button button-primary" href="/shop" style={{ marginTop: 14 }}>
+              <Link
+                className="btn btn-primary"
+                href="/shop"
+                style={{ marginTop: 14 }}
+              >
                 Browse the shop
+                <Icon name="arrow" size={12} />
               </Link>
             </div>
           ) : connection === "loading" ? (
@@ -520,73 +562,89 @@ export default function ChatPageContent() {
               title="We could not load the conversation"
               description="Check your connection and try again."
               action={
-                <button type="button" className="button" onClick={simulateRealtimeFailure}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={simulateRealtimeFailure}
+                >
                   Retry
                 </button>
               }
             />
           ) : (
             <div
-              className="chat-messages"
+              className="chat-thread"
               ref={messagesEndRef}
               aria-live="polite"
               aria-relevant="additions"
             >
-              {conversation.orderContext.messages.length === 0 && !adminTyping ? (
-                <div className="chat-empty">
-                  <p>No messages yet. Say hello to start the conversation.</p>
-                </div>
-              ) : (
-                <>
-                  {conversation.orderContext.messages.map((message) => (
-                    <Bubble key={message.id} message={message} />
-                  ))}
-                  {adminTyping ? (
-                    <div
-                      className="typing-indicator"
-                      role="status"
-                      aria-label="Rushayat is typing"
-                    >
-                      <span /> <span /> <span />
-                    </div>
-                  ) : null}
-                </>
-              )}
-
-              {conversation.orderContext.offers.map((offer) => {
-                const isLatest = lastOffer?.id === offer.id;
-                const canRespond =
-                  offer.status === "PENDING" && offer.offeredBy === "ADMIN" && isLatest;
-                return (
-                  <div className="chat-offer-card" key={offer.id}>
-                    <span className="meta">
-                      {offer.offeredBy === "CUSTOMER" ? "You proposed" : "Rushayat proposed"}
-                    </span>
-                    <span className="amount">৳{formatBDT(offer.offeredAmount)}</span>
-                    <span className={"status-pill " + statusPillClass(offer.status)}>
-                      {offerStatusLabel(offer.status)}
-                    </span>
-                    {canRespond ? (
-                      <div className="button-row">
-                        <button
-                          type="button"
-                          className="primary"
-                          onClick={() => respondToOffer(offer.id, "ACCEPTED")}
-                        >
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          className="danger"
-                          onClick={() => respondToOffer(offer.id, "REJECTED")}
-                        >
-                          Decline
-                        </button>
+              <div className="chat-thread-inner">
+                {conversation.orderContext.messages.length === 0 && !adminTyping ? (
+                  <div className="chat-empty">
+                    <p>No messages yet. Say hello to start the conversation.</p>
+                  </div>
+                ) : (
+                  <>
+                    {conversation.orderContext.messages.map((message) => (
+                      <Bubble key={message.id} message={message} />
+                    ))}
+                    {adminTyping ? (
+                      <div
+                        className="typing-indicator"
+                        role="status"
+                        aria-label="Rushayat is typing"
+                      >
+                        <span /> <span /> <span />
                       </div>
                     ) : null}
-                  </div>
-                );
-              })}
+                  </>
+                )}
+
+                {conversation.orderContext.offers.map((offer) => {
+                  const isLatest = lastOffer?.id === offer.id;
+                  const canRespond =
+                    offer.status === "PENDING" &&
+                    offer.offeredBy === "ADMIN" &&
+                    isLatest;
+                  return (
+                    <div className="offer-card" key={offer.id}>
+                      <span className="meta">
+                        {offer.offeredBy === "CUSTOMER"
+                          ? "You proposed"
+                          : "Rushayat proposed"}
+                      </span>
+                      <span className="amount">
+                        ৳{formatBDT(offer.offeredAmount)}
+                      </span>
+                      <span
+                        className={
+                          "status-pill " + statusPillClass(offer.status)
+                        }
+                      >
+                        {offerStatusLabel(offer.status)}
+                      </span>
+                      {canRespond ? (
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => respondToOffer(offer.id, "ACCEPTED")}
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => respondToOffer(offer.id, "REJECTED")}
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -599,33 +657,45 @@ export default function ChatPageContent() {
               }}
             >
               <div className="chat-attachments">
-                <button type="button" onClick={attachMockFile}>
-                  <Icon name="paperclip" size={12} /> Attach image
+                <button
+                  type="button"
+                  className="chat-attachment-chip"
+                  onClick={attachMockFile}
+                >
+                  <Icon name="paperclip" size={11} /> Attach image
                 </button>
-                <button type="button" onClick={attachMockFile}>
-                  <Icon name="image" size={12} /> Attach payment proof
+                <button
+                  type="button"
+                  className="chat-attachment-chip"
+                  onClick={attachMockFile}
+                >
+                  <Icon name="image" size={11} /> Payment proof
                 </button>
                 {attachmentLabel ? (
-                  <span>
-                    <Icon name="paperclip" size={11} /> Attached: {attachmentLabel}
+                  <span className="chat-attachment-chip">
+                    <Icon name="paperclip" size={11} /> {attachmentLabel}
                     <button
                       type="button"
                       onClick={() => setAttachmentLabel(null)}
                       aria-label="Remove attachment"
                       style={{
-                        marginLeft: 6,
                         border: 0,
                         background: "transparent",
                         cursor: "pointer",
+                        padding: 0,
+                        marginLeft: 4,
                       }}
                     >
-                      <Icon name="x" size={11} />
+                      <Icon name="x" size={10} />
                     </button>
                   </span>
                 ) : null}
               </div>
               <div className="chat-input-row">
-                <label htmlFor="chat-message-input" className="visually-hidden">
+                <label
+                  htmlFor="chat-message-input"
+                  className="visually-hidden"
+                >
                   Message
                 </label>
                 <textarea
@@ -641,8 +711,8 @@ export default function ChatPageContent() {
                     }
                   }}
                 />
-                <button type="submit" className="button button-primary send">
-                  Send
+                <button type="submit" className="btn btn-primary">
+                  <Icon name="send" size={13} /> Send
                 </button>
               </div>
             </form>
@@ -656,7 +726,7 @@ export default function ChatPageContent() {
 
 function Bubble({ message }: { message: MockMessage }) {
   const cls =
-    "chat-bubble " +
+    "bubble " +
     (message.senderType === "CUSTOMER"
       ? "customer"
       : message.senderType === "SYSTEM"
@@ -667,7 +737,9 @@ function Bubble({ message }: { message: MockMessage }) {
     <div className={cls}>
       {message.messageType === "IMAGE" ? (
         <div className="attachment">
-          <span aria-hidden="true">🖼️</span>
+          <span className="image-icon" aria-hidden="true">
+            <Icon name="image" size={18} />
+          </span>
           <span>{message.attachmentName ?? "Image attachment"}</span>
         </div>
       ) : null}

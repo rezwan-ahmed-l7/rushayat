@@ -25,13 +25,13 @@ export default function WishlistContent() {
 
   if (!hydrated) {
     return (
-      <>
+      <div className="page-shell">
         <StorefrontHeader activeNav="account" />
         <main>
           <LoadingState label="Loading wishlist…" />
         </main>
         <StorefrontFooter />
-      </>
+      </div>
     );
   }
 
@@ -42,14 +42,24 @@ export default function WishlistContent() {
         <section className="page-section">
           <div className="site-shell">
             <Link href="/account" className="back-link">
-              <span aria-hidden="true">←</span> Back to account
+              <Icon
+                name="arrow"
+                size={12}
+                style={{ transform: "rotate(180deg)" }}
+              />{" "}
+              Back to account
             </Link>
-            <p className="eyebrow">Your private list</p>
-            <h1>Wishlist</h1>
-            <p className="page-intro">
-              Pieces you save stay private to you. They are different from
-              Love reactions — Loves are public, wishlist items are not.
-            </p>
+            <section className="account-hero" style={{ padding: "12px 0" }}>
+              <p className="eyebrow">Your private list</p>
+              <h1>
+                <span className="text-italic">Wishlist</span>
+              </h1>
+              <p>
+                Pieces you save stay private to you. They are different
+                from Love reactions — Loves are public, wishlist items are
+                not.
+              </p>
+            </section>
 
             {items.length === 0 ? (
               <EmptyState
@@ -57,13 +67,13 @@ export default function WishlistContent() {
                 title="Nothing saved yet"
                 description="Browse the shop and save your favourites for later."
                 action={
-                  <Link href="/shop" className="button button-primary">
+                  <Link href="/shop" className="btn btn-primary">
                     <Icon name="bag" size={13} /> Browse the shop
                   </Link>
                 }
               />
             ) : (
-              <div className="wishlist-grid" aria-label="Saved pieces">
+              <div className="product-grid" aria-label="Saved pieces">
                 {items.map((product) => (
                   <ProductCard
                     key={product.slug}

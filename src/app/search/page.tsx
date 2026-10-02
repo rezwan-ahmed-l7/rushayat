@@ -1,0 +1,19 @@
+import ShopPageContent from "@/components/shop/ShopPageContent";
+
+/**
+ * The /search route renders the existing shop view — the
+ * storefront's browse/search/filter experience is a single
+ * page with a search input, category tabs and price filters.
+ *
+ * Keeping it as a separate URL preserves the header search
+ * affordance and the established UX decision that searching
+ * and browsing are the same view.
+ */
+export const metadata = {
+  title: "Search — Rushayat",
+  description: "Search the Rushayat catalog of jewelry, beauty and accessories.",
+};
+
+export default function SearchPage() {
+  return <ShopPageContent />;
+}

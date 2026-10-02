@@ -18,8 +18,6 @@ export type IconName =
   | "eye"
   | "arrow"
   | "chevron"
-  | "chevronLeft"
-  | "chevronRight"
   | "shield"
   | "truck"
   | "chat"
@@ -28,13 +26,10 @@ export type IconName =
   | "close"
   | "check"
   | "plus"
-  | "minus"
   | "info"
   | "warning"
-  | "alert"
   | "package"
   | "location"
-  | "phone"
   | "send"
   | "image"
   | "paperclip"
@@ -80,8 +75,6 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
     </>
   ),
   chevron: <path d="m8 10 4 4 4-4" />,
-  chevronLeft: <path d="m14 10-4 4-4-4" />,
-  chevronRight: <path d="m10 6 4 6-4 6" />,
   shield: (
     <>
       <path d="M12 3 19 6v5c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V6l7-3Z" />
@@ -113,7 +106,6 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18" />,
   check: <path d="m5 12 5 5L20 7" />,
   plus: <path d="M12 5v14M5 12h14" />,
-  minus: <path d="M5 12h14" />,
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -124,12 +116,6 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
     <>
       <path d="M12 3 21 20H3z" />
       <path d="M12 10v5M12 17.5h.01" />
-    </>
-  ),
-  alert: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8v5M12 16h.01" />
     </>
   ),
   package: (
@@ -143,9 +129,6 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
       <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12Z" />
       <circle cx="12" cy="9" r="2.5" />
     </>
-  ),
-  phone: (
-    <path d="M5 4.5h3l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5L14.5 14l5 2v3a2 2 0 0 1-2 2A14 14 0 0 1 3 6.5a2 2 0 0 1 2-2Z" />
   ),
   send: <path d="M3 12 21 3l-4 18-5-7-9-2Z" />,
   image: (

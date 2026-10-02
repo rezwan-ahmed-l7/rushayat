@@ -1,273 +1,327 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import Icon from "@/components/shared/Icon";
+import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
-import { useCartCount } from "@/hooks/useCartCount";
+import ProductCard from "@/components/shared/ProductCard";
+import { categories as catalogCategories, products } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
 
-type IconName =
-  | "search" | "user" | "bag" | "heart" | "eye" | "arrow" | "chevron"
-  | "shield" | "truck" | "chat" | "instagram" | "menu" | "close";
+// Curated homepage subset — single source of truth lives in
+// `@/lib/catalog`.
+const FEATURED_SLUGS = [
+  "heart-locket-necklace",
+  "crystal-stud-earrings",
+  "dainty-rose-ring",
+  "pearl-bracelet",
+  "elegant-hand-bag",
+] as const;
 
-const categories = [
-  { name: "Jewelry", image: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=500&q=85" },
-  { name: "Rings", image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=500&q=85" },
-  { name: "Earrings", image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=500&q=85" },
-  { name: "Bracelets", image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=500&q=85" },
-  { name: "Watches", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=500&q=85" },
-  { name: "Bangles", image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=500&q=85" },
-  { name: "Bags", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=85" },
-  { name: "Beauty", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=500&q=85" },
-  { name: "Accessories", image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=500&q=85" },
-];
+const featuredProducts: Product[] = FEATURED_SLUGS.map(
+  (slug) => products.find((product) => product.slug === slug)!,
+);
 
-const featuredProducts = [
-  { name: "Heart Locket Necklace", price: "৳1,250", oldPrice: "", loves: "24", image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=88", slug: "heart-locket-necklace" },
-  { name: "Crystal Stud Earrings", price: "৳750", oldPrice: "", loves: "15", image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?auto=format&fit=crop&w=900&q=88", slug: "crystal-stud-earrings" },
-  { name: "Dainty Rose Ring", price: "৳855", oldPrice: "৳950", loves: "33", image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=88", slug: "dainty-rose-ring", badge: "-10%" },
-  { name: "Pearl Bracelet", price: "৳1,100", oldPrice: "", loves: "18", image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=900&q=88", slug: "pearl-bracelet" },
-  { name: "Elegant Hand Bag", price: "৳1,850", oldPrice: "", loves: "21", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=88", slug: "elegant-hand-bag" },
-];
+// Pick the first 4 categories for the tile grid; the 1st is
+// the featured one (larger), the rest are regular.
+const categoryTiles = catalogCategories.slice(0, 5);
+const socialImages = catalogCategories.slice(0, 8);
 
-function FeaturedCard({ product }: { product: (typeof featuredProducts)[number] }) {
-  return (
-    <article className="product-card">
-      <div className="product-image-wrap">
-        {product.badge ? <span className="product-badge">{product.badge}</span> : null}
-        <Link href={`/product/${product.slug}`} className="product-image-link">
-          <img src={product.image} alt={product.name} className="product-image" loading="lazy" />
-        </Link>
-        <div className="product-actions" aria-label={`${product.name} actions`}>
-          <button type="button" aria-label={`Love ${product.name}`}>
-            <Icon name="heart" size={18} />
-          </button>
-          <Link href={`/product/${product.slug}`} className="product-action-btn" aria-label={`View ${product.name}`}>
-            <Icon name="eye" size={18} />
-          </Link>
-          <Link href={`/product/${product.slug}`} className="product-action-btn" aria-label={`View ${product.name}`}>
-            <Icon name="bag" size={18} />
-          </Link>
-        </div>
-      </div>
-      <div className="product-info">
-        <h3 className="product-name">
-          <Link href={`/product/${product.slug}`}>{product.name}</Link>
-        </h3>
-        <div className="product-meta">
-          <div className="price">
-            {product.oldPrice ? <del>{product.oldPrice}</del> : null}
-            <strong>{product.price}</strong>
-          </div>
-          <div className="love-count" aria-label={`${product.loves} loves`}>
-            <Icon name="heart" size={11} /> {product.loves}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1500&q=90";
+const EDITORIAL_IMAGE =
+  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=88";
 
 export default function HomePageContent() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const cart = useCartCount();
-
   return (
     <>
+      <StorefrontHeader activeNav="home" showAnnouncement />
       <main>
-        <div className="announcement" role="region" aria-label="Site announcement">
-          <div className="site-shell announcement-inner">
-            <span>Welcome to Rushayat <span aria-hidden="true">♡</span></span>
-            <span>Chat with us before you pay</span>
-            <div className="announcement-links">
-              <Link href="/shop">Shop</Link>
-              <Link href="/chat">Chat</Link>
-              <Link href="/account/orders">Track Order</Link>
-            </div>
-          </div>
-        </div>
-
-        <header className="site-header" role="banner">
-          <div className="site-shell header-inner">
-            <Link className="brand" href="/" aria-label="Rushayat home">
-              <span className="brand-name">Rushayat</span><span className="brand-mark" aria-hidden="true">❧</span>
-              <span className="brand-tagline">FASHION · BEAUTY · ACCESSORIES</span>
-            </Link>
-
-            <nav
-              id="primary-nav"
-              className={"desktop-nav" + (menuOpen ? " mobile-open" : "")}
-              aria-label="Primary"
-            >
-              <Link className="active" href="/">Home</Link>
-              <Link href="/shop">Shop <Icon name="chevron" size={14} /></Link>
-              <Link href="/shop">Collections <Icon name="chevron" size={14} /></Link>
-              <Link href="/shop?sort=new">New Arrivals</Link>
-              <Link href="/chat">Chat</Link>
-              <Link href="/account/orders">Track Order</Link>
-            </nav>
-
-            <div className="header-actions">
-              <Link href="/search" aria-label="Search">
-                <Icon name="search" />
-              </Link>
-              <Link href="/account" aria-label="Account">
-                <Icon name="user" />
-              </Link>
-              <Link href="/cart" className="bag-link" aria-label={`Bag (${cart} items)`}>
-                <Icon name="bag" />
-                {cart > 0 ? <span>{cart}</span> : null}
-              </Link>
-              <button
-                className="menu-toggle"
-                type="button"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                aria-controls="primary-nav"
-                onClick={() => setMenuOpen(!menuOpen)}
-              >
-                <Icon name={menuOpen ? "close" : "menu"} />
-              </button>
-            </div>
-          </div>
-        </header>
-
+        {/* HERO — premium composition */}
         <section className="hero" aria-labelledby="hero-heading">
-          <div className="site-shell hero-inner">
-            <div className="hero-copy">
-              <p className="eyebrow">Designed for you,</p>
-              <h1 id="hero-heading">Made to <em>Shine</em></h1>
-              <p className="hero-description">
-                Jewelry, beauty &amp; accessories<br />
-                to complete your every look.
+          <div className="site-shell hero-grid">
+            <div className="hero-copy rise-in">
+              <span className="hero-eyebrow">Designed for you,</span>
+              <h1 id="hero-heading" className="hero-title">
+                Made to <span className="accent">Shine</span>
+              </h1>
+              <p className="hero-lede lede">
+                A warm, human-first storefront for jewelry, beauty and
+                accessories — crafted for Bangladesh. Chat with us before
+                you pay, bargain kindly, and we will hand-pack your order
+                with care.
               </p>
-              <div className="hero-buttons">
-                <Link className="button button-primary" href="/shop">Shop Now</Link>
-                <Link className="text-link" href="/shop">Explore Collections <Icon name="arrow" size={17} /></Link>
+              <div className="hero-actions">
+                <Link className="btn btn-primary" href="/shop">
+                  Shop the collection
+                  <Icon name="arrow" size={12} />
+                </Link>
+                <Link className="btn btn-secondary" href="/chat">
+                  <Icon name="chat" size={13} />
+                  Chat with us
+                </Link>
               </div>
-              <div className="trust-row">
-                <div>
-                  <Icon name="shield" size={21} />
-                  <span><strong>Handpicked</strong><small>Curated with care</small></span>
+              <div className="hero-credentials">
+                <div className="item">
+                  <span className="item-icon" aria-hidden="true">
+                    <Icon name="shield" size={16} />
+                  </span>
+                  <div>
+                    <strong>Handpicked</strong>
+                    <span>Each piece curated by our small team</span>
+                  </div>
                 </div>
-                <div>
-                  <Icon name="chat" size={21} />
-                  <span><strong>Chat Before You Pay</strong><small>Ask, bargain &amp; confirm</small></span>
+                <div className="item">
+                  <span className="item-icon" aria-hidden="true">
+                    <Icon name="chat" size={16} />
+                  </span>
+                  <div>
+                    <strong>Chat before you pay</strong>
+                    <span>Ask, bargain, confirm in real time</span>
+                  </div>
                 </div>
-                <div>
-                  <Icon name="truck" size={21} />
-                  <span><strong>Trusted Delivery</strong><small>CarryBee delivery</small></span>
+                <div className="item">
+                  <span className="item-icon" aria-hidden="true">
+                    <Icon name="truck" size={16} />
+                  </span>
+                  <div>
+                    <strong>Trusted delivery</strong>
+                    <span>CarryBee across all 64 districts</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="hero-image">
+            <div className="hero-visual rise-in" style={{ animationDelay: "120ms" }}>
               <img
-                src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1500&q=90"
+                src={HERO_IMAGE}
                 alt="A styled jewelry arrangement on warm cream fabric"
               />
-              <div className="hero-dots" aria-hidden="true">
-                <span className="selected" />
-                <span /><span /><span />
+              <div className="hero-badge">
+                <div className="hero-badge-eyebrow">Now in stock</div>
+                <div className="hero-badge-title">Heart Locket Necklace</div>
+                <div className="hero-badge-meta">Hand-finished · 18k gold-plated</div>
               </div>
+              <div className="hero-decor" aria-hidden="true" />
             </div>
           </div>
         </section>
 
-        <section className="section category-section" aria-labelledby="categories-heading">
+        {/* CATEGORIES — featured tile + supporting tiles */}
+        <section className="categories-section section" aria-labelledby="categories-heading">
           <div className="site-shell">
-            <SectionHeading eyebrow="Shop by category" title="Explore Our Categories" />
-            <div className="category-grid">
-              {categories.map((category) => (
+            <div className="categories-intro">
+              <p className="eyebrow">Shop by category</p>
+              <h2 id="categories-heading" className="h2">
+                Find your <span className="text-italic">favourite</span>
+              </h2>
+              <p>
+                Browse our carefully curated collection, designed for the
+                moments that make a day feel a little more yours.
+              </p>
+            </div>
+            <div className="categories-grid">
+              {categoryTiles.map((category, idx) => (
                 <Link
                   href={`/shop?category=${encodeURIComponent(category.name.toLowerCase())}`}
-                  className="category-card"
+                  className={
+                    "category-tile" + (idx === 0 ? " category-tile-featured" : "")
+                  }
                   key={category.name}
                 >
-                  <img src={category.image} alt="" />
-                  <span>{category.name}</span>
+                  <div className="category-tile-visual">
+                    <img src={category.image} alt="" loading="lazy" />
+                  </div>
+                  <div className="category-tile-meta">
+                    <span className="category-tile-name">{category.name}</span>
+                    <span className="category-tile-arrow" aria-hidden="true">
+                      <Icon name="arrow" size={14} />
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section featured-section" aria-labelledby="featured-heading">
+        {/* VALUE STRIP — 4 trust points */}
+        <section className="value-strip" aria-label="Why shop with Rushayat">
+          <div className="site-shell value-strip-grid">
+            <div className="value-strip-item">
+              <Icon name="chat" size={20} />
+              <div>
+                <strong>Chat before you pay</strong>
+                <span>Ask, bargain, confirm in real time</span>
+              </div>
+            </div>
+            <div className="value-strip-item">
+              <Icon name="truck" size={20} />
+              <div>
+                <strong>Flexible delivery</strong>
+                <span>Inside Dhaka, across Bangladesh</span>
+              </div>
+            </div>
+            <div className="value-strip-item">
+              <Icon name="shield" size={20} />
+              <div>
+                <strong>Manual payment check</strong>
+                <span>Every bKash proof is reviewed</span>
+              </div>
+            </div>
+            <div className="value-strip-item">
+              <Icon name="heart" size={20} />
+              <div>
+                <strong>Made for you</strong>
+                <span>Save favourites, get gentle nudges</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FEATURED — handpicked products */}
+        <section className="featured-section section" aria-labelledby="featured-heading">
           <div className="site-shell">
-            <div className="section-heading-row">
-              <SectionHeading eyebrow="Featured products" title="Handpicked Just For You" align="left" />
-              <div className="section-controls">
-                <Link className="view-all" href="/shop">View All</Link>
-                <button type="button" aria-label="Previous products">‹</button>
-                <button type="button" aria-label="Next products">›</button>
+            <div className="featured-head">
+              <div className="featured-text">
+                <p className="eyebrow">Handpicked just for you</p>
+                <h2 id="featured-heading">
+                  A few <span className="text-italic">favourites</span>
+                </h2>
+                <p>
+                  Pieces our community has been quietly loving this month.
+                  Limited stock, made to be treasured.
+                </p>
+              </div>
+              <div className="actions">
+                <Link className="btn btn-secondary" href="/shop">
+                  See all products
+                  <Icon name="arrow" size={12} />
+                </Link>
               </div>
             </div>
             <div className="product-grid">
               {featuredProducts.map((product) => (
-                <FeaturedCard key={product.slug} product={product} />
+                <ProductCard key={product.slug} product={product} />
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section discovery-section" aria-labelledby="discovery-heading">
-          <div className="site-shell discovery-grid">
-            <div className="collection-banner">
-              <img
-                src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=88"
-                alt="Woman wearing elegant jewelry"
-              />
-              <div className="collection-copy">
-                <p className="eyebrow">New collection</p>
-                <h2 id="discovery-heading">Elegance in Every Detail</h2>
-                <p>Discover pieces that make everyday moments feel a little more special.</p>
-                <Link className="button button-primary" href="/shop">Explore Now</Link>
+        {/* EDITORIAL — story / discovery */}
+        <section className="editorial section" aria-labelledby="editorial-heading">
+          <div className="site-shell editorial-grid">
+            <div className="editorial-visual">
+              <img src={EDITORIAL_IMAGE} alt="Woman wearing elegant jewelry" loading="lazy" />
+            </div>
+            <div className="editorial-copy">
+              <p className="eyebrow">Our story</p>
+              <h2 id="editorial-heading">
+                A warmer way to <span className="text-italic">shop</span>
+              </h2>
+              <p>
+                Rushayat is a small team that believes beautiful things
+                deserve patient conversation. Chat with us about sizes,
+                materials, or to negotiate a fair price — we&apos;ll never
+                rush you.
+              </p>
+              <ul className="editorial-points">
+                <li>
+                  <Icon name="check" size={14} />
+                  <div>
+                    <strong>Honest pricing</strong>
+                    <span>No hidden markups, fair seasonal prices.</span>
+                  </div>
+                </li>
+                <li>
+                  <Icon name="check" size={14} />
+                  <div>
+                    <strong>Hand-packed with care</strong>
+                    <span>Each order is checked and wrapped by a person.</span>
+                  </div>
+                </li>
+                <li>
+                  <Icon name="check" size={14} />
+                  <div>
+                    <strong>Real people, real chat</strong>
+                    <span>No bots — you&apos;ll talk to a small team that cares.</span>
+                  </div>
+                </li>
+              </ul>
+              <Link className="btn btn-primary" href="/chat">
+                Start a conversation
+                <Icon name="arrow" size={12} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* SOCIAL — Instagram strip */}
+        <section className="value-strip" aria-labelledby="social-heading" style={{ borderTop: 0 }}>
+          <div className="site-shell" style={{ padding: "40px 0 56px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 16,
+                marginBottom: 20,
+                flexWrap: "wrap",
+              }}
+            >
+              <div>
+                <p className="eyebrow">Follow Rushayat</p>
+                <h3 className="h3" style={{ marginTop: 4 }} id="social-heading">
+                  @rushayat_official
+                </h3>
               </div>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary"
+              >
+                <Icon name="instagram" size={14} />
+                View on Instagram
+              </a>
             </div>
-            <div className="service-panel">
-              <ServiceItem icon="chat" title="Chat Before You Pay" description="Ask questions, confirm availability and agree on your order." />
-              <ServiceItem icon="truck" title="Flexible Delivery" description="Delivery options and charges depend on your location." />
-              <ServiceItem icon="shield" title="Manual Payment Check" description="Payment proof is reviewed before your order is processed." />
-              <ServiceItem icon="heart" title="Made for You" description="Save favorites and discover pieces picked around your interests." />
-            </div>
-          </div>
-        </section>
-
-        <section className="social-strip" aria-labelledby="social-heading">
-          <div className="site-shell social-inner">
-            <div className="social-label">
-              <span className="eyebrow">Follow Rushayat</span>
-              <strong id="social-heading">@rushayat_official</strong>
-            </div>
-            <div className="social-images" aria-hidden="true">
-              {categories.slice(0, 8).map((category) => (
-                <img key={category.name} src={category.image} alt="" />
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(8, 1fr)",
+                gap: 8,
+              }}
+            >
+              {socialImages.map((category, idx) => (
+                <a
+                  key={category.name + idx}
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "block",
+                    aspectRatio: "1 / 1",
+                    overflow: "hidden",
+                    borderRadius: 10,
+                    background: "var(--cream-deep)",
+                  }}
+                >
+                  <img
+                    src={category.image}
+                    alt=""
+                    loading="lazy"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      transition: "transform 600ms var(--ease-soft)",
+                    }}
+                  />
+                </a>
               ))}
             </div>
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="instagram-link">
-              <Icon name="instagram" size={17} /> View on Instagram
-            </a>
           </div>
         </section>
       </main>
       <StorefrontFooter />
     </>
-  );
-}
-
-function SectionHeading({ eyebrow, title, align = "center" }: { eyebrow: string; title: string; align?: "left" | "center" }) {
-  return (
-    <div className={"section-heading" + (align === "left" ? " align-left" : "")}>
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-    </div>
-  );
-}
-
-function ServiceItem({ icon, title, description }: { icon: IconName; title: string; description: string }) {
-  return (
-    <div className="service-item">
-      <span className="service-icon"><Icon name={icon} size={20} /></span>
-      <div><strong>{title}</strong><p>{description}</p></div>
-    </div>
   );
 }

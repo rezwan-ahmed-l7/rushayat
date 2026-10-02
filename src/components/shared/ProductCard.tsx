@@ -14,19 +14,22 @@ import type { Availability } from "@/lib/types";
  *  - Wishlist
  *  - Cart mini-previews
  *
- * Handles all UI states required by the business rules:
+ * Three variants:
+ *  - default: full grid card with image, badges, actions
+ *  - compact: smaller padding (used in side panels)
+ *  - minimal: horizontal row (used in cart previews)
+ *
+ * States covered:
  *  - normal
  *  - discounted
  *  - unavailable / requestable
  *  - broken image
  *  - long product name
- *  - loading (skeleton handled separately)
  *
  * Stock numbers are NEVER shown. Love counts are public
  * social proof and remain separate from any review or
  * purchase count.
  */
-
 export interface ProductCardProps {
   product: Product & { availability?: Availability; requestable?: boolean };
   variant?: "default" | "compact" | "minimal";
@@ -54,25 +57,28 @@ export default function ProductCard({
     return (
       <Link
         href={`/product/${product.slug}`}
-        className="product-card-minimal"
+        className="product-card pc-minimal"
       >
-        <span className="product-card-minimal-image">
+        <span className="pc-image-wrap">
           {imageError ? (
-            <span className="product-card-image-fallback" aria-hidden="true">
+            <span className="pc-fallback" aria-hidden="true">
               <Icon name="image" size={20} />
             </span>
           ) : (
             <img
               src={product.image}
               alt={product.name}
+              className="pc-image"
               loading="lazy"
               onError={() => setImageError(true)}
             />
           )}
         </span>
-        <span className="product-card-minimal-meta">
-          <strong>{product.name}</strong>
-          <span>৳{formatBDT(product.price)}</span>
+        <span className="pc-meta">
+          <span className="pc-name">{product.name}</span>
+          <span className="pc-price-row">
+            <span className="now">৳{formatBDT(product.price)}</span>
+          </span>
         </span>
       </Link>
     );
@@ -83,42 +89,46 @@ export default function ProductCard({
       className={
         "product-card" +
         (variant === "compact" ? " product-card-compact" : "") +
-        (isUnavailable ? " product-card-unavailable" : "")
+        (isUnavailable ? " pc-unavailable" : "")
       }
     >
-      <div className="product-image-wrap">
+      <div className="pc-image-wrap">
         <Link
           href={`/product/${product.slug}`}
           aria-label={`View ${product.name}`}
-          className="product-image-link"
+          className="pc-link"
         >
-          {discount ? <span className="product-badge">−{discount}%</span> : null}
+          {discount ? (
+            <span className="pc-discount">−{discount}%</span>
+          ) : null}
           {product.badge && !discount ? (
-            <span className="product-badge product-badge-alt">{product.badge}</span>
+            <span className="pc-discount" style={{ background: "rgba(42, 37, 33, 0.85)" }}>
+              {product.badge}
+            </span>
           ) : null}
           {isUnavailable ? (
-            <span className="product-state-tag product-state-tag-unavailable">
+            <span className="pc-tag badge badge-warning">
               {isRequestable ? "Request only" : "Unavailable"}
             </span>
           ) : null}
           {imageError ? (
-            <span className="product-card-image-fallback" aria-hidden="true">
+            <span className="pc-fallback" aria-hidden="true">
               <Icon name="image" size={32} />
             </span>
           ) : (
             <img
               src={product.image}
               alt={product.name}
-              className="product-image"
+              className="pc-image"
               loading="lazy"
               onError={() => setImageError(true)}
             />
           )}
         </Link>
-        <div className="product-actions" aria-label={`Actions for ${product.name}`}>
+        <div className="pc-actions" aria-label={`Actions for ${product.name}`}>
           <button
             type="button"
-            className={"product-action-btn" + (loved ? " is-active" : "")}
+            className={"pc-action" + (loved ? " is-active" : "")}
             aria-label={loved ? `Remove love from ${product.name}` : `Love ${product.name}`}
             aria-pressed={loved}
             onClick={() => setLoved(!loved)}
@@ -128,7 +138,7 @@ export default function ProductCard({
           {showWishlist ? (
             <button
               type="button"
-              className={"product-action-btn" + (saved ? " is-active" : "")}
+              className={"pc-action" + (saved ? " is-active" : "")}
               aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
               aria-pressed={saved}
               onClick={() => setSaved(!saved)}
@@ -139,7 +149,7 @@ export default function ProductCard({
           {canPurchase ? (
             <Link
               href={`/product/${product.slug}`}
-              className="product-action-btn"
+              className="pc-action"
               aria-label={`View ${product.name}`}
             >
               <Icon name="bag" size={17} />
@@ -147,16 +157,18 @@ export default function ProductCard({
           ) : null}
         </div>
       </div>
-      <div className="product-info">
-        <h3 className="product-name">
+      <div className="pc-meta">
+        <h3 className="pc-name">
           <Link href={`/product/${product.slug}`}>{product.name}</Link>
         </h3>
-        <div className="product-meta">
-          <div className="price">
-            {product.oldPrice ? <del>৳{formatBDT(product.oldPrice)}</del> : null}
-            <strong>৳{formatBDT(product.price)}</strong>
-          </div>
-          <span className="love-count" aria-label={`${product.loves} loves`}>
+        <div className="pc-price-row">
+          {product.oldPrice ? (
+            <del>৳{formatBDT(product.oldPrice)}</del>
+          ) : null}
+          <span className="now">৳{formatBDT(product.price)}</span>
+        </div>
+        <div className="pc-foot">
+          <span className="pc-loves">
             <Icon name="heart" size={11} /> {product.loves + (loved ? 1 : 0)}
           </span>
         </div>

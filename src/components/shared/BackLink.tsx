@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Icon from "./Icon";
 
 /**
  * Contextual back link used on every secondary / detail page.
@@ -12,13 +13,16 @@ import Link from "next/link";
 export default function BackLink({
   href,
   label,
+  children,
 }: {
   href: string;
   label: string;
+  children?: React.ReactNode;
 }) {
   return (
     <Link href={href} className="back-link">
-      <span aria-hidden="true">←</span> Back to {label}
+      <Icon name="arrow" size={12} style={{ transform: "rotate(180deg)" }} />
+      {children ?? `Back to ${label}`}
     </Link>
   );
 }

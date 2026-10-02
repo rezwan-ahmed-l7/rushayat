@@ -19,21 +19,26 @@ export default function AccountDashboardContent() {
   const wishlist = useWishlist();
   const orders = mockOrders;
   const inFlight = orders.find(
-    (order) => order.orderStatus !== "DELIVERED" && order.orderStatus !== "CANCELLED",
+    (order) =>
+      order.orderStatus !== "DELIVERED" &&
+      order.orderStatus !== "CANCELLED",
   );
   const addresses = mockAddresses;
+  const defaultAddress = addresses.find((a) => a.isDefault);
   const totalOrders = orders.length;
-  const deliveredOrders = orders.filter((order) => order.orderStatus === "DELIVERED").length;
+  const deliveredOrders = orders.filter(
+    (order) => order.orderStatus === "DELIVERED",
+  ).length;
 
   if (!hydrated) {
     return (
-      <>
+      <div className="page-shell">
         <StorefrontHeader activeNav="account" />
         <main>
           <LoadingState label="Loading account…" />
         </main>
         <StorefrontFooter />
-      </>
+      </div>
     );
   }
 
@@ -43,29 +48,38 @@ export default function AccountDashboardContent() {
       <main>
         <section className="page-section">
           <div className="site-shell">
-            <p className="eyebrow">Your account</p>
-            <h1>Welcome back</h1>
-            <p className="page-intro">
-              Manage your orders, addresses and wishlist. Your account is
-              optional — guest checkout is always available.
-            </p>
+            <section className="account-hero">
+              <p className="eyebrow">Your account</p>
+              <h1>
+                Welcome <span className="text-italic">back</span>
+              </h1>
+              <p>
+                Manage your orders, addresses and wishlist. Your account is
+                optional — guest checkout is always available.
+              </p>
+            </section>
 
-            <div className="account-stats" aria-label="Account summary">
+            <div
+              className="account-stats-grid"
+              aria-label="Account summary"
+            >
               <div className="account-stat">
-                <strong>{totalOrders}</strong>
-                <span>Total orders</span>
+                <div className="label">Total orders</div>
+                <div className="value">{totalOrders}</div>
               </div>
               <div className="account-stat">
-                <strong>{deliveredOrders}</strong>
-                <span>Delivered</span>
+                <div className="label">Delivered</div>
+                <div className="value">{deliveredOrders}</div>
               </div>
               <div className="account-stat">
-                <strong>{wishlist.items.length}</strong>
-                <span>Saved pieces</span>
+                <div className="label">In progress</div>
+                <div className="value">{inFlight ? 1 : 0}</div>
+              </div>
+              <div className="account-stat">
+                <div className="label">Saved pieces</div>
+                <div className="value">{wishlist.items.length}</div>
               </div>
             </div>
-
-            <div style={{ height: 24 }} />
 
             <div className="account-grid">
               <div className="account-card">
@@ -78,12 +92,19 @@ export default function AccountDashboardContent() {
                       {new Date(inFlight.createdAt).toLocaleDateString()}
                     </p>
                     <div
-                      style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                      className="order-status-row"
+                      style={{ marginTop: 4, marginBottom: 0 }}
                       aria-label="Order status"
                     >
-                      <StatusBadge kind="order" status={inFlight.orderStatus} />
+                      <StatusBadge
+                        kind="order"
+                        status={inFlight.orderStatus}
+                      />
                       {inFlight.shipment ? (
-                        <StatusBadge kind="shipment" status={inFlight.shipment.status} />
+                        <StatusBadge
+                          kind="shipment"
+                          status={inFlight.shipment.status}
+                        />
                       ) : null}
                       {inFlight.paymentRecords[0] ? (
                         <StatusBadge
@@ -93,7 +114,9 @@ export default function AccountDashboardContent() {
                       ) : null}
                     </div>
                     <div className="quick-links">
-                      <Link href={`/account/orders/${inFlight.orderNumber}`}>
+                      <Link
+                        href={`/account/orders/${inFlight.orderNumber}`}
+                      >
                         View order
                       </Link>
                       <Link href="/chat">Open chat</Link>
@@ -101,18 +124,17 @@ export default function AccountDashboardContent() {
                   </>
                 ) : (
                   <p>
-                    No active order. When you place an order, it will appear
-                    here for easy tracking.
+                    No active order. When you place an order, it will
+                    appear here for easy tracking.
                   </p>
                 )}
               </div>
               <div className="account-card">
                 <h2>Default address</h2>
-                {addresses.find((a) => a.isDefault) ? (
+                {defaultAddress ? (
                   <p>
-                    {addresses.find((a) => a.isDefault)?.label} ·{" "}
-                    {addresses.find((a) => a.isDefault)?.area},{" "}
-                    {addresses.find((a) => a.isDefault)?.district}
+                    {defaultAddress.label} · {defaultAddress.area},{" "}
+                    {defaultAddress.district}, {defaultAddress.division}
                   </p>
                 ) : (
                   <p>No saved address yet.</p>
@@ -137,7 +159,9 @@ export default function AccountDashboardContent() {
                 <h2>Wishlist</h2>
                 <p>
                   {wishlist.items.length > 0
-                    ? `${wishlist.items.length} saved piece${wishlist.items.length === 1 ? "" : "s"}.`
+                    ? `${wishlist.items.length} saved piece${
+                        wishlist.items.length === 1 ? "" : "s"
+                      }.`
                     : "Save pieces for later. They stay private to you."}
                 </p>
                 <div className="quick-links">
@@ -146,17 +170,17 @@ export default function AccountDashboardContent() {
               </div>
             </div>
 
-            <div
-              className="notice-panel"
-              style={{ maxWidth: 720, marginTop: 12 }}
-            >
-              <strong>About your account</strong>
-              <span>
-                Rushayat does not collect your password or PIN over the phone
-                or chat. Account deletion does not delete order or payment
-                records Rushayat needs for business, accounting, and dispute
-                handling.
-              </span>
+            <div className="notice" style={{ maxWidth: 720, marginTop: 18 }}>
+              <Icon name="shield" size={14} />
+              <div>
+                <strong>About your account</strong>
+                <span>
+                  Rushayat does not collect your password or PIN over the
+                  phone or chat. Account deletion does not delete order or
+                  payment records Rushayat needs for business, accounting,
+                  and dispute handling.
+                </span>
+              </div>
             </div>
 
             <div
@@ -167,10 +191,10 @@ export default function AccountDashboardContent() {
                 flexWrap: "wrap",
               }}
             >
-              <Link href="/account/orders" className="button button-primary">
+              <Link href="/account/orders" className="btn btn-primary">
                 <Icon name="package" size={13} /> Order history
               </Link>
-              <Link href="/chat" className="button">
+              <Link href="/chat" className="btn btn-secondary">
                 <Icon name="chat" size={13} /> Chat with us
               </Link>
             </div>

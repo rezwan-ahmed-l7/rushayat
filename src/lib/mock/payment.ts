@@ -21,11 +21,15 @@
  */
 
 import { isInsideDhaka } from "./addresses";
+import type {
+  PaymentArrangement,
+  PaymentMethod,
+} from "../types";
 
-export type PaymentArrangement = "FULL_BKASH" | "FULL_COD" | "PARTIAL_BKASH_COD";
-
-export type PaymentMethod = "BKASH" | "COD";
-
+// Local alias kept because the OrderSummary type in
+// `../types` defines `paymentAllocations` inline rather than
+// naming the element. We mirror that shape here so the
+// builder returns the same type as the persisted record.
 export type PaymentAllocation = {
   method: PaymentMethod;
   purpose: "PRODUCT_AND_DELIVERY" | "DELIVERY_ONLY" | "PRODUCT_ONLY";

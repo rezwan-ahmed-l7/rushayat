@@ -21,7 +21,12 @@
       "Bash(PLAYWRIGHT_BROWSERS_PATH=\"C:/Users/Rezwan/AppData/Local/ms-playwright\" node .qa/diag12.js)",
       "Bash(PLAYWRIGHT_BROWSERS_PATH=\"C:/Users/Rezwan/AppData/Local/ms-playwright\" node .qa/diag13.js)",
       "Bash(PLAYWRIGHT_BROWSERS_PATH=\"C:/Users/Rezwan/AppData/Local/ms-playwright\" node .qa/diag10.js)",
-      "Bash(PLAYWRIGHT_BROWSERS_PATH=\"C:/Users/Rezwan/AppData/Local/ms-playwright\" node .qa/verify-checkout.js)"
+      "Bash(PLAYWRIGHT_BROWSERS_PATH=\"C:/Users/Rezwan/AppData/Local/ms-playwright\" node .qa/verify-checkout.js)",
+      "Bash(npx tsc:*)",
+      "Bash(echo \"EXIT=$?\")",
+      "Read(//tmp/**)",
+      "Bash(npx next:*)",
+      "Bash(npx eslint:*)"
     ]
   }
 }
