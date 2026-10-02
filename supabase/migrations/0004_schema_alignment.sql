@@ -132,6 +132,14 @@ alter table public.order_items
   add constraint order_items_line_total_check
   check (line_total = unit_price * quantity);
 
+alter table public.orders
+  add constraint orders_discount_not_above_subtotal
+  check (discount_amount <= subtotal);
+
+alter table public.orders
+  add constraint orders_final_amount_consistent
+  check (final_amount = subtotal - discount_amount + delivery_charge);
+
 -- ============================================================
 -- PAYMENTS
 -- ============================================================
