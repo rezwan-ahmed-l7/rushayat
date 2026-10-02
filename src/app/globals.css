@@ -2884,3 +2884,204 @@ h1,h2,h3,.h1,.h2,.h3{font-family:var(--rush-display)!important;font-weight:400!i
   .brand-logo { width: 140px !important; max-height: 48px !important; }
   .footer-logo { width: 150px !important; }
 }
+
+
+/* ==========================================================================
+   RUSHAYAT PREMIUM GOLD SYSTEM — final visual layer
+   ========================================================================== */
+:root{
+  --rush-gold:#B98B2C;
+  --rush-gold-deep:#8F6618;
+  --rush-gold-soft:#D9B54F;
+  --rush-ink:#211c17;
+  --rush-muted:#756b61;
+  --rush-paper:#FFFDF9;
+  --rush-cream:#F4EDE2;
+  --rush-line:rgba(70,55,38,.14);
+}
+html{scroll-behavior:smooth}
+body{background:var(--rush-paper);color:var(--rush-ink)}
+.site-shell{width:min(100% - 64px,1440px);margin-inline:auto}
+
+/* Header: logo is the visual anchor, not a small utility mark. */
+.announcement{background:#211c17!important;color:#eee5d8!important;border:0!important}
+.announcement-row{min-height:32px!important;justify-content:center!important;gap:12px!important;font-size:8px!important;letter-spacing:.14em!important;text-transform:uppercase}
+.announcement-dot{width:3px!important;height:3px!important;background:var(--rush-gold-soft)!important}
+.site-header{
+  background:rgba(255,253,249,.96)!important;
+  border-bottom:1px solid var(--rush-line)!important;
+  backdrop-filter:blur(18px);
+}
+.site-header.scrolled{box-shadow:0 12px 40px rgba(45,34,23,.07)!important}
+.header-row{min-height:94px!important}
+.brand-logo{
+  width:clamp(220px,18vw,300px)!important;
+  max-height:82px!important;
+  height:auto!important;
+}
+.primary-nav{gap:34px!important}
+.primary-nav a{font-size:10px!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#5e554c!important}
+.primary-nav a.active,.primary-nav a:hover{color:var(--rush-gold-deep)!important}
+.primary-nav a::after{background:var(--rush-gold)!important}
+.header-tools{gap:8px!important}
+.header-search-link,.icon-button{border-color:var(--rush-line)!important;color:#4f463d!important}
+.header-search-link{height:38px!important;padding:0 13px!important;font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase}
+.icon-button{width:38px!important;height:38px!important}
+.menu-toggle{display:none!important}
+
+/* Hero: editorial composition + oversized gold wordmark treatment. */
+.rush-home-hero{
+  min-height:calc(100vh - 126px);
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  background:linear-gradient(110deg,#FFFDF9 0%,#F8F1E7 54%,#EEE2D2 100%)!important;
+}
+.rush-home-hero::before{
+  content:"";
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 78% 24%,rgba(185,139,44,.13),transparent 31%);
+  pointer-events:none;
+}
+.rush-home-hero-grid{min-height:calc(100vh - 126px);padding:72px 0 84px!important;grid-template-columns:minmax(0,.86fr) minmax(520px,1.14fr)!important;gap:clamp(55px,7vw,120px)!important}
+.rush-home-hero-copy{padding-left:clamp(0px,3vw,48px)!important;position:relative;z-index:2}
+.rush-home-brand-signature{display:flex;align-items:center;gap:11px;margin-bottom:34px;color:var(--rush-gold-deep);font-size:8px;letter-spacing:.18em}
+.rush-home-brand-signature img{width:26px;height:26px;object-fit:contain}
+.rush-home-kicker{font-size:11px!important;letter-spacing:.2em!important;text-transform:uppercase!important;color:var(--rush-gold-deep)!important;margin-bottom:12px!important}
+.rush-home-hero h1{
+  font-family:var(--rush-display)!important;
+  font-size:clamp(76px,9vw,142px)!important;
+  line-height:.78!important;
+  letter-spacing:-.065em!important;
+  font-weight:400!important;
+  margin:0!important;
+  max-width:760px;
+}
+.rush-home-hero h1 em{
+  display:block;
+  font-style:normal;
+  background:linear-gradient(100deg,#8F6618,#D9B54F 42%,#9A6F1E 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.rush-home-hero-lede{max-width:470px!important;font-size:13px!important;line-height:1.9!important;color:#665d54!important;margin-top:32px!important}
+.rush-home-actions{margin-top:30px!important;display:flex;align-items:center;gap:24px!important}
+.btn-primary{background:var(--rush-ink)!important;color:#fff!important;border-color:var(--rush-ink)!important}
+.btn-primary:hover{background:var(--rush-gold-deep)!important;border-color:var(--rush-gold-deep)!important}
+.btn-secondary{border-color:var(--rush-ink)!important;color:var(--rush-ink)!important}
+.rush-home-text-link{font-size:9px!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#4e453c!important}
+.rush-home-signature{margin-top:62px!important;font-size:8px!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#8c8176!important}
+.rush-home-signature-line{display:inline-block;width:54px;height:1px;background:var(--rush-gold);margin-right:12px;vertical-align:middle}
+.rush-home-hero-art{min-height:680px!important}
+.rush-home-hero-image{inset:0 38px 0 0!important;box-shadow:30px 35px 90px rgba(52,39,24,.16)!important}
+.rush-home-hero-image::after{inset:18px!important;border:1px solid rgba(255,255,255,.7)!important}
+.rush-home-hero-caption{right:0!important;bottom:28px!important;width:270px!important;padding:22px!important;background:rgba(255,253,249,.94)!important;border-left:3px solid var(--rush-gold)!important}
+.rush-home-hero-caption span:first-child{color:var(--rush-gold-deep)!important}
+.rush-home-hero-caption strong{font-size:24px!important}
+.rush-home-hero-number{position:absolute!important;right:-6px!important;top:5px!important;font-family:var(--rush-display)!important;font-size:180px!important;line-height:1!important;color:rgba(143,102,24,.11)!important}
+.rush-home-hero-butterfly{width:54px!important;height:54px!important;right:-5px!important;top:190px!important;opacity:.9!important}
+
+/* Sections use editorial rhythm rather than uniform card grids. */
+.rush-home-category-intro{padding:128px 0 42px!important}
+.rush-home-section-head h2{font-size:clamp(48px,5.8vw,82px)!important}
+.rush-home-section-head h2 em{font-style:normal;background:linear-gradient(100deg,#8F6618,#D9B54F);-webkit-background-clip:text;color:transparent}
+.rush-home-category-grid{grid-template-columns:1.3fr 1fr 1fr!important;grid-template-rows:310px 310px!important;gap:12px!important}
+.rush-home-category{background:#eadfce!important}
+.rush-home-category::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.2);pointer-events:none}
+.rush-home-category-copy strong{font-size:31px!important}
+.rush-home-category-large .rush-home-category-copy strong{font-size:46px!important}
+.rush-home-category:hover img{transform:scale(1.055)!important}
+.rush-home-featured{padding-top:130px!important;padding-bottom:140px!important}
+.rush-home-product-grid{grid-template-columns:repeat(12,1fr)!important;gap:22px!important}
+.rush-home-product-grid>div{grid-column:span 3}
+.rush-home-product-grid>.rush-home-product-featured{grid-column:span 6;grid-row:span 2}
+.rush-home-product-featured .product-card .pc-image-wrap{min-height:720px!important}
+.product-card .pc-image-wrap{background:#eee4d6!important}
+.product-card .pc-name{font-size:20px!important}
+.product-card .pc-price-row{font-size:12px!important}
+.product-card .pc-discount,.product-card .pc-tag{color:var(--rush-gold-deep)!important;border:1px solid rgba(143,102,24,.22)!important}
+.product-card .pc-action:hover,.product-card .pc-action.is-active{background:var(--rush-gold-deep)!important}
+
+/* Story + service become a stronger brand narrative. */
+.rush-home-story{padding:140px 0!important}
+.rush-home-story-grid{max-width:1320px}
+.rush-home-story-image{min-height:720px!important}
+.rush-home-story-stamp{color:var(--rush-gold-deep)!important;border:1px solid rgba(143,102,24,.18)}
+.rush-home-story-copy{padding:clamp(48px,7vw,100px)!important}
+.rush-home-story-copy h2{font-size:clamp(52px,6vw,86px)!important}
+.rush-home-story-copy h2 em{font-style:normal;color:var(--rush-gold-deep)!important}
+.rush-home-points>div{padding:17px 0!important}
+.rush-home-points strong{font-size:21px!important}
+.rush-home-service{padding:0!important;background:#211c17!important}
+.rush-home-service-grid>div{min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.rush-home-service-grid span{color:var(--rush-gold-soft)!important}
+.rush-home-final{padding:170px 0!important}
+.rush-home-final h2{font-size:clamp(56px,8vw,108px)!important}
+.rush-home-final h2 em{font-style:normal;color:var(--rush-gold-deep)!important}
+
+/* Footer mirrors the gold brand without making the logo white. */
+.site-footer{background:#211c17!important}
+.footer-logo{width:250px!important;max-height:92px!important}
+.footer-butterfly{width:34px!important;height:34px!important}
+.site-footer .footer-column a:hover{color:var(--rush-gold-soft)!important}
+.footer-chat-link strong{color:#eee3d5!important}
+.footer-newsletter h3{font-size:35px!important}
+
+/* All inner commerce pages inherit the same premium visual language. */
+.page-hero,.account-hero,.cart-hero{padding:112px 0 96px!important}
+.page-hero h1,.account-hero h1,.cart-hero h1{font-size:clamp(60px,7.5vw,106px)!important}
+.shop-toolbar{box-shadow:0 18px 50px rgba(45,34,23,.045)!important}
+.pdp-title{font-size:clamp(54px,6vw,88px)!important}
+.pdp-buy-panel,.pdp-info-card,.checkout-card,.order-block,.account-card,.cart-summary,.address-card{
+  box-shadow:0 18px 50px rgba(45,34,23,.045)!important;
+}
+.pdp-gallery-main{box-shadow:20px 25px 60px rgba(45,34,23,.07)!important}
+
+/* Responsive */
+@media(max-width:1100px){
+  .site-shell{width:min(100% - 48px,1440px)}
+  .brand-logo{width:230px!important}
+  .primary-nav{gap:20px!important}
+  .rush-home-hero-grid{grid-template-columns:1fr!important}
+  .rush-home-hero-copy{padding-top:10px!important}
+  .rush-home-hero-art{min-height:650px!important}
+  .rush-home-product-grid{grid-template-columns:repeat(6,1fr)!important}
+  .rush-home-product-grid>div,.rush-home-product-grid>.rush-home-product-featured{grid-column:span 3}
+}
+@media(max-width:760px){
+  .site-shell{width:min(100% - 28px,1440px)}
+  .header-row{min-height:78px!important}
+  .brand-logo{width:190px!important;max-height:64px!important}
+  .primary-nav{top:calc(100% + 7px)!important}
+  .menu-toggle{display:grid!important}
+  .rush-home-hero{min-height:auto}
+  .rush-home-hero-grid{min-height:auto;padding:48px 0 58px!important}
+  .rush-home-brand-signature{margin-bottom:24px}
+  .rush-home-hero h1{font-size:clamp(66px,19vw,96px)!important}
+  .rush-home-hero-lede{font-size:12px!important;margin-top:25px!important}
+  .rush-home-actions{align-items:flex-start;flex-direction:column;gap:17px!important}
+  .rush-home-signature{margin-top:40px!important}
+  .rush-home-hero-art{min-height:470px!important}
+  .rush-home-hero-image{inset:0!important}
+  .rush-home-hero-caption{left:14px;right:14px;bottom:14px;width:auto!important}
+  .rush-home-hero-number{font-size:110px!important}
+  .rush-home-category-intro{padding-top:88px!important}
+  .rush-home-category-grid{grid-template-columns:1fr 1fr!important;grid-template-rows:260px 260px 260px!important}
+  .rush-home-category-large{grid-row:1/3}
+  .rush-home-category-large .rush-home-category-copy strong{font-size:32px!important}
+  .rush-home-featured{padding:88px 0!important}
+  .rush-home-product-grid{grid-template-columns:repeat(2,1fr)!important}
+  .rush-home-product-grid>div,.rush-home-product-grid>.rush-home-product-featured{grid-column:span 1}
+  .rush-home-product-featured .product-card .pc-image-wrap{min-height:0!important}
+  .rush-home-story{padding:90px 0!important}
+  .rush-home-story-image{min-height:460px!important}
+  .rush-home-story-copy{padding:44px 26px!important}
+  .rush-home-final{padding:110px 0!important}
+  .footer-logo{width:210px!important}
+}
+@media(max-width:480px){
+  .site-shell{width:min(100% - 22px,1440px)}
+  .brand-logo{width:168px!important;max-height:58px!important}
+  .rush-home-hero-art{min-height:400px!important}
+  .rush-home-category-grid{grid-template-columns:1fr!important;grid-template-rows:300px repeat(5,210px)!important}
+  .rush-home-category-large{grid-row:auto}
+  .rush-home-product-grid{gap:20px 11px!important}
+}
