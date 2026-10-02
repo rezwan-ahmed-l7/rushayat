@@ -58,7 +58,7 @@ export default function StorefrontHeader({
             <span className="brand-wordmark">Rushayat</span>
             <img
               className="brand-butterfly"
-              src="/design/rushayat-butterfly-favicon.svg"
+              src="/brand/rushayat-butterfly-favicon.svg"
               alt=""
               aria-hidden="true"
             />
