@@ -46,7 +46,7 @@ export default function StorefrontHeader({
       <header className={"site-header" + (scrolled ? " scrolled" : "")} role="banner">
         <div className="site-shell header-row">
           <Link href="/" className="brand brand-lockup" aria-label="Rushayat home">
-            <img className="brand-logo" src="/brand/rushayat-logo-transparent.svg" alt="Rushayat" />
+            <img className="brand-logo" src="/brand/rushayat-logo-gold-web.svg" alt="Rushayat" />
           </Link>
 
           <nav
