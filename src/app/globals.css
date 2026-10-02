@@ -2229,3 +2229,235 @@ button,a,input,textarea,select{font-family:inherit}
 @media (max-width: 480px) {
   .brand-logo { width: 142px; max-height: 48px; }
 }
+
+/* ================================================================ */
+/* Homepage reference refinement — editorial / botanical commerce    */
+/* ================================================================ */
+.hero-redesign {
+  min-height: min(760px, calc(100vh - 96px));
+  background: var(--cream);
+}
+.hero-redesign .hero-grid {
+  min-height: inherit;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 5vw, 78px);
+  padding-top: clamp(38px, 5vw, 70px);
+  padding-bottom: clamp(38px, 5vw, 70px);
+}
+.hero-redesign .hero-copy {
+  max-width: 560px;
+  padding: 32px 0;
+}
+.hero-redesign .hero-title {
+  font-size: clamp(60px, 7.1vw, 104px);
+  line-height: .86;
+  letter-spacing: -.065em;
+  margin-bottom: 28px;
+}
+.hero-redesign .hero-title .accent {
+  position: relative;
+  display: inline-block;
+}
+.hero-redesign .hero-title .accent::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: -2%;
+  bottom: -7px;
+  height: 1px;
+  background: var(--champagne);
+  transform: rotate(-2deg);
+  transform-origin: left;
+}
+.hero-redesign .hero-lede {
+  max-width: 470px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--brown-soft);
+}
+.hero-redesign .hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hero-redesign .hero-visual {
+  min-height: clamp(510px, 63vh, 680px);
+  border-radius: 0;
+  background: var(--cream-deep);
+  box-shadow: 0 24px 70px rgba(42,37,33,.09);
+}
+.hero-redesign .hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  z-index: 2;
+  border: 1px solid rgba(255,255,255,.38);
+  pointer-events: none;
+}
+.hero-redesign .hero-visual img {
+  object-position: center;
+}
+.hero-redesign .hero-badge {
+  left: 28px;
+  bottom: 28px;
+  border-radius: 2px;
+}
+.hero-redesign .hero-decor {
+  right: 42px;
+  top: 42px;
+  border-color: rgba(255,255,255,.52);
+}
+.hero-redesign .hero-flower-watermark {
+  width: min(56vw, 820px);
+  right: -170px;
+  top: -100px;
+  opacity: .105;
+}
+.hero-redesign::after {
+  background:
+    linear-gradient(90deg, rgba(247,243,237,.88) 0%, rgba(247,243,237,.18) 48%, rgba(247,243,237,0) 76%),
+    radial-gradient(circle at 75% 35%, rgba(255,255,255,.26), transparent 38%);
+}
+
+/* Botanical watermark repeats lightly through the landing page. */
+.categories-section,
+.editorial {
+  position: relative;
+  overflow: hidden;
+}
+.categories-section::before,
+.editorial::after {
+  content: "";
+  position: absolute;
+  width: 430px;
+  height: 430px;
+  background: url("/brand/rushayat-flower-right.svg") center / contain no-repeat;
+  opacity: .035;
+  pointer-events: none;
+}
+.categories-section::before {
+  left: -190px;
+  top: 20px;
+  transform: rotate(180deg);
+}
+.editorial::after {
+  right: -150px;
+  bottom: -100px;
+  transform: rotate(8deg);
+}
+.categories-section > .site-shell,
+.editorial > .site-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Less “template card”, more editorial product presentation. */
+.category-tile {
+  border-radius: 3px;
+  border-color: rgba(42,37,33,.1);
+  background: var(--white);
+}
+.category-tile-featured {
+  border-radius: 3px;
+}
+.category-tile-meta {
+  padding: 17px 18px 19px;
+}
+.product-card {
+  transition: transform var(--t-base) var(--ease-soft);
+}
+.product-card:hover {
+  transform: translateY(-4px);
+}
+.product-image-wrap {
+  border-radius: 3px;
+}
+.product-image {
+  transition: transform 700ms var(--ease-soft);
+}
+.product-card:hover .product-image {
+  transform: scale(1.035);
+}
+.product-info h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: -.01em;
+}
+.featured-section {
+  position: relative;
+  overflow: hidden;
+}
+.featured-section::before {
+  content: "RUSHAYAT";
+  position: absolute;
+  right: -25px;
+  top: 38px;
+  font-family: var(--font-display);
+  font-size: clamp(90px, 13vw, 180px);
+  letter-spacing: -.06em;
+  color: rgba(42,37,33,.025);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.featured-section > .site-shell {
+  position: relative;
+  z-index: 1;
+}
+.editorial-grid {
+  position: relative;
+}
+.editorial-visual {
+  box-shadow: 0 20px 55px rgba(42,37,33,.09);
+}
+.editorial-copy {
+  padding: clamp(24px, 4vw, 64px);
+  background: var(--paper);
+}
+@media (max-width: 900px) {
+  .hero-redesign {
+    min-height: auto;
+  }
+  .hero-redesign .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-redesign .hero-copy {
+    padding: 55px 0 25px;
+  }
+  .hero-redesign .hero-visual {
+    min-height: 540px;
+  }
+  .hero-redesign .hero-flower-watermark {
+    width: 650px;
+    right: -230px;
+    top: -40px;
+    opacity: .07;
+  }
+}
+@media (max-width: 600px) {
+  .hero-redesign .hero-title {
+    font-size: clamp(56px, 17vw, 76px);
+  }
+  .hero-redesign .hero-visual {
+    min-height: 430px;
+    margin-inline: 0;
+  }
+  .hero-redesign .hero-visual::before {
+    inset: 10px;
+  }
+  .hero-redesign .hero-badge {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+  }
+  .featured-section::before {
+    top: 70px;
+    font-size: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-redesign .hero-visual img,
+  .product-card,
+  .product-image {
+    transition: none;
+  }
+}
