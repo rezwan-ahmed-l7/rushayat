@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { readWishlist, toggleWishlistItem, type WishlistItem } from "@/lib/mock/session";
+import { readWishlist, toggleWishlistItem, type WishlistItem } from "@/lib/client-storage/wishlist";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 import { useHasMounted } from "./useHasMounted";
 
 export function useWishlist() {
@@ -14,10 +15,10 @@ export function useWishlist() {
     if (!mounted) return;
     const refresh = () => setItems(readWishlist());
     window.addEventListener("storage", refresh);
-    window.addEventListener("rushayat-wishlist-updated", refresh);
+    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
     return () => {
       window.removeEventListener("storage", refresh);
-      window.removeEventListener("rushayat-wishlist-updated", refresh);
+      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
     };
   }, [mounted]);
 

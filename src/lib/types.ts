@@ -37,6 +37,21 @@ export type PaymentArrangement = "FULL_BKASH" | "FULL_COD" | "PARTIAL_BKASH_COD"
 
 export type PaymentMethod = "BKASH" | "COD";
 
+export type DeliveryArea = "Inside Dhaka" | "Outside Dhaka";
+
+export const DELIVERY_AREAS: readonly DeliveryArea[] = [
+  "Inside Dhaka",
+  "Outside Dhaka",
+] as const;
+
+/**
+ * Customer address.
+ *
+ * On the customer-facing side it carries saved-address metadata
+ * (`id`, `label`, `isDefault`) so the addresses screen can list
+ * and manage them. The `OrderSummary.address` snapshot keeps
+ * only the contact + location fields (the rest are optional).
+ */
 export interface Address {
   recipientName: string;
   phone: string;
@@ -45,15 +60,20 @@ export interface Address {
   area: string;
   fullAddress: string;
   landmark?: string;
+  id?: string;
+  label?: string;
+  isDefault?: boolean;
 }
 
 export interface OrderItem {
   slug: string;
+  /** Composite display name including the variation label. */
   name: string;
   image: string;
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  /** Optional variation label, e.g. "Silver-tone". */
   variationName?: string;
 }
 
@@ -78,6 +98,12 @@ export interface Shipment {
   updatedAt: string;
 }
 
+export interface PaymentAllocation {
+  method: PaymentMethod;
+  purpose: "PRODUCT_AND_DELIVERY" | "DELIVERY_ONLY" | "PRODUCT_ONLY";
+  expectedAmount: number;
+}
+
 export interface OrderSummary {
   orderNumber: string;
   createdAt: string;
@@ -85,14 +111,10 @@ export interface OrderSummary {
   subtotal: number;
   discount: number;
   deliveryCharge: number;
-  deliveryArea: "Inside Dhaka" | "Outside Dhaka";
+  deliveryArea: DeliveryArea;
   finalAmount: number;
   paymentArrangement: PaymentArrangement;
-  paymentAllocations: Array<{
-    method: PaymentMethod;
-    purpose: "PRODUCT_AND_DELIVERY" | "DELIVERY_ONLY" | "PRODUCT_ONLY";
-    expectedAmount: number;
-  }>;
+  paymentAllocations: PaymentAllocation[];
   paymentRecords: PaymentRecord[];
   address: Address;
   orderStatus: OrderStatus;

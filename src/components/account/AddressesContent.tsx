@@ -375,7 +375,7 @@ export default function AddressesContent() {
                               <button
                                 type="button"
                                 className="btn btn-ghost"
-                                onClick={() => setDefault(address.id)}
+                                onClick={() => address.id && setDefault(address.id)}
                               >
                                 <Icon name="check" size={11} /> Make
                                 default
@@ -389,7 +389,7 @@ export default function AddressesContent() {
                             <button
                               type="button"
                               className="ed-address-card-remove"
-                              onClick={() => removeAddress(address.id)}
+                              onClick={() => address.id && removeAddress(address.id)}
                               aria-label={`Remove ${address.label}`}
                             >
                               <Icon name="x" size={11} /> Remove

@@ -14,21 +14,22 @@ import {
 import Icon from "@/components/shared/Icon";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatBDT } from "@/lib/catalog";
-import { mockOrders } from "@/lib/mock/orders";
+import { listOrdersForCustomer } from "@/lib/services/orders";
 import { useCartCount } from "@/hooks/useCartCount";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { mockAddresses } from "@/lib/mock/addresses";
+import { safeFormatDate } from "@/lib/safe";
 
 function formatJoinedMonth(): string {
-  return new Date().toLocaleDateString(undefined, {
+  return safeFormatDate(new Date(), undefined, {
     month: "long",
     year: "numeric",
   });
 }
 
 function formatShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return safeFormatDate(iso, undefined, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -39,7 +40,7 @@ export default function AccountDashboardContent() {
   const hydrated = useHasMounted();
   const cart = useCartCount();
   const wishlist = useWishlist();
-  const orders = mockOrders;
+  const orders = listOrdersForCustomer();
   const inFlight = orders.find(
     (order) =>
       order.orderStatus !== "DELIVERED" &&

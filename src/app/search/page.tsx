@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import ShopPageContent from "@/components/shop/ShopPageContent";
 
 /**
@@ -9,9 +10,19 @@ import ShopPageContent from "@/components/shop/ShopPageContent";
  * affordance and the established UX decision that searching
  * and browsing are the same view.
  */
-export const metadata = {
-  title: "Search — Rushayat",
-  description: "Search the Rushayat catalog of jewelry, beauty and accessories.",
+export const metadata: Metadata = {
+  title: "Search",
+  description:
+    "Search the Rushayat catalog of jewelry, beauty and accessories.",
+  // Search results pages are stateful and should not be indexed
+  // individually — only the canonical /search entry point is.
+  robots: {
+    index: false,
+    follow: true,
+  },
+  alternates: {
+    canonical: "/search",
+  },
 };
 
 export default async function SearchPage({

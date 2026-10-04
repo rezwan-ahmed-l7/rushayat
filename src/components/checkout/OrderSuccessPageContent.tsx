@@ -20,61 +20,33 @@ import {
   arrangementSupportsProof,
   paymentArrangementLabel,
   mockBkashMerchantNumber,
-} from "@/lib/mock/payment";
+} from "@/lib/payments/labels";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import { safeDate, safeNumber } from "@/lib/safe";
+import {
+  readLastOrder,
+  readPaymentAttempts,
+  writePaymentAttempts,
+} from "@/lib/services/payment-attempts";
 import type { OrderSummary, PaymentRecord } from "@/lib/types";
 
-const PAYMENT_ATTEMPTS_KEY = "rushayat-payment-attempts";
-
 type StoredOrder = OrderSummary;
-
-function readAttempts(orderNumber: string): PaymentRecord[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(PAYMENT_ATTEMPTS_KEY);
-    if (!raw) return [];
-    const all = JSON.parse(raw) as Record<string, PaymentRecord[]>;
-    return all[orderNumber] ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAttempts(orderNumber: string, attempts: PaymentRecord[]) {
-  if (typeof window === "undefined") return;
-  try {
-    const raw = window.localStorage.getItem(PAYMENT_ATTEMPTS_KEY);
-    const all: Record<string, PaymentRecord[]> = raw
-      ? JSON.parse(raw)
-      : {};
-    all[orderNumber] = attempts;
-    window.localStorage.setItem(PAYMENT_ATTEMPTS_KEY, JSON.stringify(all));
-  } catch {
-    /* ignore */
-  }
-}
 
 export default function OrderSuccessPageContent() {
   const hydrated = useHasMounted();
   const initialOrder = (() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = window.sessionStorage.getItem("rushayat-last-order");
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as StoredOrder;
-      return {
-        ...parsed,
-        orderStatus: parsed.orderStatus ?? "PAYMENT_PENDING",
-        paymentRecords: parsed.paymentRecords ?? [],
-        shipment: parsed.shipment,
-      } satisfies StoredOrder;
-    } catch {
-      return null;
-    }
+    const parsed = readLastOrder();
+    if (!parsed) return null;
+    return {
+      ...parsed,
+      orderStatus: parsed.orderStatus ?? "PAYMENT_PENDING",
+      paymentRecords: parsed.paymentRecords ?? [],
+      shipment: parsed.shipment,
+    } satisfies StoredOrder;
   })();
   const [order] = useState<StoredOrder | null>(initialOrder);
   const [attempts, setAttempts] = useState<PaymentRecord[]>(() =>
-    initialOrder ? readAttempts(initialOrder.orderNumber) : [],
+    initialOrder ? readPaymentAttempts(initialOrder.orderNumber) : [],
   );
   const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
 
@@ -140,7 +112,7 @@ export default function OrderSuccessPageContent() {
     if (!senderNumber.trim())
       errors.sender = "Sender bKash number is required.";
     if (!transactionId.trim()) errors.trx = "Transaction ID is required.";
-    const paid = Number(paidAmount);
+    const paid = safeNumber(paidAmount, NaN);
     if (!Number.isFinite(paid) || paid <= 0) {
       errors.amount = "Enter the amount you sent.";
     } else if (needProof && paid < expectedAmount) {
@@ -159,7 +131,7 @@ export default function OrderSuccessPageContent() {
       method: "BKASH",
       purpose: order.paymentAllocations[0]?.purpose ?? "PRODUCT_AND_DELIVERY",
       expectedAmount,
-      paidAmount: Number(paidAmount),
+      paidAmount: safeNumber(paidAmount),
       senderNumber: senderNumber.trim(),
       transactionId: transactionId.trim(),
       status: "SUBMITTED",
@@ -167,7 +139,7 @@ export default function OrderSuccessPageContent() {
     };
     const next = [...attempts, record];
     setAttempts(next);
-    writeAttempts(order.orderNumber, next);
+    writePaymentAttempts(order.orderNumber, next);
     setSenderNumber("");
     setTransactionId("");
     setPaidAmount("");
@@ -270,11 +242,15 @@ export default function OrderSuccessPageContent() {
                 </button>
                 <span className="ed-success-hero-divider" aria-hidden="true" />
                 <span className="ed-success-hero-date">
-                  {new Date(order.createdAt).toLocaleDateString(undefined, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {(() => {
+                    const d = safeDate(order.createdAt);
+                    if (!d) return "";
+                    return d.toLocaleDateString(undefined, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    });
+                  })()}
                 </span>
               </div>
             </div>
@@ -505,9 +481,10 @@ export default function OrderSuccessPageContent() {
                               </div>
                               <div className="ed-success-attempt-meta">
                                 Sender {attempt.senderNumber} ·{" "}
-                                {new Date(
-                                  attempt.createdAt,
-                                ).toLocaleString()}
+                                {(() => {
+                                  const d = safeDate(attempt.createdAt);
+                                  return d ? d.toLocaleString() : "";
+                                })()}
                               </div>
                               {attempt.rejectionReason ? (
                                 <div className="ed-success-attempt-reject">

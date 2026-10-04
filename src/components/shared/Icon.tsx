@@ -36,7 +36,8 @@ export type IconName =
   | "x"
   | "facebook"
   | "globe"
-  | "twitter";
+  | "twitter"
+  | "whatsapp";
 
 const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
   search: (
@@ -159,6 +160,12 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
   ),
   twitter: (
     <path d="M4 4h3.5l4 5.5L16 4h2.5l-5.5 7 6 9H15l-4.2-6L6 20H3.5l6-7.6L4 4Z" fill="currentColor" stroke="none" />
+  ),
+  whatsapp: (
+    <>
+      <path d="M20 12a8 8 0 0 1-12.1 6.9L4 20l1.2-3.7A8 8 0 1 1 20 12Z" />
+      <path d="M9.2 9.4c.2-.4.5-.5.7-.5h.5c.2 0 .4 0 .5.3l.7 1.6c.1.3.1.5 0 .7l-.4.5c-.1.2-.2.3-.1.5.3.7.8 1.2 1.4 1.6.6.4 1.2.6 1.6.6.2 0 .4-.1.5-.3l.5-.7c.2-.3.4-.2.7-.1l1.7.8c.3.1.4.3.4.5v.5c-.1.4-.5 1-1.2 1.2-.6.2-1.4.2-2.3-.1-1-.4-2-1-2.9-1.9-1-1-1.6-1.9-2-2.9-.3-.9-.4-1.7-.1-2.3Z" fill="currentColor" stroke="none" />
+    </>
   ),
 };
 

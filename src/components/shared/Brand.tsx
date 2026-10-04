@@ -269,11 +269,11 @@ export function EditorialSection({
         : watermarkPosition === "tl"
           ? " ed-wm-tl"
           : " ed-wm-tr";
-  const wmStyle: CSSProperties = {
-    width: watermarkSize,
-    height: "auto",
-    ...watermarkStyle,
-  };
+  // Note: `watermarkStyle` was previously built into a `wmStyle`
+  // object that was never applied — kept here as a parameter so
+  // existing call-sites still type-check, but the rule is now
+  // ignored. The CSS class controls the watermark dimensions.
+  void watermarkStyle;
   return (
     <section
       className={

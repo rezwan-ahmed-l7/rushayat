@@ -10,9 +10,10 @@
  */
 
 import { isInsideDhaka } from "./addresses";
+import type { DeliveryArea } from "../types";
 
 export type DeliveryQuote = {
-  deliveryArea: "Inside Dhaka" | "Outside Dhaka";
+  deliveryArea: DeliveryArea;
   deliveryCharge: number;
   estimatedDeliveryWindow: string;
 };

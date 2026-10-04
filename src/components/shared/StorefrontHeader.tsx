@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { useCartCount } from "@/hooks/useCartCount";
 import { BrandLogo, BrandMonogram } from "./Brand";
-import { readWishlist } from "@/lib/mock/session";
+import { readWishlist } from "@/lib/client-storage/wishlist";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 
 /**
  * Editorial three-row header.
@@ -24,10 +25,8 @@ import { readWishlist } from "@/lib/mock/session";
  */
 export default function StorefrontHeader({
   activeNav,
-  showAnnouncement = false,
 }: {
   activeNav?: "shop" | "cart" | "account" | "chat" | "checkout" | "home";
-  showAnnouncement?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -45,10 +44,10 @@ export default function StorefrontHeader({
     const refresh = () => setWishlistCount(readWishlist().length);
     refresh();
     window.addEventListener("storage", refresh);
-    window.addEventListener("rushayat-wishlist-updated", refresh);
+    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
     return () => {
       window.removeEventListener("storage", refresh);
-      window.removeEventListener("rushayat-wishlist-updated", refresh);
+      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
     };
   }, []);
 

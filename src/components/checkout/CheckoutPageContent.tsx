@@ -27,6 +27,7 @@ import {
   type PriceWarning,
   type ResolvedCartLine,
 } from "@/lib/cart";
+import { writeLastOrder } from "@/lib/services/payment-attempts";
 import { formatBDT } from "@/lib/catalog";
 import {
   allowedPaymentArrangements,
@@ -35,7 +36,7 @@ import {
   buildPaymentAllocations,
   mockBkashInstructions,
   mockBkashMerchantNumber,
-} from "@/lib/mock/payment";
+} from "@/lib/payments/labels";
 import type { PaymentArrangement } from "@/lib/types";
 import {
   mockBargainSettings,
@@ -221,11 +222,12 @@ export default function CheckoutPageContent() {
       createdAt: new Date().toISOString(),
       items: cart.map((line) => ({
         slug: line.product.slug,
-        name: line.product.name,
+        name: line.displayName,
         image: line.product.image,
-        unitPrice: line.product.price,
+        unitPrice: line.unitPrice,
         quantity: line.quantity,
         lineTotal: line.lineSubtotal,
+        variationName: line.variationId ?? undefined,
       })),
       subtotal: totals.subtotal,
       discount: totals.cappedDiscount,
@@ -240,10 +242,7 @@ export default function CheckoutPageContent() {
       acknowledged: true,
     };
     if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(
-        "rushayat-last-order",
-        JSON.stringify(snapshot),
-      );
+      writeLastOrder(snapshot);
       window.localStorage.removeItem(CART_STORAGE_KEY);
     }
     router.push("/order-success");
@@ -416,18 +415,18 @@ export default function CheckoutPageContent() {
                         <div className="ed-checkout-item-image">
                           <img
                             src={line.product.image}
-                            alt={line.product.name}
+                            alt={line.displayName}
                           />
                         </div>
                         <div className="ed-checkout-item-meta">
                           <span className="ed-checkout-item-name">
-                            {line.product.name}
+                            {line.displayName}
                           </span>
                           <span className="ed-checkout-item-cat">
                             {line.product.category}
                           </span>
                           <span className="ed-checkout-item-unit">
-                            ৳{formatBDT(line.product.price)} each · Qty{" "}
+                            ৳{formatBDT(line.unitPrice)} each · Qty{" "}
                             {line.quantity}
                           </span>
                         </div>

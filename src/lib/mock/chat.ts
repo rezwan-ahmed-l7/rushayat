@@ -9,9 +9,9 @@
  *   - Bargain discounts apply only to product subtotal.
  *   - Delivery charge is never discounted.
  *
- * This file is a stand-in until the Supabase schema and
- * realtime are connected. All UI here uses this mock layer
- * only — no order is ever persisted to Supabase.
+ * This file is the underlying data layer for
+ * `lib/chat/conversation.ts`. The chat UI imports from the
+ * facade, not from this file directly.
  */
 
 export type SenderType = "CUSTOMER" | "ADMIN" | "SYSTEM";

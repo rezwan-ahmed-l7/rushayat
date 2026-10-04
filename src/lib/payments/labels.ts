@@ -1,7 +1,9 @@
 /**
- * Mock payment configuration.
+ * Payment UI labels and allocation builder.
  *
- * The Rushayat business uses a bKash Merchant account.
+ * These are pure UI helpers — not data. They decide how a
+ * `PaymentArrangement` is displayed to the customer and how
+ * the agreed total is split between bKash and COD.
  *
  * Payment rules (per planning docs):
  *   Inside Dhaka:
@@ -20,21 +22,13 @@
  * provided by Rushayat.
  */
 
-import { isInsideDhaka } from "./addresses";
+import { isInsideDhaka } from "../mock/addresses";
 import type {
+  PaymentAllocation,
   PaymentArrangement,
-  PaymentMethod,
 } from "../types";
 
-// Local alias kept because the OrderSummary type in
-// `../types` defines `paymentAllocations` inline rather than
-// naming the element. We mirror that shape here so the
-// builder returns the same type as the persisted record.
-export type PaymentAllocation = {
-  method: PaymentMethod;
-  purpose: "PRODUCT_AND_DELIVERY" | "DELIVERY_ONLY" | "PRODUCT_ONLY";
-  expectedAmount: number;
-};
+export type { PaymentAllocation };
 
 export const mockBkashMerchantNumber = "01XXX-XXXXXX (Rushayat Merchant)";
 export const mockBkashInstructions = [

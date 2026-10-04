@@ -17,14 +17,18 @@ import Icon from "@/components/shared/Icon";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { formatBDT, products } from "@/lib/catalog";
-import { writeWishlist } from "@/lib/mock/session";
+import { writeWishlist } from "@/lib/client-storage/wishlist";
 import { readCart, writeCart } from "@/lib/cart";
+import { safeDate } from "@/lib/safe";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 
 type ShareState = "idle" | "copied" | "shared" | "unsupported";
 
 function formatAddedDate(iso: string): string {
+  const added = safeDate(iso);
+  if (!added) return "";
   const days = Math.floor(
-    (Date.now() - new Date(iso).getTime()) / (24 * 60 * 60_000),
+    (Date.now() - added.getTime()) / (24 * 60 * 60_000),
   );
   if (days < 1) return "Saved today";
   if (days === 1) return "Saved yesterday";
@@ -64,7 +68,7 @@ export default function WishlistContent() {
   const removeAll = () => {
     if (items.length === 0) return;
     writeWishlist([]);
-    window.dispatchEvent(new Event("rushayat-wishlist-updated"));
+    window.dispatchEvent(new Event(STORAGE_KEYS.wishlistUpdatedEvent));
   };
 
   const moveAllToBag = () => {
@@ -77,7 +81,7 @@ export default function WishlistContent() {
       else cart.push({ slug, quantity: 1 });
     });
     writeCart(cart);
-    window.dispatchEvent(new Event("rushayat-cart-updated"));
+    window.dispatchEvent(new Event(STORAGE_KEYS.cartUpdatedEvent));
   };
 
   const shareList = async () => {

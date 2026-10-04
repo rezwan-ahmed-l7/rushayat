@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
@@ -42,6 +42,60 @@ const PRICE_PRESETS: ReadonlyArray<{
 ];
 
 export default function ShopPageContent({
+  initialQuery = "",
+}: {
+  initialQuery?: string;
+}) {
+  // The browse/search view reads search params via useSearchParams,
+  // which Next.js requires to be wrapped in a Suspense boundary.
+  // Keep the UI shell in this component and let the inner component
+  // own the URL-driven state.
+  return (
+    <Suspense fallback={<ShopPageFallback />}>
+      <ShopPageContentInner initialQuery={initialQuery} />
+    </Suspense>
+  );
+}
+
+function ShopPageFallback() {
+  return (
+    <div className="page-shell">
+      <StorefrontHeader activeNav="shop" />
+      <main>
+        <section className="shop-section" aria-busy="true" aria-label="Loading the collection">
+          <div className="site-shell">
+            <div
+              className="cart-skeleton"
+              aria-busy="true"
+              aria-label="Loading the collection"
+            >
+              <div className="cart-skeleton-line" />
+              <div className="cart-skeleton-card">
+                <div className="cart-skeleton-image" />
+                <div className="cart-skeleton-meta">
+                  <div className="cart-skeleton-bar w-8" />
+                  <div className="cart-skeleton-bar w-6" />
+                  <div className="cart-skeleton-bar w-4" />
+                </div>
+              </div>
+              <div className="cart-skeleton-card">
+                <div className="cart-skeleton-image" />
+                <div className="cart-skeleton-meta">
+                  <div className="cart-skeleton-bar w-7" />
+                  <div className="cart-skeleton-bar w-5" />
+                  <div className="cart-skeleton-bar w-3" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <StorefrontFooter />
+    </div>
+  );
+}
+
+function ShopPageContentInner({
   initialQuery = "",
 }: {
   initialQuery?: string;

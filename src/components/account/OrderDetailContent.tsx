@@ -16,12 +16,13 @@ import OrderTimeline from "@/components/shared/OrderTimeline";
 import Icon from "@/components/shared/Icon";
 import { LoadingState } from "@/components/shared/States";
 import { formatBDT } from "@/lib/catalog";
-import { getMockOrderByNumber } from "@/lib/mock/orders";
-import { paymentArrangementLabel } from "@/lib/mock/payment";
+import { getOrderByNumber } from "@/lib/services/orders";
+import { paymentArrangementLabel } from "@/lib/payments/labels";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import { safeDate, safeFormatDate } from "@/lib/safe";
 
 function formatLongDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return safeFormatDate(iso, undefined, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -29,7 +30,9 @@ function formatLongDate(iso: string): string {
 }
 
 function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+  const date = safeDate(iso);
+  if (!date) return "";
+  return date.toLocaleString(undefined, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -51,7 +54,7 @@ export default function OrderDetailContent({
 }) {
   const hydrated = useHasMounted();
   const order = useMemo(
-    () => getMockOrderByNumber(orderNumber),
+    () => getOrderByNumber(orderNumber),
     [orderNumber],
   );
 

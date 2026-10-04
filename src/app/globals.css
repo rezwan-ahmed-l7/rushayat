@@ -93,6 +93,9 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Defensive guard against any narrow-viewport overflow caused by
+     decorative watermarks, fixed-width chips, or wide CTA clusters. */
+  overflow-x: hidden;
 }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -1086,6 +1089,17 @@ p:last-child { margin-bottom: 0; }
   font-weight: 600;
   display: block;
 }
+/* The list inside a footer column preserves the same flat vertical
+   stack the previous bare-link markup produced, so the visual
+   output is unchanged. */
+.footer-column-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .footer-column a {
   color: var(--ink-on-dark-mute);
   font-size: 13px;
@@ -1166,6 +1180,21 @@ p:last-child { margin-bottom: 0; }
   color: var(--ink);
   border-color: var(--gold-soft);
   transform: translateY(-2px);
+}
+/* Deferred social-icon state — destination is intentionally not
+ * configured yet (see src/lib/social/links.ts). Rendered as a muted,
+ * non-interactive circle so the icon is structurally present but
+ * clearly not a working link. */
+.footer-social-circle--deferred {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+.footer-social-circle--deferred:hover {
+  background: transparent;
+  color: var(--ink-on-dark-mute);
+  border-color: var(--line-dark);
+  transform: none;
 }
 
 @media (max-width: 1100px) {
@@ -2525,6 +2554,48 @@ p:last-child { margin-bottom: 0; }
 /* =================================================================
    SHOP PAGE — Editorial shop hero + category strip + toolbar
    ================================================================= */
+
+/* Shared hero watermark positioning (flower + butterfly).
+   All page-level hero patterns (cart, checkout, success, chat,
+   account, addresses, orders, wishlist, product) compose the
+   same absolute watermark composition. Per-page rules still
+   own the offset / rotation differences. */
+.ed-page-hero-flower,
+.ed-cart-hero-flower,
+.ed-checkout-hero-flower,
+.ed-success-hero-flower,
+.ed-chat-hero-flower,
+.ed-account-hero-flower,
+.ed-orders-hero-flower,
+.ed-order-detail-hero-flower,
+.ed-addresses-hero-flower,
+.ed-wishlist-hero-flower {
+  position: absolute;
+  z-index: 0;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.ed-page-hero-butterfly,
+.ed-cart-hero-butterfly,
+.ed-checkout-hero-butterfly,
+.ed-success-hero-butterfly,
+.ed-chat-hero-butterfly,
+.ed-account-hero-butterfly,
+.ed-orders-hero-butterfly,
+.ed-order-detail-hero-butterfly,
+.ed-addresses-hero-butterfly,
+.ed-wishlist-hero-butterfly {
+  position: absolute;
+  z-index: 0;
+  opacity: 0.7;
+  pointer-events: none;
+  transform: rotate(-8deg);
+}
+/* Right-handed butterflies mirror the rotation for visual variety */
+.ed-checkout-hero-butterfly,
+.ed-orders-hero-butterfly,
+.ed-addresses-hero-butterfly { transform: rotate(8deg); }
+
 .ed-page-hero {
   position: relative;
   overflow: hidden;
@@ -2535,21 +2606,17 @@ p:last-child { margin-bottom: 0; }
   border-bottom: 1px solid var(--line);
 }
 .ed-page-hero-flower {
-  position: absolute;
   top: -120px;
   right: -140px;
   width: 620px;
   height: auto;
   opacity: 0.06;
-  pointer-events: none;
 }
 .ed-page-hero-flower img { width: 100% !important; }
 .ed-page-hero-butterfly {
-  position: absolute;
   bottom: -40px;
   left: -40px;
   opacity: 0.08;
-  pointer-events: none;
   transform: rotate(8deg);
 }
 .ed-page-hero-grid {
@@ -3506,20 +3573,14 @@ p:last-child { margin-bottom: 0; }
   isolation: isolate;
 }
 .ed-cart-hero-flower {
-  position: absolute;
   top: -160px;
   right: -180px;
-  z-index: 0;
   opacity: 0.16;
-  pointer-events: none;
 }
 .ed-cart-hero-butterfly {
-  position: absolute;
   bottom: 24px;
   left: 6%;
-  z-index: 0;
   opacity: 0.7;
-  pointer-events: none;
   transform: rotate(-12deg);
 }
 .ed-cart-hero-grid {
@@ -3882,16 +3943,29 @@ p:last-child { margin-bottom: 0; }
   padding: 14px 0;
   border-top: 1px solid var(--line);
 }
-.ed-cart-bargain-note {
+/* Shared editorial notice — left-accented info panel used across
+   cart, checkout, and chat. Each page sets its own background and
+   border-left color, but the geometry, padding, and type are shared
+   so all three pages read as one system. */
+.ed-cart-bargain-note,
+.ed-checkout-notice,
+.ed-chat-notice,
+.ed-checkout-bkash,
+.ed-checkout-bargain {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
   padding: 14px 16px;
-  background: var(--info-soft);
-  border: 1px solid rgba(176, 132, 64, 0.28);
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
   border-left: 2px solid var(--gold);
+  border-radius: 4px;
 }
-.ed-cart-bargain-note strong {
+.ed-cart-bargain-note strong,
+.ed-checkout-notice strong,
+.ed-chat-notice strong,
+.ed-checkout-bkash strong,
+.ed-checkout-bargain strong {
   display: block;
   font-family: var(--font-display);
   font-style: italic;
@@ -3900,12 +3974,32 @@ p:last-child { margin-bottom: 0; }
   color: var(--ink);
   margin-bottom: 2px;
 }
-.ed-cart-bargain-note span {
+.ed-cart-bargain-note span,
+.ed-checkout-notice span,
+.ed-chat-notice span,
+.ed-checkout-bkash span,
+.ed-checkout-bargain span {
   display: block;
   font-size: 12px;
   color: var(--ink-soft);
-  line-height: 1.5;
+  line-height: 1.55;
 }
+/* The cart's bargain note uses a warmer info-soft background and
+   slightly tighter icon spacing, so it is layered on top of the
+   shared base. */
+.ed-cart-bargain-note {
+  background: var(--info-soft);
+  border-color: rgba(176, 132, 64, 0.28);
+  gap: 10px;
+}
+/* Notice state variants — only the left accent changes so the
+   panel reads as the same component in every state. */
+.ed-checkout-notice.is-success,
+.ed-cart-bargain-note.is-success { border-left-color: var(--success); }
+.ed-checkout-notice.is-warning,
+.ed-cart-bargain-note.is-warning { border-left-color: var(--warning); }
+.ed-checkout-notice.is-error,
+.ed-cart-bargain-note.is-error { border-left-color: var(--danger); }
 .ed-cart-summary-actions {
   display: flex;
   flex-direction: column;
@@ -4000,21 +4094,12 @@ p:last-child { margin-bottom: 0; }
   isolation: isolate;
 }
 .ed-checkout-hero-flower {
-  position: absolute;
   top: -180px;
   left: -160px;
-  z-index: 0;
-  opacity: 0.14;
-  pointer-events: none;
 }
 .ed-checkout-hero-butterfly {
-  position: absolute;
   bottom: 24px;
   right: 6%;
-  z-index: 0;
-  opacity: 0.7;
-  pointer-events: none;
-  transform: rotate(8deg);
 }
 .ed-checkout-hero-grid {
   position: relative;
@@ -4568,29 +4653,10 @@ select.ed-checkout-input {
 }
 .ed-checkout-ack-text span { font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
 
-/* Notice */
-.ed-checkout-notice {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--gold);
-  margin-top: 14px;
-}
-.ed-checkout-notice strong {
-  display: block;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-.ed-checkout-notice span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
-.ed-checkout-notice.is-success { border-left-color: var(--success); }
-.ed-checkout-notice.is-warning { border-left-color: var(--warning); }
+/* Notice — see the shared `.ed-checkout-notice` / `.ed-cart-bargain-note`
+   / `.ed-chat-notice` block earlier in this file for the base geometry.
+   This rule only adds the per-page margin top. */
+.ed-checkout-notice { margin-top: 14px; }
 
 .ed-checkout-warn {
   display: flex;
@@ -4776,20 +4842,14 @@ select.ed-checkout-input {
   isolation: isolate;
 }
 .ed-success-hero-flower {
-  position: absolute;
   top: -180px;
   right: -160px;
-  z-index: 0;
   opacity: 0.16;
-  pointer-events: none;
 }
 .ed-success-hero-butterfly {
-  position: absolute;
   bottom: 24px;
   left: 5%;
-  z-index: 0;
   opacity: 0.7;
-  pointer-events: none;
   transform: rotate(-10deg);
 }
 .ed-success-hero-grid {
@@ -5352,21 +5412,12 @@ select.ed-checkout-input {
   isolation: isolate;
 }
 .ed-chat-hero-flower {
-  position: absolute;
   top: -160px;
   right: -140px;
-  z-index: 0;
-  opacity: 0.14;
-  pointer-events: none;
 }
 .ed-chat-hero-butterfly {
-  position: absolute;
   bottom: 24px;
   left: 4%;
-  z-index: 0;
-  opacity: 0.7;
-  pointer-events: none;
-  transform: rotate(-8deg);
 }
 .ed-chat-hero-grid {
   position: relative;
@@ -5735,25 +5786,10 @@ select.ed-checkout-input {
   font-size: 16px;
 }
 
-.ed-chat-notice {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--gold);
-}
-.ed-chat-notice strong {
-  display: block;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-.ed-chat-notice span { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+/* Chat notice — see the shared `.ed-cart-bargain-note` /
+   `.ed-checkout-notice` / `.ed-chat-notice` consolidated block
+   earlier in this file for the base geometry. No per-page
+   overrides needed for the chat variant. */
 
 .ed-chat-access {
   display: inline-flex;
@@ -6405,8 +6441,8 @@ select.ed-checkout-input {
   overflow: hidden;
   isolation: isolate;
 }
-.ed-account-hero-flower { position: absolute; top: -160px; right: -160px; z-index: 0; opacity: 0.14; pointer-events: none; }
-.ed-account-hero-butterfly { position: absolute; bottom: 24px; left: 4%; z-index: 0; opacity: 0.7; pointer-events: none; transform: rotate(-8deg); }
+.ed-account-hero-flower { top: -160px; right: -160px; }
+.ed-account-hero-butterfly { bottom: 24px; left: 4%; }
 .ed-account-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr; gap: clamp(28px, 4vw, 56px); align-items: end; }
 .ed-account-hero-meta p,
 .ed-orders-hero-meta p,
@@ -6967,8 +7003,8 @@ select.ed-checkout-input {
   overflow: hidden;
   isolation: isolate;
 }
-.ed-orders-hero-flower { position: absolute; top: -160px; left: -160px; z-index: 0; opacity: 0.14; pointer-events: none; }
-.ed-orders-hero-butterfly { position: absolute; bottom: 24px; right: 4%; z-index: 0; opacity: 0.7; pointer-events: none; transform: rotate(8deg); }
+.ed-orders-hero-flower { top: -160px; left: -160px; }
+.ed-orders-hero-butterfly { bottom: 24px; right: 4%; }
 .ed-orders-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr; gap: clamp(28px, 4vw, 56px); align-items: end; }
 /* consolidated into .ed-account-hero-meta p rule above */
 .ed-orders-hero-title h1 { font-family: var(--font-display); font-size: clamp(48px, 7vw, 110px); line-height: 0.96; font-weight: 400; margin: 0; letter-spacing: -0.02em; color: var(--ink); }
@@ -7312,8 +7348,8 @@ select.ed-checkout-input {
   overflow: hidden;
   isolation: isolate;
 }
-.ed-order-detail-hero-flower { position: absolute; top: -160px; right: -160px; z-index: 0; opacity: 0.14; pointer-events: none; }
-.ed-order-detail-hero-butterfly { position: absolute; bottom: 24px; left: 4%; z-index: 0; opacity: 0.7; pointer-events: none; transform: rotate(-8deg); }
+.ed-order-detail-hero-flower { top: -160px; right: -160px; }
+.ed-order-detail-hero-butterfly { bottom: 24px; left: 4%; }
 .ed-order-detail-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr; gap: clamp(28px, 4vw, 56px); align-items: end; }
 .ed-order-detail-hero-meta p { font-family: var(--font-display); font-style: italic; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.5; color: var(--ink-soft); margin: 14px 0 18px; max-width: 360px; }
 .ed-order-detail-hero-title h1 {
@@ -7507,8 +7543,8 @@ select.ed-checkout-input {
   overflow: hidden;
   isolation: isolate;
 }
-.ed-addresses-hero-flower { position: absolute; top: -160px; right: -160px; z-index: 0; opacity: 0.14; pointer-events: none; }
-.ed-addresses-hero-butterfly { position: absolute; bottom: 24px; right: 4%; z-index: 0; opacity: 0.7; pointer-events: none; transform: rotate(8deg); }
+.ed-addresses-hero-flower { top: -160px; right: -160px; }
+.ed-addresses-hero-butterfly { bottom: 24px; right: 4%; }
 .ed-addresses-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr; gap: clamp(28px, 4vw, 56px); align-items: end; }
 /* consolidated into .ed-account-hero-meta p rule above */
 .ed-addresses-hero-stats {
@@ -7915,8 +7951,8 @@ select.ed-checkout-input {
   overflow: hidden;
   isolation: isolate;
 }
-.ed-wishlist-hero-flower { position: absolute; top: -160px; right: -160px; z-index: 0; opacity: 0.14; pointer-events: none; }
-.ed-wishlist-hero-butterfly { position: absolute; bottom: 24px; left: 4%; z-index: 0; opacity: 0.7; pointer-events: none; transform: rotate(-8deg); }
+.ed-wishlist-hero-flower { top: -160px; right: -160px; }
+.ed-wishlist-hero-butterfly { bottom: 24px; left: 4%; }
 .ed-wishlist-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(220px, 1fr) 1.5fr; gap: clamp(28px, 4vw, 56px); align-items: end; }
 /* consolidated into .ed-account-hero-meta p rule above */
 .ed-wishlist-hero-stats {
@@ -8803,12 +8839,6 @@ select.ed-checkout-input {
 .brand-colophon { display: none; }
 
 /* Primary nav — uppercase sans, letter-spaced */
-.header-primary-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 36px;
-}
 .header-nav-item {
   position: relative;
   display: inline-flex;
@@ -8859,9 +8889,6 @@ select.ed-checkout-input {
 /* Hide the search pill only when the header is collapsed on scroll.
    The pill stays visible in the expanded header. */
 .site-header.is-scrolled .header-search-pill { display: none; }
-.header-icon-stack {
-  display: contents;
-}
 .header-icon-tile { display: none; }
 
 .header-icon-circle {
@@ -8915,16 +8942,6 @@ select.ed-checkout-input {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   border: 2px solid var(--bg);
-}
-
-.header-mobile-toggle {
-  display: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
 }
 
 /* Scrolled state */
@@ -10161,19 +10178,10 @@ select.ed-checkout-input {
   background-size: 220% 100%;
 }
 
-/* Notice / banner: refined left accent */
-.ed-checkout-notice,
-.ed-checkout-bkash,
-.ed-checkout-bargain,
-.ed-cart-bargain-note,
-.ed-chat-notice {
-  border-left-width: 2px;
-  border-left-style: solid;
-  border-left-color: var(--gold);
-  border-radius: 4px;
-}
-.ed-checkout-notice.is-success { border-left-color: var(--success); }
-.ed-checkout-notice.is-warning { border-left-color: var(--warning); }
+/* Notice / banner: state variants are layered on top of the shared
+   `.ed-cart-bargain-note` / `.ed-checkout-notice` / `.ed-chat-notice`
+   block earlier in this file. This block now only owns the dedicated
+   bKash warning variant, which is unique. */
 .ed-checkout-bkash-warn {
   border-left: 2px solid var(--warning);
   background: var(--warning-soft);

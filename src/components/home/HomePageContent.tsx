@@ -220,7 +220,7 @@ export default function HomePageContent() {
                   </span>
                   <div>
                     <strong>Secure Payment</strong>
-                    <span>bKash · COD · No card needed</span>
+                    <span>bKash · Manual verification</span>
                   </div>
                 </li>
                 <li className="ed-trust-pill">

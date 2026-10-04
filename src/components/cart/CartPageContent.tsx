@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
-import { EmptyState } from "@/components/shared/States";
 import Icon from "@/components/shared/Icon";
 import {
   BrandButterfly,
@@ -14,6 +13,7 @@ import {
 } from "@/components/shared/Brand";
 import { BackToLink } from "@/components/shared/Brand";
 import { formatBDT } from "@/lib/catalog";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 import {
   cartSubtotal,
   readCart,
@@ -40,10 +40,10 @@ export default function CartPageContent() {
     const sync = () => setCart(readCart());
     sync();
     window.addEventListener("storage", sync);
-    window.addEventListener("rushayat-cart-updated", sync);
+    window.addEventListener(STORAGE_KEYS.cartUpdatedEvent, sync);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener("rushayat-cart-updated", sync);
+      window.removeEventListener(STORAGE_KEYS.cartUpdatedEvent, sync);
     };
   }, [hydrated]);
 
@@ -194,11 +194,11 @@ export default function CartPageContent() {
                       <Link
                         href={`/product/${line.product.slug}`}
                         className="ed-cart-line-image"
-                        aria-label={`View ${line.product.name}`}
+                        aria-label={`View ${line.displayName}`}
                       >
                         <img
                           src={line.product.image}
-                          alt={line.product.name}
+                          alt={line.displayName}
                         />
                       </Link>
                       <div className="ed-cart-line-meta">
@@ -206,13 +206,13 @@ export default function CartPageContent() {
                           href={`/product/${line.product.slug}`}
                           className="ed-cart-line-name"
                         >
-                          {line.product.name}
+                          {line.displayName}
                         </Link>
                         <span className="ed-cart-line-cat">
                           {line.product.category}
                         </span>
                         <span className="ed-cart-line-price-each">
-                          ৳{formatBDT(line.product.price)} each
+                          ৳{formatBDT(line.unitPrice)} each
                         </span>
                         <div className="ed-cart-line-controls">
                           <div className="ed-qty-stepper">
@@ -221,7 +221,7 @@ export default function CartPageContent() {
                               onClick={() =>
                                 update(line.slug, line.quantity - 1)
                               }
-                              aria-label={`Decrease ${line.product.name}`}
+                              aria-label={`Decrease ${line.displayName}`}
                             >
                               −
                             </button>
@@ -233,7 +233,7 @@ export default function CartPageContent() {
                               onClick={() =>
                                 update(line.slug, line.quantity + 1)
                               }
-                              aria-label={`Increase ${line.product.name}`}
+                              aria-label={`Increase ${line.displayName}`}
                             >
                               +
                             </button>
@@ -242,7 +242,7 @@ export default function CartPageContent() {
                             type="button"
                             className="ed-cart-line-remove"
                             onClick={() => remove(line.slug)}
-                            aria-label={`Remove ${line.product.name} from bag`}
+                            aria-label={`Remove ${line.displayName} from bag`}
                           >
                             <Icon name="x" size={11} /> Remove
                           </button>
@@ -250,7 +250,7 @@ export default function CartPageContent() {
                       </div>
                       <div className="ed-cart-line-aside">
                         <span className="ed-cart-line-aside-num">
-                          {line.quantity} × ৳{formatBDT(line.product.price)}
+                          {line.quantity} × ৳{formatBDT(line.unitPrice)}
                         </span>
                         <span className="ed-cart-line-aside-total">
                           ৳{formatBDT(line.lineSubtotal)}

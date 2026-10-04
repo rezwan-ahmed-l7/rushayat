@@ -10,20 +10,9 @@
  * information and must NOT be publicly exposed.
  */
 
-export type MockAddress = {
-  id: string;
-  label: string;
-  recipientName: string;
-  phone: string;
-  division: string;
-  district: string;
-  area: string;
-  fullAddress: string;
-  landmark?: string;
-  isDefault: boolean;
-};
+import type { Address } from "../types";
 
-export const mockAddresses: MockAddress[] = [
+export const mockAddresses: Address[] = [
   {
     id: "addr-1",
     label: "Home — Dhaka",

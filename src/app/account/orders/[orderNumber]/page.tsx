@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import OrderDetailContent from "@/components/account/OrderDetailContent";
 
-export const metadata = {
-  title: "Order detail — Rushayat",
+export const metadata: Metadata = {
+  title: "Order detail",
   description: "View the progress and details of your Rushayat order.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function OrderDetailPage({

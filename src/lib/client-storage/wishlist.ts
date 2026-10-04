@@ -1,23 +1,25 @@
 /**
- * Mock session / wishlist helpers.
+ * Client-side wishlist persistence.
  *
- * In production these would be backed by Supabase Auth and
- * the customer_profiles / wishlist tables. For UI development
+ * In production this would be backed by Supabase Auth and the
+ * customer_profiles / wishlist tables. For UI development
  * these small local helpers stand in.
+ *
+ * Lives under `client-storage/` because the helpers touch
+ * `window.localStorage` directly. Components must import
+ * these helpers (rather than touching storage themselves) so
+ * a future Supabase swap changes a single import per caller.
  */
 
-const WISHLIST_STORAGE_KEY = "rushayat-wishlist";
+import { STORAGE_KEYS } from "../store/keys";
+import { isBrowser } from "../safe";
 
 export type WishlistItem = { slug: string; addedAt: string };
-
-function isBrowser() {
-  return typeof window !== "undefined";
-}
 
 export function readWishlist(): WishlistItem[] {
   if (!isBrowser()) return [];
   try {
-    const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEYS.wishlist);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -34,8 +36,8 @@ export function readWishlist(): WishlistItem[] {
 
 export function writeWishlist(items: WishlistItem[]) {
   if (!isBrowser()) return;
-  window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(items));
-  window.dispatchEvent(new Event("rushayat-wishlist-updated"));
+  window.localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(items));
+  window.dispatchEvent(new Event(STORAGE_KEYS.wishlistUpdatedEvent));
 }
 
 export function isInWishlist(slug: string): boolean {

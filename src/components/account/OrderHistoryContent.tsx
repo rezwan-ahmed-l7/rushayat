@@ -14,8 +14,9 @@ import Icon from "@/components/shared/Icon";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { LoadingState, EmptyState } from "@/components/shared/States";
 import { formatBDT } from "@/lib/catalog";
-import { mockOrders } from "@/lib/mock/orders";
+import { listOrdersForCustomer } from "@/lib/services/orders";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import { safeDate, safeFormatDate } from "@/lib/safe";
 import type {
   OrderStatus,
   OrderSummary as OrderSummaryType,
@@ -40,7 +41,7 @@ const FILTERS: FilterDef[] = [
 ];
 
 function formatShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return safeFormatDate(iso, undefined, {
     day: "numeric",
     month: "short",
   });
@@ -53,10 +54,11 @@ export default function OrderHistoryContent() {
 
   const sortedAll = useMemo(
     () =>
-      [...mockOrders].sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ),
+      [...listOrdersForCustomer()].sort((a, b) => {
+        const ta = safeDate(a.createdAt)?.getTime() ?? 0;
+        const tb = safeDate(b.createdAt)?.getTime() ?? 0;
+        return tb - ta;
+      }),
     [],
   );
 

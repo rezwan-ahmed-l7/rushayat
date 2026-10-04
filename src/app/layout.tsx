@@ -1,7 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+/**
+ * The site origin used to resolve relative URLs in metadata
+ * (Open Graph images, twitter images, etc.). Replace the
+ * production hostname before launch.
+ */
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://rushayat.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Rushayat — Fashion, Beauty & Accessories",
     template: "%s | Rushayat",

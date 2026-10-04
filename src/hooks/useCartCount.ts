@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { readCart } from "@/lib/cart";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 
 /**
  * Returns the current cart count from localStorage and
@@ -23,16 +24,16 @@ export function useCartCount(): number {
     update();
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key === "rushayat-cart") update();
+      if (event.key === STORAGE_KEYS.cart) update();
     };
     const onCartUpdate = () => update();
 
     window.addEventListener("storage", onStorage);
-    window.addEventListener("rushayat-cart-updated", onCartUpdate);
+    window.addEventListener(STORAGE_KEYS.cartUpdatedEvent, onCartUpdate);
 
     return () => {
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("rushayat-cart-updated", onCartUpdate);
+      window.removeEventListener(STORAGE_KEYS.cartUpdatedEvent, onCartUpdate);
     };
   }, []);
 

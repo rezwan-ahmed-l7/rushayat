@@ -17,7 +17,7 @@ import { BackToLink } from "@/components/shared/Brand";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { formatBDT, getProduct, products } from "@/lib/catalog";
-import { readCart, writeCart } from "@/lib/cart";
+import { readCart, writeCart, encodeCartSlug } from "@/lib/cart";
 
 export default function ProductPageContent({ slug }: { slug: string }) {
   const hydrated = useHasMounted();
@@ -82,11 +82,16 @@ export default function ProductPageContent({ slug }: { slug: string }) {
   }
 
   const addToCart = () => {
-    if (isUnavailable && !isRequestable) return;
+    // Defensive guard: REQUESTABLE pieces are not in stock, so even
+    // if some other code path tries to invoke this, never add them
+    // to the cart. They go through the chat-based request flow.
+    if (isRequestable) return;
+    if (isUnavailable) return;
     const cart = readCart();
-    const lineSlug = activeVariation
-      ? `${product.slug}::${activeVariation.id}`
-      : product.slug;
+    const lineSlug = encodeCartSlug(
+      product.slug,
+      activeVariation?.id ?? null,
+    );
     const existing = cart.find((line) => line.slug === lineSlug);
     if (existing) existing.quantity += quantity;
     else cart.push({ slug: lineSlug, quantity });
@@ -101,7 +106,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
     )
     .slice(0, 4);
 
-  const isSaved = wishlist.isSaved(product.slug);
+  const isSaved = hydrated && wishlist.isSaved(product.slug);
   const discount =
     oldPrice && oldPrice > effectivePrice
       ? Math.round(((oldPrice - effectivePrice) / oldPrice) * 100)
@@ -252,7 +257,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
                 </div>
               ) : null}
 
-              {isUnavailable ? (
+              {isUnavailable || isRequestable ? (
                 <div className="pdp-notice is-warning">
                   <Icon name="warning" size={16} />
                   <div>
@@ -318,8 +323,12 @@ export default function ProductPageContent({ slug }: { slug: string }) {
               </div>
 
               <div className="pdp-cta">
-                {isUnavailable && isRequestable ? (
-                  <Link className="btn btn-primary btn-block btn-lg" href="/chat">
+                {isRequestable ? (
+                  <Link
+                    className="btn btn-primary btn-block btn-lg"
+                    href="/chat"
+                    data-testid="pdp-request-cta"
+                  >
                     Request this piece
                     <Icon name="arrow" size={12} />
                   </Link>
@@ -338,6 +347,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
                     className="pdp-cta-button"
                     onClick={addToCart}
                     aria-live="polite"
+                    data-testid="pdp-add-to-bag"
                   >
                     <span className="pdp-cta-button-rule" aria-hidden="true" />
                     <span className="pdp-cta-button-text">

@@ -16,6 +16,8 @@ import { formatBDT, products } from "./catalog";
 import type { Product } from "./catalog";
 import { quoteDelivery } from "./mock/delivery";
 import { isInsideDhaka } from "./mock/addresses";
+import { STORAGE_KEYS } from "./store/keys";
+import type { DeliveryArea } from "./types";
 
 export type CartLine = {
   slug: string;
@@ -24,15 +26,47 @@ export type CartLine = {
 
 export type ResolvedCartLine = CartLine & {
   product: Product;
+  /** Variation id when the cart line is a variation, otherwise null. */
+  variationId: string | null;
+  /** Effective unit price (uses variation price when present). */
+  unitPrice: number;
+  /** Subtotal for this line (unitPrice × quantity). */
   lineSubtotal: number;
+  /** Display name including the variation label when relevant. */
+  displayName: string;
 };
 
-export const CART_STORAGE_KEY = "rushayat-cart";
+/**
+ * Cart-line slugs for products with variations are encoded as
+ * `${productSlug}::${variationId}` so the cart can store several
+ * variations of the same product independently. This helper splits
+ * that encoding back into its parts.
+ */
+export function splitCartSlug(slug: string): {
+  productSlug: string;
+  variationId: string | null;
+} {
+  const sep = slug.indexOf("::");
+  if (sep === -1) return { productSlug: slug, variationId: null };
+  return {
+    productSlug: slug.slice(0, sep),
+    variationId: slug.slice(sep + 2),
+  };
+}
+
+export function encodeCartSlug(
+  productSlug: string,
+  variationId: string | null,
+): string {
+  return variationId ? `${productSlug}::${variationId}` : productSlug;
+}
+
+export const CART_STORAGE_KEY = STORAGE_KEYS.cart;
 
 export function readCart(): CartLine[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEYS.cart);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -55,20 +89,35 @@ export function readCart(): CartLine[] {
 
 export function writeCart(cart: CartLine[]): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  window.localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
   // Notify same-window subscribers (e.g. the bag count badge)
-  window.dispatchEvent(new Event("rushayat-cart-updated"));
+  window.dispatchEvent(new Event(STORAGE_KEYS.cartUpdatedEvent));
 }
 
 export function resolveCart(cart: CartLine[]): ResolvedCartLine[] {
   return cart
     .map((line) => {
-      const product = products.find((item) => item.slug === line.slug);
+      const { productSlug, variationId } = splitCartSlug(line.slug);
+      const product = products.find((item) => item.slug === productSlug);
       if (!product) return null;
+      const variation =
+        variationId && product.variations
+          ? product.variations.find((v) => v.id === variationId)
+          : null;
+      const unitPrice =
+        variation && typeof variation.price === "number"
+          ? variation.price
+          : product.price;
+      const displayName = variation
+        ? `${product.name} · ${variation.name}`
+        : product.name;
       return {
         ...line,
         product,
-        lineSubtotal: product.price * line.quantity,
+        variationId,
+        unitPrice,
+        lineSubtotal: unitPrice * line.quantity,
+        displayName,
       };
     })
     .filter((line): line is ResolvedCartLine => line !== null);
@@ -84,7 +133,7 @@ export type CheckoutTotals = {
   discountCap: number;
   cappedDiscount: number;
   deliveryCharge: number;
-  deliveryArea: "Inside Dhaka" | "Outside Dhaka";
+  deliveryArea: DeliveryArea;
   finalAmount: number;
   priceChanged: boolean;
 };
@@ -107,7 +156,7 @@ export function calculateCheckoutTotals(
   const delivery =
     division && division.length > 0
       ? quoteDelivery(division)
-      : { deliveryArea: "Inside Dhaka" as const, deliveryCharge: 0, estimatedDeliveryWindow: "" };
+      : { deliveryArea: "Inside Dhaka" as DeliveryArea, deliveryCharge: 0, estimatedDeliveryWindow: "" };
   const finalAmount = Math.max(0, subtotal - safeDiscount + delivery.deliveryCharge);
   return {
     subtotal,
@@ -146,6 +195,6 @@ export function formatAddressShort(parts: {
   return `${parts.recipientName} · ${parts.area}, ${parts.district}, ${parts.division}`;
 }
 
-export function detectDeliveryArea(division: string): "Inside Dhaka" | "Outside Dhaka" {
+export function detectDeliveryArea(division: string): DeliveryArea {
   return isInsideDhaka(division) ? "Inside Dhaka" : "Outside Dhaka";
 }

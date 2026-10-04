@@ -5,7 +5,9 @@ import Link from "next/link";
 import { formatBDT, type Product as CatalogProduct } from "@/lib/catalog";
 import Icon from "@/components/shared/Icon";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useHasMounted } from "@/hooks/useHasMounted";
 import { readCart, writeCart } from "@/lib/cart";
+import { STORAGE_KEYS } from "@/lib/store/keys";
 import type { Availability } from "@/lib/types";
 
 export type Product = CatalogProduct & {
@@ -55,12 +57,16 @@ export default function ProductCard({
   const [loved, setLoved] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const wishlist = useWishlist();
+  const mounted = useHasMounted();
 
   const isUnavailable = product.availability === "UNAVAILABLE";
   const isRequestable =
     product.availability === "REQUESTABLE" || product.requestable === true;
   const canPurchase = !isUnavailable && !isRequestable;
-  const saved = wishlist.isSaved(product.slug);
+  // Only honour the persisted wishlist state after mount; otherwise
+  // the SSR-rendered HTML (saved=false) would mismatch the
+  // client-hydrated HTML (saved=true once localStorage is read).
+  const saved = mounted && wishlist.isSaved(product.slug);
 
   const discount =
     product.oldPrice && product.oldPrice > product.price
@@ -80,7 +86,7 @@ export default function ProductCard({
     if (existing) existing.quantity += 1;
     else cart.push({ slug: product.slug, quantity: 1 });
     writeCart(cart);
-    window.dispatchEvent(new Event("rushayat-cart-updated"));
+    window.dispatchEvent(new Event(STORAGE_KEYS.cartUpdatedEvent));
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   }

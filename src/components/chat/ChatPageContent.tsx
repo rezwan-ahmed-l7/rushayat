@@ -16,6 +16,7 @@ import {
 import Icon from "@/components/shared/Icon";
 import { LoadingState, ErrorState } from "@/components/shared/States";
 import { formatBDT } from "@/lib/catalog";
+import { safeDate, safeFormatDate, safeFormatTime } from "@/lib/safe";
 import {
   calculateCheckoutTotals,
   readCart,
@@ -23,13 +24,13 @@ import {
   type ResolvedCartLine,
 } from "@/lib/cart";
 import {
-  initialConversation,
+  createSeedConversation,
   makeId,
   type MockConversation,
   type MockMessage,
   type MockOffer,
   type OfferStatus,
-} from "@/lib/mock/chat";
+} from "@/lib/chat/conversation";
 import {
   getBargainTooltip,
   isBargainActive,
@@ -63,15 +64,15 @@ const QUICK_REPLIES: ReadonlyArray<{ label: string; text: string }> = [
 ];
 
 function formatTime(iso: string): string {
-  const date = new Date(iso);
-  return date.toLocaleTimeString(undefined, {
+  return safeFormatTime(iso, undefined, {
     hour: "2-digit",
     minute: "2-digit",
   });
 }
 
 function formatDayLabel(iso: string): string {
-  const date = new Date(iso);
+  const date = safeDate(iso);
+  if (!date) return "";
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -82,7 +83,7 @@ function formatDayLabel(iso: string): string {
   if (sameDay(date, today)) return "Today";
   if (sameDay(date, yesterday)) return "Yesterday";
   const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
-  const dateLabel = date.toLocaleDateString(undefined, {
+  const dateLabel = safeFormatDate(iso, undefined, {
     month: "short",
     day: "numeric",
   });
@@ -116,11 +117,14 @@ function statusPillClass(status: OfferStatus): string {
 
 function isChatExpired(iso: string | null): boolean {
   if (!iso) return false;
-  return new Date(iso).getTime() < Date.now();
+  const t = safeDate(iso)?.getTime();
+  return typeof t === "number" && t < Date.now();
 }
 
 function daysUntil(iso: string): number {
-  const ms = new Date(iso).getTime() - Date.now();
+  const t = safeDate(iso)?.getTime();
+  if (typeof t !== "number") return 0;
+  const ms = t - Date.now();
   return Math.max(0, Math.ceil(ms / (24 * 60 * 60_000)));
 }
 
@@ -128,7 +132,7 @@ export default function ChatPageContent() {
   const hydrated = useHasMounted();
   const [connection, setConnection] = useState<ConnectionState>("live");
   const [conversation, setConversation] = useState<MockConversation | null>(
-    () => (typeof window === "undefined" ? null : initialConversation),
+    () => (typeof window === "undefined" ? null : createSeedConversation()),
   );
   const [draft, setDraft] = useState("");
   const [attachmentLabel, setAttachmentLabel] = useState<string | null>(null);
@@ -561,11 +565,11 @@ export default function ChatPageContent() {
                           </span>
                           <img
                             src={line.product.image}
-                            alt={line.product.name}
+                            alt={line.displayName}
                             loading="lazy"
                           />
                           <div className="ed-chat-context-item-info">
-                            <strong>{line.product.name}</strong>
+                            <strong>{line.displayName}</strong>
                             <span>× {line.quantity} in conversation</span>
                           </div>
                           <span className="ed-chat-context-item-amount">
@@ -934,12 +938,12 @@ export default function ChatPageContent() {
                         />
                       </button>
                     </div>
-                    <p id="chat-message-hint" className="ed-chat-input-hint">
+                    <div id="chat-message-hint" className="ed-chat-input-hint">
                       <span className="ed-chat-input-hint-keys">
                         <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line
                       </span>
                       <BrandSignature text="We answer as ourselves" />
-                    </p>
+                    </div>
                   </form>
                 ) : null}
               </section>
