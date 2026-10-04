@@ -294,7 +294,7 @@ export default function CheckoutPageContent() {
                 Back to your bag
               </BackToLink>
               <div className="ed-cart-empty" style={{ marginTop: 28 }}>
-                <BrandMonogram size={72} />
+                <BrandMonogram size={80} withShimmer />
                 <h2>Nothing to check out.</h2>
                 <p>
                   Your bag is empty. Browse the edit and pick a few pieces

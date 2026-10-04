@@ -155,7 +155,7 @@ export default function CartPageContent() {
           <section className="cart-section">
             <div className="site-shell">
               <div className="ed-cart-empty">
-                <BrandMonogram size={84} />
+                <BrandMonogram size={88} withShimmer />
                 <h2>Your bag is empty.</h2>
                 <p>
                   Discover pieces you love, then chat with us before

@@ -37,7 +37,7 @@ export function LoadingState({
   return (
     <div className="ed-state ed-state-block" role="status" aria-live="polite">
       <span className="ed-state-stamp" aria-hidden="true">
-        <BrandMonogram size={56} />
+        <BrandMonogram size={64} withShimmer />
       </span>
       <span className="ed-state-rule" aria-hidden="true" />
       <span className="ed-state-spinner ed-state-spinner-large" aria-hidden="true" />
@@ -62,7 +62,7 @@ export function EmptyState({
   return (
     <div className="ed-state ed-state-block ed-state-empty">
       <span className="ed-state-stamp" aria-hidden="true">
-        <BrandMonogram size={64} />
+        <BrandMonogram size={72} withShimmer />
       </span>
       <span className="ed-state-rule" aria-hidden="true" />
       {icon ? (
@@ -96,7 +96,7 @@ export function ErrorState({
       role="alert"
     >
       <span className="ed-state-stamp" aria-hidden="true">
-        <BrandMonogram size={64} />
+        <BrandMonogram size={72} withShimmer />
       </span>
       <span className="ed-state-rule" aria-hidden="true" />
       <span className="ed-state-icon" aria-hidden="true">

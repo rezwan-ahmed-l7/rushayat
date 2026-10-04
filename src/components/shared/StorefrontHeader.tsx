@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { useCartCount } from "@/hooks/useCartCount";
-import { BrandButterfly, BrandMonogram } from "./Brand";
+import { BrandLogo, BrandMonogram } from "./Brand";
 import { readWishlist } from "@/lib/mock/session";
 
 /**
@@ -53,9 +53,11 @@ export default function StorefrontHeader({
   }, []);
 
   const navItems = [
-    { href: "/shop", label: "shop", key: "shop" as const },
-    { href: "/chat", label: "talk to us", key: "chat" as const },
-    { href: "/account", label: "account", key: "account" as const },
+    { href: "/", label: "Home", key: "home" as const },
+    { href: "/shop", label: "Shop", key: "shop" as const },
+    { href: "/shop?category=jewelry", label: "Collections", key: "collections" as const },
+    { href: "/search?sort=newest", label: "New Arrivals", key: "new" as const },
+    { href: "/chat", label: "Contact", key: "chat" as const },
   ];
 
   const subItems = [
@@ -74,18 +76,9 @@ export default function StorefrontHeader({
         aria-label="Site announcements"
       >
         <div className="site-shell announcement-strip-row">
-          <span className="announcement-strip-flourish" aria-hidden="true">
-            <BrandButterfly size={16} />
-          </span>
           <span className="announcement-strip-text">
-            New pieces, thoughtful finds
-            <span className="announcement-strip-dot" aria-hidden="true">·</span>
-            <span className="announcement-strip-extra">Delivery across Bangladesh</span>
-            <span className="announcement-strip-dot" aria-hidden="true">·</span>
-            Chat before you pay
-          </span>
-          <span className="announcement-strip-flourish" aria-hidden="true">
-            <BrandButterfly size={16} />
+            <span className="announcement-strip-pulse" aria-hidden="true" />
+            Free delivery on orders over ৳2,500 · Chat before you pay · Curated in Bangladesh
           </span>
         </div>
       </div>
@@ -95,27 +88,17 @@ export default function StorefrontHeader({
         role="banner"
       >
         <div className="site-shell header-shell">
-          {/* Row A — wordmark + utilities */}
+          {/* Row A — wordmark + primary nav + utilities */}
           <div className="header-row-primary">
-            <div className="header-mark-cluster">
-              <Link href="/" className="brand brand-lockup" aria-label="Rushayat home">
-                <span className="brand-wordmark">
-                  <span className="brand-wordmark-r">R</span>
-                  <span className="brand-wordmark-rest">ushayat</span>
-                </span>
-                <img
-                  className="brand-logo"
-                  src="/brand/rushayat-logo-gold-web.svg"
-                  alt=""
-                  aria-hidden="true"
-                />
-              </Link>
-              <span className="brand-colophon" aria-hidden="true">
-                <span>Made to shine</span>
-                <span className="brand-colophon-rule" />
-                <span>est. Bangladesh</span>
+            <Link href="/" className="brand brand-lockup" aria-label="Rushayat home">
+              <span className="brand-wordmark">
+                <span className="brand-wordmark-r">R</span>
+                <span className="brand-wordmark-rest">ushayat</span>
               </span>
-            </div>
+              <span className="brand-mark-badge" aria-hidden="true">
+                <BrandLogo size={36} />
+              </span>
+            </Link>
 
             <nav className="header-primary-nav" aria-label="Primary">
               {navItems.map((item) => (
@@ -124,13 +107,14 @@ export default function StorefrontHeader({
                   href={item.href}
                   className={
                     "header-nav-item" +
-                    (activeNav === item.key ? " is-active" : "")
+                    (activeNav === item.key ||
+                      (activeNav === "shop" && item.key === "shop") ||
+                      (activeNav === "chat" && item.key === "chat")
+                      ? " is-active"
+                      : "")
                   }
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="header-nav-item-num">
-                    0{navItems.findIndex((i) => i.key === item.key) + 1}
-                  </span>
                   <span className="header-nav-item-label">{item.label}</span>
                 </Link>
               ))}
@@ -139,49 +123,42 @@ export default function StorefrontHeader({
             <div className="header-utility-cluster">
               <Link
                 href="/search"
-                className="header-search-pill"
+                className="header-icon-circle"
                 aria-label="Search the edit"
               >
-                <Icon name="search" size={15} />
-                <span className="header-search-pill-text">Search the edit</span>
-                <span className="header-search-pill-key" aria-hidden="true">⌘K</span>
+                <Icon name="search" size={16} />
               </Link>
-              <div className="header-icon-stack">
-                <Link
-                  href="/account/wishlist"
-                  className="header-icon-tile"
-                  aria-label={`Wishlist (${wishlistCount} items)`}
-                >
-                  <Icon name="heart" size={17} />
-                  <span>
-                    Saved
-                    {wishlistCount > 0 ? (
-                      <span className="header-icon-tile-count" aria-hidden="true">
-                        {wishlistCount}
-                      </span>
-                    ) : null}
+              <Link
+                href="/account"
+                className="header-icon-circle"
+                aria-label="Account"
+              >
+                <Icon name="user" size={16} />
+              </Link>
+              <Link
+                href="/account/wishlist"
+                className="header-icon-circle"
+                aria-label={`Wishlist (${wishlistCount} items)`}
+              >
+                <Icon name="heart" size={16} />
+                {wishlistCount > 0 ? (
+                  <span className="header-icon-circle-count" aria-hidden="true">
+                    {wishlistCount}
                   </span>
-                </Link>
-                <Link href="/account" className="header-icon-tile" aria-label="Account">
-                  <Icon name="user" size={17} />
-                  <span>You</span>
-                </Link>
-                <Link
-                  href="/cart"
-                  className="header-icon-tile is-emphasis"
-                  aria-label={`View your bag (${cart} items)`}
-                >
-                  <Icon name="bag" size={17} />
-                  <span>
-                    Bag
-                    {cart > 0 ? (
-                      <span className="header-icon-tile-count" aria-hidden="true">
-                        {cart}
-                      </span>
-                    ) : null}
+                ) : null}
+              </Link>
+              <Link
+                href="/cart"
+                className="header-icon-circle is-emphasis"
+                aria-label={`View your bag (${cart} items)`}
+              >
+                <Icon name="bag" size={16} />
+                {cart > 0 ? (
+                  <span className="header-icon-circle-count" aria-hidden="true">
+                    {cart}
                   </span>
-                </Link>
-              </div>
+                ) : null}
+              </Link>
               <button
                 type="button"
                 className="header-mobile-toggle"
@@ -193,29 +170,6 @@ export default function StorefrontHeader({
                 <Icon name={menuOpen ? "close" : "menu"} size={20} />
               </button>
             </div>
-          </div>
-
-          {/* Row B — sub navigation ribbon */}
-          <div className="header-row-secondary" aria-label="Browse by section">
-            <span className="header-secondary-tag">Where to begin</span>
-            <ul className="header-secondary-list">
-              {subItems.map((item, idx) => (
-                <li key={item.label}>
-                  <Link href={item.href} className="header-secondary-link">
-                    <span className="header-secondary-num">
-                      0{idx + 1}
-                    </span>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <span className="header-secondary-cta">
-              <span className="header-secondary-cta-pulse" aria-hidden="true" />
-              <Link href="/chat" className="header-secondary-cta-link">
-                Begin with a conversation →
-              </Link>
-            </span>
           </div>
         </div>
 

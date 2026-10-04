@@ -64,7 +64,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
         <StorefrontHeader activeNav="shop" />
         <main className="not-found-page">
           <div>
-            <BrandMonogram size={72} />
+            <BrandMonogram size={80} withShimmer />
             <h1>Piece not found</h1>
             <p>We could not find that product.</p>
             <Link className="btn btn-primary" href="/shop">
@@ -146,7 +146,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
                   />
                 )}
                 <span className="pdp-gallery-stamp">
-                  <BrandMonogram size={36} />
+                  <BrandMonogram size={40} withRing={false} />
                   <span>Rushayat · 01</span>
                 </span>
               </div>

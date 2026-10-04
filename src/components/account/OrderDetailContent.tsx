@@ -51,7 +51,7 @@ export default function OrderDetailContent({
           <section className="ed-order-detail-section">
             <div className="site-shell">
               <div className="ed-cart-empty">
-                <BrandMonogram size={72} />
+                <BrandMonogram size={80} withShimmer />
                 <h2>Order not found.</h2>
                 <p>
                   We could not find order {orderNumber}. It may belong

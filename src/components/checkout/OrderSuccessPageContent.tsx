@@ -110,7 +110,7 @@ export default function OrderSuccessPageContent() {
           <section className="ed-success-section">
             <div className="site-shell">
               <div className="ed-success-empty">
-                <BrandMonogram size={84} />
+                <BrandMonogram size={104} withShimmer />
                 <h2>No recent order found.</h2>
                 <p>
                   We could not find a recent order on this session.
@@ -238,7 +238,7 @@ export default function OrderSuccessPageContent() {
             </div>
             <div className="ed-success-hero-title">
               <span className="ed-success-hero-stamp" aria-hidden="true">
-                <BrandMonogram size={64} />
+                <BrandMonogram size={72} withShimmer />
               </span>
               <h1 id="success-heading">
                 Thank you — your order is being{" "}

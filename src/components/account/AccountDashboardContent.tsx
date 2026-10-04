@@ -84,7 +84,7 @@ export default function AccountDashboardContent() {
             </div>
             <div className="ed-account-hero-title">
               <span className="ed-account-hero-stamp" aria-hidden="true">
-                <BrandMonogram size={64} />
+                <BrandMonogram size={72} withShimmer />
               </span>
               <h1 id="account-heading">
                 Welcome <em>back.</em>

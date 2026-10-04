@@ -445,7 +445,7 @@ export default function ChatPageContent() {
             </div>
             <div className="ed-chat-hero-title">
               <span className="ed-chat-hero-stamp" aria-hidden="true">
-                <BrandMonogram size={56} />
+                <BrandMonogram size={64} withShimmer />
               </span>
               <h1 id="chat-heading">
                 <em>Talk</em> to us
@@ -647,7 +647,7 @@ export default function ChatPageContent() {
 
                 {chatExpired ? (
                   <div className="ed-chat-expired" role="status">
-                    <BrandMonogram size={64} />
+                    <BrandMonogram size={72} withShimmer />
                     <h3>Conversation no longer accessible</h3>
                     <p>
                       This conversation is older than {CHAT_ACCESS_DAYS}{" "}
