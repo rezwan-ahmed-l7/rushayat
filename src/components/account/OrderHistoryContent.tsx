@@ -198,14 +198,20 @@ export default function OrderHistoryContent() {
                   </button>
                 ))}
               </div>
-              <label className="ed-orders-search">
-                <Icon name="search" size={13} aria-hidden />
+              <form
+                className="ed-orders-search"
+                role="search"
+                onSubmit={(e) => e.preventDefault()}
+              >
+                <Icon name="search" size={13} aria-hidden="true" />
                 <input
                   type="search"
+                  name="q"
                   placeholder="Search by order number or item"
                   aria-label="Search orders"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  autoComplete="off"
                 />
                 {query ? (
                   <button
@@ -217,7 +223,7 @@ export default function OrderHistoryContent() {
                     <Icon name="x" size={11} />
                   </button>
                 ) : null}
-              </label>
+              </form>
             </div>
 
             <div className="ed-orders-summary" aria-live="polite">

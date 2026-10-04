@@ -660,11 +660,20 @@ p:last-child { margin-bottom: 0; }
   transition: border-color var(--t-base) var(--ease-quick), color var(--t-base) var(--ease-quick);
 }
 .header-search-pill:hover { border-color: var(--ink); color: var(--ink); }
+.header-search-pill:focus-within { border-color: var(--ink); color: var(--ink); }
 .header-search-pill-text {
+  border: 0;
+  background: transparent;
+  outline: none;
   font-family: var(--font-display);
   font-style: italic;
   font-size: 14px;
+  color: var(--ink);
+  width: 180px;
+  max-width: 100%;
+  padding: 0;
 }
+.header-search-pill-text::placeholder { color: var(--ink-mute); }
 .header-search-pill-key {
   font-size: 9px;
   letter-spacing: 0.18em;
@@ -8847,7 +8856,9 @@ select.ed-checkout-input {
   align-items: center;
   gap: 6px;
 }
-.header-search-pill { display: none; }
+/* Hide the search pill only when the header is collapsed on scroll.
+   The pill stays visible in the expanded header. */
+.site-header.is-scrolled .header-search-pill { display: none; }
 .header-icon-stack {
   display: contents;
 }

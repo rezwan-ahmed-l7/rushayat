@@ -121,13 +121,25 @@ export default function StorefrontHeader({
             </nav>
 
             <div className="header-utility-cluster">
-              <Link
-                href="/search"
-                className="header-icon-circle"
-                aria-label="Search the edit"
+              <form
+                className="header-search-pill"
+                role="search"
+                action="/search"
+                method="get"
               >
-                <Icon name="search" size={16} />
-              </Link>
+                <Icon name="search" size={14} aria-hidden="true" />
+                <input
+                  type="search"
+                  name="q"
+                  className="header-search-pill-text"
+                  placeholder="Search the edit…"
+                  aria-label="Search the edit"
+                  autoComplete="off"
+                />
+                <span className="header-search-pill-key" aria-hidden="true">
+                  ⌘K
+                </span>
+              </form>
               <Link
                 href="/account"
                 className="header-icon-circle"
@@ -191,12 +203,13 @@ export default function StorefrontHeader({
               role="search"
               onSubmit={() => setMenuOpen(false)}
             >
-              <Icon name="search" size={15} />
+              <Icon name="search" size={15} aria-hidden="true" />
               <input
                 type="search"
                 name="q"
                 placeholder="Search the edit"
                 aria-label="Search the edit"
+                autoComplete="off"
               />
             </form>
             <nav className="header-mobile-nav" aria-label="Primary mobile">

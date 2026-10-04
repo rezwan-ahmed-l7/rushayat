@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
 import ProductCard from "@/components/shared/ProductCard";
@@ -45,7 +46,10 @@ export default function ShopPageContent({
 }: {
   initialQuery?: string;
 }) {
-  const [query, setQuery] = useState(initialQuery);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // Single source of truth: the URL ?q=… drives the search.
+  const query = searchParams.get("q") ?? initialQuery;
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [priceMin, setPriceMin] = useState("");
@@ -97,12 +101,30 @@ export default function ShopPageContent({
   const visible = sorted.slice(startIdx, startIdx + pageSize);
 
   const clearAll = () => {
-    setQuery("");
     setCategory("all");
     setPriceMin("");
     setPriceMax("");
     setPricePreset(null);
     setPage(1);
+  };
+
+  /**
+   * Commit the typed query into the URL so it's shareable, survives
+   * refresh, and the browser back/forward buttons restore it.
+   */
+  const submitSearch = (next: string) => {
+    const trimmed = next.trim();
+    setPage(1);
+    const params = new URLSearchParams(Array.from(searchParams.entries()));
+    if (trimmed) params.set("q", trimmed);
+    else params.delete("q");
+    const qs = params.toString();
+    const target = `/search${qs ? `?${qs}` : ""}`;
+    router.push(target, { scroll: false });
+  };
+
+  const clearSearch = () => {
+    submitSearch("");
   };
 
   const applyPreset = (idx: number) => {
@@ -125,13 +147,13 @@ export default function ShopPageContent({
   }, []);
 
   const activeCategory = categories.find((c) => c.slug === category);
-  const isSearchContext = Boolean(initialQuery);
+  const isSearchContext = Boolean(query);
   const heroLabel = isSearchContext ? "Search" : "The Collection";
   const heroKicker = isSearchContext
-    ? `Search / “${initialQuery}”`
+    ? `Search / “${query}”`
     : "Browse by category";
   const heroHeading = isSearchContext ? (
-    <>Search results for <em>“{initialQuery}”</em></>
+    <>Search results for <em>“{query}”</em></>
   ) : (
     <>Shop the <em>collection</em></>
   );
@@ -262,14 +284,11 @@ export default function ShopPageContent({
                     <button
                       type="button"
                       className="ed-shop-chip"
-                      onClick={() => {
-                        setQuery("");
-                        setPage(1);
-                      }}
-                      aria-label={`Clear search ${initialQuery}`}
+                      onClick={clearSearch}
+                      aria-label={`Clear search ${query}`}
                     >
                       <Icon name="search" size={10} />
-                      <span>“{initialQuery}”</span>
+                      <span>“{query}”</span>
                       <Icon name="x" size={10} aria-hidden="true" />
                     </button>
                   </li>
@@ -349,36 +368,49 @@ export default function ShopPageContent({
                   </em>
                   {isSearchContext ? (
                     <span className="ed-shop-toolbar-suffix">
-                      {" "}matching “{initialQuery}”
+                      {" "}matching “{query}”
                     </span>
                   ) : null}
                 </h2>
               </div>
-              <label className="ed-shop-search">
-                <Icon name="search" size={15} />
+              <form
+                className="ed-shop-search"
+                role="search"
+                action="/search"
+                method="get"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const formData = new FormData(e.currentTarget);
+                  submitSearch(String(formData.get("q") ?? ""));
+                }}
+              >
+                <Icon name="search" size={15} aria-hidden="true" />
+                {/*
+                  `key` resets the input whenever the URL ?q= changes
+                  externally (back/forward, header search, refresh)
+                  so the field always reflects the committed query
+                  without an effect.
+                */}
                 <input
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setPage(1);
-                  }}
+                  key={query}
+                  type="search"
+                  name="q"
+                  defaultValue={query}
                   placeholder="Search the collection…"
                   aria-label="Search products"
+                  autoComplete="off"
                 />
                 {query ? (
                   <button
                     type="button"
                     className="ed-shop-search-clear"
                     aria-label="Clear search"
-                    onClick={() => {
-                      setQuery("");
-                      setPage(1);
-                    }}
+                    onClick={clearSearch}
                   >
                     <Icon name="x" size={12} />
                   </button>
                 ) : null}
-              </label>
+              </form>
               <div className="ed-shop-toolbar-controls">
                 <label className="ed-shop-sort" htmlFor="shop-sort">
                   <span className="ed-shop-sort-label">Sort</span>
@@ -507,7 +539,7 @@ export default function ShopPageContent({
                   className="product-grid"
                   aria-label={
                     isSearchContext
-                      ? `Search results for ${initialQuery}`
+                      ? `Search results for ${query}`
                       : "Products"
                   }
                 >
