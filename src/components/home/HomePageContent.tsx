@@ -210,8 +210,8 @@ export default function HomePageContent() {
                     <Icon name="truck" size={16} />
                   </span>
                   <div>
-                    <strong>Fast Delivery</strong>
-                    <span>Across all ৬৪ districts</span>
+                    <strong>Delivery Across Bangladesh</strong>
+                    <span>Delivery arranged through CarryBee</span>
                   </div>
                 </li>
                 <li className="ed-trust-pill">
@@ -228,8 +228,8 @@ export default function HomePageContent() {
                     <Icon name="chat" size={16} />
                   </span>
                   <div>
-                    <strong>24/7 Support</strong>
-                    <span>Real human conversation</span>
+                    <strong>Human Conversation</strong>
+                    <span>Ask before you pay</span>
                   </div>
                 </li>
                 <li className="ed-trust-pill">
@@ -238,7 +238,7 @@ export default function HomePageContent() {
                   </span>
                   <div>
                     <strong>Curated Quality</strong>
-                    <span>Handpicked, hand-finished</span>
+                    <span>Thoughtfully selected pieces</span>
                   </div>
                 </li>
               </ul>
