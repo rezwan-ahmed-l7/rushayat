@@ -81,6 +81,7 @@ export default function ProductCard({
       }
     >
       <div className="pc-image-wrap">
+        <span className="pc-image-frame-rule" aria-hidden="true" />
         <Link
           href={`/product/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -101,7 +102,6 @@ export default function ProductCard({
               />
             )}
           </div>
-          <div className="pc-image-frame-rule" aria-hidden="true" />
           <div className="pc-image-tag">
             <span className="pc-image-tag-num">R</span>
             <span className="pc-image-tag-rule" aria-hidden="true" />

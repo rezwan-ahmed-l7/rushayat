@@ -93,7 +93,9 @@ export default function StatusBadge({ kind, status, label }: StatusBadgeProps) {
         }
         size={11}
       />
-      {label ?? status.replace(/_/g, " ").toLowerCase()}
+      <span className="status-pill-label">
+        {label ?? status.replace(/_/g, " ").toLowerCase()}
+      </span>
     </span>
   );
 }

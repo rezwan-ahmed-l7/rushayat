@@ -256,7 +256,25 @@ export default function CheckoutPageContent() {
         <main>
           <section className="ed-checkout-section">
             <div className="site-shell">
-              <div className="cart-loading">Loading checkout…</div>
+              <div className="cart-skeleton" aria-busy="true" aria-label="Loading checkout">
+                <div className="cart-skeleton-line" />
+                <div className="cart-skeleton-card">
+                  <div className="cart-skeleton-image" />
+                  <div className="cart-skeleton-meta">
+                    <div className="cart-skeleton-bar w-8" />
+                    <div className="cart-skeleton-bar w-6" />
+                    <div className="cart-skeleton-bar w-4" />
+                  </div>
+                </div>
+                <div className="cart-skeleton-card">
+                  <div className="cart-skeleton-image" />
+                  <div className="cart-skeleton-meta">
+                    <div className="cart-skeleton-bar w-7" />
+                    <div className="cart-skeleton-bar w-5" />
+                    <div className="cart-skeleton-bar w-3" />
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </main>

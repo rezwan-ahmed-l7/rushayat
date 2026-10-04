@@ -12,7 +12,6 @@ import {
 } from "@/components/shared/Brand";
 import Icon from "@/components/shared/Icon";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { LoadingState } from "@/components/shared/States";
 import { formatBDT } from "@/lib/catalog";
 import { mockOrders } from "@/lib/mock/orders";
 import { useCartCount } from "@/hooks/useCartCount";
@@ -42,7 +41,21 @@ export default function AccountDashboardContent() {
       <div className="page-shell">
         <StorefrontHeader activeNav="account" />
         <main>
-          <LoadingState label="Loading account…" />
+          <section className="ed-account-section">
+            <div className="site-shell">
+              <div className="cart-skeleton" aria-busy="true" aria-label="Loading account">
+                <div className="cart-skeleton-line" />
+                <div className="cart-skeleton-card">
+                  <div className="cart-skeleton-image" />
+                  <div className="cart-skeleton-meta">
+                    <div className="cart-skeleton-bar w-8" />
+                    <div className="cart-skeleton-bar w-6" />
+                    <div className="cart-skeleton-bar w-4" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
         </main>
         <StorefrontFooter />
       </div>
