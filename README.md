@@ -5,9 +5,9 @@
 Rushayat is a small, student-run social-commerce business based in Bangladesh that
 sells jewelry, beauty and cosmetic products, bags, hand fans, and handmade /
 decorative items. Historically, sales have run through Facebook and Instagram,
-with customers negotiating price and delivery directly in chat before paying by
-**bKash** or choosing **Cash on Delivery (COD)**, then receiving their order via
-**CarryBee**.
+with customers negotiating price and delivery directly in chat before paying
+through the configured Rushayat payment arrangements, then receiving their order
+via **CarryBee**.
 
 This repository contains the structured digital storefront and administration
 system that turns that workflow into a real, secure web product — while keeping
@@ -55,8 +55,8 @@ are agreed before the customer pays.
 - Home, Shop, and Search pages with category browsing
 - Product detail pages with variants, media, and stock-aware add-to-cart
 - Persistent cart with quantity management
-- Checkout flow with address selection, payment method (bKash / COD), and
-  delivery confirmation
+- Checkout flow with address selection, payment arrangement and delivery
+  confirmation
 - Order success page and full order history in the customer account
 
 **Customer account**
@@ -271,7 +271,7 @@ and `REPORT.md`.
 
 V1 is actively being developed. By design, the current scope **does not** include:
 
-- a paid payment gateway (orders are placed against bKash / COD records)
+- a paid payment gateway (orders use the configured direct-payment arrangements)
 - a CarryBee API integration (delivery is recorded manually)
 - a full AI chatbot (chat is human-mediated)
 
