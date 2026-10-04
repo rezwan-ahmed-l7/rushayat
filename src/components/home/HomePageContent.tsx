@@ -210,8 +210,8 @@ export default function HomePageContent() {
                     <Icon name="truck" size={16} />
                   </span>
                   <div>
-                    <strong>Fast Delivery</strong>
-                    <span>Across all ৬৪ districts</span>
+                    <strong>Delivery Across Bangladesh</strong>
+                    <span>Delivery arranged through CarryBee</span>
                   </div>
                 </li>
                 <li className="ed-trust-pill">
@@ -228,8 +228,8 @@ export default function HomePageContent() {
                     <Icon name="chat" size={16} />
                   </span>
                   <div>
-                    <strong>24/7 Support</strong>
-                    <span>Real human conversation</span>
+                    <strong>Human Conversation</strong>
+                    <span>Ask before you pay</span>
                   </div>
                 </li>
                 <li className="ed-trust-pill">
@@ -238,7 +238,7 @@ export default function HomePageContent() {
                   </span>
                   <div>
                     <strong>Curated Quality</strong>
-                    <span>Handpicked, hand-finished</span>
+                    <span>Thoughtfully selected pieces</span>
                   </div>
                 </li>
               </ul>
@@ -299,56 +299,6 @@ export default function HomePageContent() {
           </div>
         </EditorialSection>
 
-        {/* ============================================================
-            NEWSLETTER BAND — Join the Rushayat Circle
-           ============================================================ */}
-        <section className="ed-newsletter" aria-labelledby="newsletter-heading">
-          <div className="ed-newsletter-flower" aria-hidden="true">
-            <BrandFlower variant="watermark" size={520} />
-          </div>
-          <div className="site-shell ed-newsletter-grid">
-            <div className="ed-newsletter-copy">
-              <p className="ed-newsletter-eyebrow">Stay In The Loop</p>
-              <h2 id="newsletter-heading" className="ed-newsletter-title">
-                Join the <em>Rushayat</em> Circle
-              </h2>
-              <p className="ed-newsletter-lede">
-                Get first look at new pieces, seasonal edits, and quiet
-                notes from our studio. No noise, just the good things.
-              </p>
-            </div>
-            <form
-              className="ed-newsletter-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const input = event.currentTarget.querySelector(
-                  "input[type=email]",
-                ) as HTMLInputElement | null;
-                if (input && input.value) {
-                  input.value = "";
-                  input.setAttribute(
-                    "placeholder",
-                    "Thank you — you're on the list",
-                  );
-                }
-              }}
-            >
-              <label htmlFor="ed-newsletter-email" className="visually-hidden">
-                Email address
-              </label>
-              <input
-                id="ed-newsletter-email"
-                type="email"
-                placeholder="your@email.com"
-                required
-                autoComplete="email"
-              />
-              <button type="submit" className="btn btn-champagne">
-                Subscribe <Icon name="arrow" size={12} />
-              </button>
-            </form>
-          </div>
-        </section>
       </main>
 
       <StorefrontFooter />

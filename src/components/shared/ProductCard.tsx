@@ -59,7 +59,7 @@ export default function ProductCard({
   const isUnavailable = product.availability === "UNAVAILABLE";
   const isRequestable =
     product.availability === "REQUESTABLE" || product.requestable === true;
-  const canPurchase = !isUnavailable;
+  const canPurchase = !isUnavailable && !isRequestable;
   const saved = wishlist.isSaved(product.slug);
 
   const discount =

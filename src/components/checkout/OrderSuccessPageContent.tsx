@@ -632,7 +632,7 @@ export default function OrderSuccessPageContent() {
                   <ol className="ed-success-next-list">
                     <li>
                       <span className="ed-success-next-num">I</span>
-                      <span>Rushayat reviews your order in chat</span>
+                      <span>Rushayat confirms your order in chat</span>
                     </li>
                     <li>
                       <span className="ed-success-next-num">II</span>

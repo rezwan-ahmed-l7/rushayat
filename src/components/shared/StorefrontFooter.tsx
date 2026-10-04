@@ -31,9 +31,9 @@ export default function StorefrontFooter() {
             <a href="https://instagram.com" aria-label="Instagram" rel="noreferrer" className="footer-social-circle">
               <Icon name="instagram" size={14} />
             </a>
-            <a href="#" aria-label="Facebook" className="footer-social-circle">
-              <Icon name="facebook" size={14} />
-            </a>
+            <Link href="/chat" aria-label="Chat with Rushayat" className="footer-social-circle">
+              <Icon name="chat" size={14} />
+            </Link>
             <a href="/chat" aria-label="Chat" className="footer-social-circle">
               <Icon name="chat" size={14} />
             </a>
@@ -61,11 +61,9 @@ export default function StorefrontFooter() {
 
         <div className="footer-column">
           <h4>Information</h4>
-          <Link href="/chat">About Rushayat</Link>
-          <Link href="/chat">Shipping &amp; Delivery</Link>
-          <Link href="/chat">Returns &amp; Exchanges</Link>
-          <Link href="/chat">Privacy Policy</Link>
-          <Link href="/chat">Terms of Service</Link>
+          <span>About Rushayat</span>
+          <span>Shipping &amp; Delivery</span>
+          <span>Privacy &amp; Terms</span>
         </div>
       </div>
 
