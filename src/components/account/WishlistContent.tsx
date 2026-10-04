@@ -9,6 +9,7 @@ import { LoadingState, EmptyState } from "@/components/shared/States";
 import {
   BrandButterfly,
   BrandFlower,
+  BrandLogo,
   ChapterMark,
   BackToLink,
 } from "@/components/shared/Brand";
@@ -19,12 +20,23 @@ import { formatBDT, products } from "@/lib/catalog";
 import { writeWishlist } from "@/lib/mock/session";
 import { readCart, writeCart } from "@/lib/cart";
 
+type ShareState = "idle" | "copied" | "shared" | "unsupported";
+
+function formatAddedDate(iso: string): string {
+  const days = Math.floor(
+    (Date.now() - new Date(iso).getTime()) / (24 * 60 * 60_000),
+  );
+  if (days < 1) return "Saved today";
+  if (days === 1) return "Saved yesterday";
+  if (days < 7) return `Saved ${days} days ago`;
+  if (days < 30) return `Saved ${Math.floor(days / 7)} weeks ago`;
+  return `Saved ${Math.floor(days / 30)} months ago`;
+}
+
 export default function WishlistContent() {
   const hydrated = useHasMounted();
   const wishlist = useWishlist();
-  const [shareState, setShareState] = useState<
-    "idle" | "copied" | "unsupported"
-  >("idle");
+  const [shareState, setShareState] = useState<ShareState>("idle");
 
   const items = useMemo(
     () =>
@@ -36,13 +48,18 @@ export default function WishlistContent() {
             : null;
         })
         .filter(
-          (entry): entry is { product: (typeof products)[number]; addedAt: string } =>
-            Boolean(entry),
+          (entry): entry is {
+            product: (typeof products)[number];
+            addedAt: string;
+          } => Boolean(entry),
         ),
     [wishlist.items],
   );
 
-  const totalValue = items.reduce((sum, item) => sum + item.product.price, 0);
+  const totalValue = items.reduce(
+    (sum, item) => sum + item.product.price,
+    0,
+  );
 
   const removeAll = () => {
     if (items.length === 0) return;
@@ -66,12 +83,15 @@ export default function WishlistContent() {
   const shareList = async () => {
     if (items.length === 0) return;
     const lines = items.map(
-      (entry, idx) => `${idx + 1}. ${entry.product.name} — ৳${formatBDT(entry.product.price)}`,
+      (entry, idx) =>
+        `${idx + 1}. ${entry.product.name} — ৳${formatBDT(entry.product.price)}`,
     );
     const text =
       `My Rushayat wishlist\n\n` +
       lines.join("\n") +
-      `\n\nBrowse the collection: ${typeof window !== "undefined" ? window.location.origin : "rushayat"}/shop`;
+      `\n\nBrowse the collection: ${
+        typeof window !== "undefined" ? window.location.origin : "rushayat"
+      }/shop`;
     try {
       if (
         typeof navigator !== "undefined" &&
@@ -81,9 +101,12 @@ export default function WishlistContent() {
         await navigator.share({
           title: "My Rushayat wishlist",
           text,
-          url: typeof window !== "undefined" ? `${window.location.origin}/shop` : "/shop",
+          url:
+            typeof window !== "undefined"
+              ? `${window.location.origin}/shop`
+              : "/shop",
         });
-        setShareState("copied");
+        setShareState("shared");
       } else if (
         typeof navigator !== "undefined" &&
         navigator.clipboard?.writeText
@@ -96,7 +119,7 @@ export default function WishlistContent() {
     } catch {
       setShareState("idle");
     }
-    window.setTimeout(() => setShareState("idle"), 2200);
+    window.setTimeout(() => setShareState("idle"), 2400);
   };
 
   if (!hydrated) {
@@ -111,11 +134,23 @@ export default function WishlistContent() {
     );
   }
 
+  const shareLabel =
+    shareState === "copied"
+      ? "Copied to clipboard"
+      : shareState === "shared"
+        ? "Shared"
+        : shareState === "unsupported"
+          ? "Copy not supported"
+          : "Share list";
+
   return (
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
-        <section className="ed-wishlist-hero" aria-labelledby="wishlist-heading">
+        <section
+          className="ed-wishlist-hero"
+          aria-labelledby="wishlist-heading"
+        >
           <div className="ed-wishlist-hero-flower" aria-hidden="true">
             <BrandFlower variant="watermark" size={460} />
           </div>
@@ -130,25 +165,42 @@ export default function WishlistContent() {
                 from Love reactions — Loves are public, wishlist items
                 are not.
               </p>
-              <p className="ed-wishlist-hero-count">
-                <span className="ed-wishlist-hero-count-num">
-                  {String(items.length).padStart(2, "0")}
-                </span>{" "}
-                saved piece{items.length === 1 ? "" : "s"}
+              <ul className="ed-wishlist-hero-stats" aria-label="Wishlist totals">
+                <li>
+                  <span className="ed-wishlist-hero-stat-num">
+                    {String(items.length).padStart(2, "0")}
+                  </span>
+                  <span className="ed-wishlist-hero-stat-label">
+                    saved piece{items.length === 1 ? "" : "s"}
+                  </span>
+                </li>
+                <li>
+                  <span className="ed-wishlist-hero-stat-num is-tabular">
+                    ৳{formatBDT(totalValue)}
+                  </span>
+                  <span className="ed-wishlist-hero-stat-label">
+                    total value
+                  </span>
+                </li>
                 {items.length > 0 ? (
-                  <>
-                    {" "}
-                    · <strong>৳{formatBDT(totalValue)}</strong> total
-                  </>
+                  <li>
+                    <span className="ed-wishlist-hero-stat-num">
+                      {String(items.length).padStart(2, "0")}
+                    </span>
+                    <span className="ed-wishlist-hero-stat-label">
+                      ready to move to bag
+                    </span>
+                  </li>
                 ) : null}
-              </p>
+              </ul>
             </div>
             <div className="ed-wishlist-hero-title">
               <h1 id="wishlist-heading">
                 <em>Wishlist.</em>
               </h1>
               <p className="ed-wishlist-hero-meta-row">
-                A small archive of pieces you&apos;d like to come back to.
+                A small archive of pieces you&apos;d like to come back
+                to.
               </p>
             </div>
           </div>
@@ -166,27 +218,42 @@ export default function WishlistContent() {
                 title="Nothing saved yet"
                 description="Browse the shop and save your favourites for later."
                 action={
-                  <Link href="/shop" className="btn btn-primary">
-                    <Icon name="bag" size={13} /> Browse the shop
-                  </Link>
+                  <div className="ed-wishlist-empty-actions">
+                    <Link href="/shop" className="btn btn-primary">
+                      <Icon name="bag" size={13} /> Browse the shop
+                    </Link>
+                    <Link
+                      href="/shop?category=jewelry"
+                      className="btn btn-secondary"
+                    >
+                      <Icon name="arrow" size={12} /> Start with jewelry
+                    </Link>
+                  </div>
                 }
               />
             ) : (
               <>
                 <header className="ed-wishlist-toolbar">
                   <div className="ed-wishlist-toolbar-meta">
-                    <span className="ed-wishlist-toolbar-num">
+                    <span
+                      className="ed-wishlist-toolbar-num"
+                      aria-hidden="true"
+                    >
                       {String(items.length).padStart(2, "0")}
                     </span>
                     <div className="ed-wishlist-toolbar-meta-text">
                       <strong>Saved pieces</strong>
                       <span>
-                        Private to you. Tap the paperclip on any card to
+                        Private to you. Tap the heart on any card to
                         remove.
                       </span>
                     </div>
                   </div>
-                  <div className="ed-wishlist-toolbar-actions">
+                  <div
+                    className="ed-wishlist-toolbar-actions"
+                    role="toolbar"
+                    aria-label="Wishlist actions"
+                  >
                     <button
                       type="button"
                       className="ed-wishlist-toolbar-action"
@@ -197,17 +264,23 @@ export default function WishlistContent() {
                     </button>
                     <button
                       type="button"
-                      className="ed-wishlist-toolbar-action"
+                      className={
+                        "ed-wishlist-toolbar-action" +
+                        (shareState !== "idle" ? " is-success" : "")
+                      }
                       onClick={shareList}
                       aria-live="polite"
                       aria-label="Share wishlist"
                     >
-                      <Icon name="arrow" size={11} />
-                      {shareState === "copied"
-                        ? "Copied"
-                        : shareState === "unsupported"
-                          ? "Copy unsupported"
-                          : "Share list"}
+                      <Icon
+                        name={
+                          shareState === "copied" || shareState === "shared"
+                            ? "check"
+                            : "arrow"
+                        }
+                        size={11}
+                      />
+                      {shareLabel}
                     </button>
                     <button
                       type="button"
@@ -220,13 +293,26 @@ export default function WishlistContent() {
                   </div>
                 </header>
 
-                <div className="product-grid" aria-label="Saved pieces">
-                  {items.map((entry) => (
-                    <div key={entry.product.slug} className="ed-wishlist-card">
-                      <ProductCard
-                        product={entry.product}
-                        showWishlist
-                      />
+                <ol
+                  className="product-grid ed-wishlist-grid"
+                  aria-label="Saved pieces"
+                >
+                  {items.map((entry, idx) => (
+                    <li
+                      className="ed-wishlist-card"
+                      key={entry.product.slug}
+                    >
+                      <span
+                        className="ed-wishlist-card-num"
+                        aria-hidden="true"
+                      >
+                        0{idx + 1}
+                      </span>
+                      <ProductCard product={entry.product} showWishlist />
+                      <span className="ed-wishlist-card-saved">
+                        <Icon name="heart" size={10} />{" "}
+                        {formatAddedDate(entry.addedAt)}
+                      </span>
                       <button
                         type="button"
                         className="ed-wishlist-card-remove"
@@ -235,11 +321,25 @@ export default function WishlistContent() {
                       >
                         <Icon name="x" size={11} /> Remove
                       </button>
-                    </div>
+                    </li>
                   ))}
+                </ol>
+
+                <div className="ed-wishlist-foot">
+                  <p>
+                    <Icon name="shield" size={11} /> Your wishlist is
+                    stored locally on this device and is not shared with
+                    Rushayat.
+                  </p>
                 </div>
               </>
             )}
+
+            {items.length === 0 ? (
+              <div className="ed-wishlist-stamp" aria-hidden="true">
+                <BrandLogo size={120} variant="outline" />
+              </div>
+            ) : null}
           </div>
         </section>
       </main>

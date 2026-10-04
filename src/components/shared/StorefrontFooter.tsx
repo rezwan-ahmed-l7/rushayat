@@ -32,7 +32,7 @@ export default function StorefrontFooter() {
               <Icon name="instagram" size={14} />
             </a>
             <a href="#" aria-label="Facebook" className="footer-social-circle">
-              <Icon name="send" size={14} />
+              <Icon name="facebook" size={14} />
             </a>
             <a href="/chat" aria-label="Chat" className="footer-social-circle">
               <Icon name="chat" size={14} />
@@ -61,9 +61,9 @@ export default function StorefrontFooter() {
 
         <div className="footer-column">
           <h4>Information</h4>
-          <Link href="/chat">About Us</Link>
-          <Link href="/chat">Shipping Info</Link>
-          <Link href="/chat">Returns</Link>
+          <Link href="/chat">About Rushayat</Link>
+          <Link href="/chat">Shipping &amp; Delivery</Link>
+          <Link href="/chat">Returns &amp; Exchanges</Link>
           <Link href="/chat">Privacy Policy</Link>
           <Link href="/chat">Terms of Service</Link>
         </div>

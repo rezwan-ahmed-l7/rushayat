@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
 import ProductCard from "@/components/shared/ProductCard";
-import { LoadingState } from "@/components/shared/States";
+import { LoadingState, EmptyState } from "@/components/shared/States";
 import Icon from "@/components/shared/Icon";
 import {
   BrandButterfly,
@@ -63,13 +63,17 @@ export default function ProductPageContent({ slug }: { slug: string }) {
       <div className="page-shell">
         <StorefrontHeader activeNav="shop" />
         <main className="not-found-page">
-          <div>
-            <BrandMonogram size={80} withShimmer />
-            <h1>Piece not found</h1>
-            <p>We could not find that product.</p>
-            <Link className="btn btn-primary" href="/shop">
-              Back to Shop <Icon name="arrow" size={12} />
-            </Link>
+          <div className="site-shell">
+            <EmptyState
+              icon="info"
+              title="Piece not found"
+              description="We could not find that product. It may have been moved or is no longer available."
+              action={
+                <Link className="btn btn-primary" href="/shop">
+                  Back to the shop <Icon name="arrow" size={12} />
+                </Link>
+              }
+            />
           </div>
         </main>
         <StorefrontFooter />
@@ -278,7 +282,7 @@ export default function ProductPageContent({ slug }: { slug: string }) {
               )}
 
               <div className="pdp-actions">
-                <div className="pdp-qty" aria-label="Choose quantity">
+                <div className="ed-qty-stepper" aria-label="Choose quantity">
                   <button
                     type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}

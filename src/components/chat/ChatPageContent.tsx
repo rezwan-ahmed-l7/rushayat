@@ -8,6 +8,7 @@ import { BackToLink } from "@/components/shared/Brand";
 import {
   BrandButterfly,
   BrandFlower,
+  BrandLogo,
   BrandMonogram,
   BrandSignature,
   ChapterMark,
@@ -42,12 +43,50 @@ const CHAT_ACCESS_DAYS = 30;
 
 type ConnectionState = "loading" | "live" | "reconnecting" | "error";
 
+const QUICK_REPLIES: ReadonlyArray<{ label: string; text: string }> = [
+  {
+    label: "Confirm availability",
+    text: "Hi — could you confirm availability of all pieces in my bag?",
+  },
+  {
+    label: "Request ETA",
+    text: "What's the expected delivery time to my address?",
+  },
+  {
+    label: "Size question",
+    text: "I'd like to know more about sizing before I confirm.",
+  },
+  {
+    label: "Gift wrap?",
+    text: "Could you gift-wrap one of the pieces?",
+  },
+];
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   return date.toLocaleTimeString(undefined, {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function formatDayLabel(iso: string): string {
+  const date = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const sameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+  if (sameDay(date, today)) return "Today";
+  if (sameDay(date, yesterday)) return "Yesterday";
+  const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
+  const dateLabel = date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+  return `${weekday} · ${dateLabel}`;
 }
 
 function offerStatusLabel(status: OfferStatus): string {
@@ -137,7 +176,7 @@ export default function ChatPageContent() {
     const node = textareaRef.current;
     if (!node) return;
     node.style.height = "auto";
-    node.style.height = `${Math.min(node.scrollHeight, 180)}px`;
+    node.style.height = `${Math.min(node.scrollHeight, 160)}px`;
   }, [draft]);
 
   function jumpToLatest() {
@@ -251,6 +290,14 @@ export default function ChatPageContent() {
 
   function attachMockFile() {
     setAttachmentLabel("payment-screenshot.png");
+  }
+
+  function applyQuickReply(text: string) {
+    setDraft(text);
+    const node = textareaRef.current;
+    if (node) {
+      node.focus();
+    }
   }
 
   function openBargain() {
@@ -407,18 +454,25 @@ export default function ChatPageContent() {
   const accessDaysLeft = conversation.customerAccessExpiresAt
     ? daysUntil(conversation.customerAccessExpiresAt)
     : null;
+  const showQuickReplies =
+    !chatExpired &&
+    draft.trim() === "" &&
+    !attachmentLabel &&
+    !bargainOpen;
 
   return (
     <div className="page-shell chat-page">
       <StorefrontHeader activeNav="chat" />
       <main>
-        {/* Editorial chat hero */}
+        {/* ============================================================
+            EDITORIAL HERO — "Talk to us" — modern chat-first principle
+           ============================================================ */}
         <section className="ed-chat-hero" aria-labelledby="chat-heading">
           <div className="ed-chat-hero-flower" aria-hidden="true">
-            <BrandFlower variant="watermark" size={480} />
+            <BrandFlower variant="watermark" size={520} />
           </div>
           <div className="ed-chat-hero-butterfly" aria-hidden="true">
-            <BrandButterfly size={80} />
+            <BrandButterfly size={88} />
           </div>
           <div className="site-shell ed-chat-hero-grid">
             <div className="ed-chat-hero-meta">
@@ -428,25 +482,33 @@ export default function ChatPageContent() {
                 revalidate availability, price and delivery before any
                 payment is finalised.
               </p>
-              <span
-                className={
-                  "chat-status-pill" +
-                  (connection === "live" ? " is-live" : "") +
-                  (connection === "reconnecting" ? " is-reconnecting" : "")
-                }
-                role="status"
-                aria-live="polite"
-              >
-                {connection === "loading" && "Connecting…"}
-                {connection === "live" && "Live · chat open"}
-                {connection === "reconnecting" && "Reconnecting…"}
-                {connection === "error" && "Connection error"}
-              </span>
+              <ul className="ed-chat-hero-points" aria-label="What happens next">
+                <li>
+                  <span className="ed-chat-hero-points-num">01</span>
+                  <span>Confirm availability of every piece in your bag.</span>
+                </li>
+                <li>
+                  <span className="ed-chat-hero-points-num">02</span>
+                  <span>Propose a bargain if it&apos;s enabled.</span>
+                </li>
+                <li>
+                  <span className="ed-chat-hero-points-num">03</span>
+                  <span>Finalise delivery and the agreed amount.</span>
+                </li>
+              </ul>
             </div>
             <div className="ed-chat-hero-title">
-              <span className="ed-chat-hero-stamp" aria-hidden="true">
-                <BrandMonogram size={64} withShimmer />
-              </span>
+              <div className="ed-chat-hero-clusters" aria-hidden="true">
+                <div className="ed-chat-hero-bubble is-admin">
+                  <span>Yes, the pearl bracelet is in stock and we can ship today.</span>
+                </div>
+                <div className="ed-chat-hero-bubble is-customer">
+                  <span>Could you do a small discount on the subtotal?</span>
+                </div>
+                <div className="ed-chat-hero-bubble is-admin">
+                  <span>How about ৳120?</span>
+                </div>
+              </div>
               <h1 id="chat-heading">
                 <em>Talk</em> to us
               </h1>
@@ -490,24 +552,28 @@ export default function ChatPageContent() {
                     Items in this conversation
                   </span>
                   {hasCart ? (
-                    cart.map((line, idx) => (
-                      <article className="ed-chat-context-item" key={line.slug}>
-                        <span className="ed-chat-context-item-num">
-                          0{idx + 1}
-                        </span>
-                        <img
-                          src={line.product.image}
-                          alt={line.product.name}
-                        />
-                        <div className="ed-chat-context-item-info">
-                          <strong>{line.product.name}</strong>
-                          <span>× {line.quantity}</span>
-                        </div>
-                        <span className="ed-chat-context-item-amount">
-                          ৳{formatBDT(line.lineSubtotal)}
-                        </span>
-                      </article>
-                    ))
+                    <ul className="ed-chat-context-list">
+                      {cart.map((line, idx) => (
+                        <li className="ed-chat-context-item" key={line.slug}>
+                          <span className="ed-chat-context-item-rule" aria-hidden="true" />
+                          <span className="ed-chat-context-item-num">
+                            0{idx + 1}
+                          </span>
+                          <img
+                            src={line.product.image}
+                            alt={line.product.name}
+                            loading="lazy"
+                          />
+                          <div className="ed-chat-context-item-info">
+                            <strong>{line.product.name}</strong>
+                            <span>× {line.quantity} in conversation</span>
+                          </div>
+                          <span className="ed-chat-context-item-amount">
+                            ৳{formatBDT(line.lineSubtotal)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
                     <p className="ed-chat-context-empty">
                       Your bag is empty. Add pieces from the shop to
@@ -617,11 +683,17 @@ export default function ChatPageContent() {
                 </Link>
 
                 {accessDaysLeft !== null && accessDaysLeft <= 7 ? (
-                  <p className="ed-chat-access">
-                    <Icon name="info" size={11} /> This conversation
-                    remains available for about {accessDaysLeft} more
-                    day{accessDaysLeft === 1 ? "" : "s"}.
-                  </p>
+                  <span
+                    className="ed-chat-access"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <Icon name="info" size={11} />
+                    <span>
+                      <strong>{accessDaysLeft}</strong> day
+                      {accessDaysLeft === 1 ? "" : "s"} left to revisit
+                    </span>
+                  </span>
                 ) : null}
               </aside>
 
@@ -631,23 +703,49 @@ export default function ChatPageContent() {
               >
                 <header className="ed-chat-toolbar">
                   <div className="ed-chat-toolbar-meta">
-                    <span className="ed-chat-toolbar-num">02</span>
-                    <div>
+                    <span
+                      className={
+                        "ed-chat-toolbar-avatar" +
+                        (connection === "reconnecting" ? " is-reconnecting" : "")
+                      }
+                      aria-hidden="true"
+                    >
+                      <BrandLogo size={36} />
+                    </span>
+                    <div className="ed-chat-toolbar-meta-text">
                       <span className="ed-chat-toolbar-eyebrow">
                         Live conversation
                       </span>
                       <strong>Rushayat</strong>
+                      <span
+                        className={
+                          "chat-status-pill" +
+                          (connection === "live" ? " is-live" : "") +
+                          (connection === "reconnecting" ? " is-reconnecting" : "") +
+                          (connection === "error" ? " is-error" : "")
+                        }
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <span className="chat-status-pill-dot" aria-hidden="true" />
+                        {connection === "loading" && "Connecting…"}
+                        {connection === "live" && "Live · chat open"}
+                        {connection === "reconnecting" && "Reconnecting…"}
+                        {connection === "error" && "Connection error"}
+                      </span>
                     </div>
                   </div>
                   <span className="ed-chat-toolbar-note">
-                    One conversation per order context. Reconnect on
+                    One conversation per order context · Reconnect on
                     failure.
                   </span>
                 </header>
 
                 {chatExpired ? (
-                  <div className="ed-chat-expired" role="status">
-                    <BrandMonogram size={72} withShimmer />
+                  <article className="ed-chat-expired" role="status">
+                    <span className="ed-chat-expired-stamp" aria-hidden="true">
+                      <BrandMonogram size={72} withShimmer />
+                    </span>
                     <h3>Conversation no longer accessible</h3>
                     <p>
                       This conversation is older than {CHAT_ACCESS_DAYS}{" "}
@@ -661,7 +759,7 @@ export default function ChatPageContent() {
                     >
                       Browse the shop <Icon name="arrow" size={12} />
                     </Link>
-                  </div>
+                  </article>
                 ) : connection === "loading" ? (
                   <LoadingState label="Loading conversation…" />
                 ) : connection === "error" ? (
@@ -686,90 +784,44 @@ export default function ChatPageContent() {
                         threadRef.current = node;
                         if (node) messagesEndRef.current = node;
                       }}
+                      role="log"
                       aria-live="polite"
                       aria-relevant="additions"
+                      aria-label="Conversation messages"
                     >
                       <div className="ed-chat-thread-inner">
                         {conversation.orderContext.messages.length === 0 &&
                         !adminTyping ? (
                           <div className="ed-chat-empty">
-                            <span className="ed-chat-empty-rule" aria-hidden="true" />
+                            <BrandMonogram size={64} withShimmer />
+                            <h3>Start the conversation</h3>
                             <p>
-                              No messages yet. Say hello to start the
-                              conversation.
+                              Say hello to Rushayat. Tap a suggestion
+                              below or write your own.
                             </p>
+                            <div className="ed-chat-empty-suggestions">
+                              {QUICK_REPLIES.slice(0, 3).map((q) => (
+                                <button
+                                  key={q.label}
+                                  type="button"
+                                  className="ed-chat-empty-suggestion"
+                                  onClick={() => applyQuickReply(q.text)}
+                                >
+                                  <Icon name="arrow" size={11} />
+                                  {q.label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         ) : (
-                          <>
-                            {conversation.orderContext.messages.map(
-                              (message) => (
-                                <Bubble key={message.id} message={message} />
-                              ),
-                            )}
-                            {adminTyping ? (
-                              <div
-                                className="ed-chat-typing"
-                                role="status"
-                                aria-label="Rushayat is typing"
-                              >
-                                <span /> <span /> <span />
-                              </div>
-                            ) : null}
-                          </>
+                          <Thread
+                            messages={conversation.orderContext.messages}
+                            offers={conversation.orderContext.offers}
+                            adminTyping={adminTyping}
+                            lastOfferId={lastOffer?.id ?? null}
+                            respondToOffer={respondToOffer}
+                          />
                         )}
-
-                        {conversation.orderContext.offers.map((offer) => {
-                          const isLatest = lastOffer?.id === offer.id;
-                          const canRespond =
-                            offer.status === "PENDING" &&
-                            offer.offeredBy === "ADMIN" &&
-                            isLatest;
-                          return (
-                            <article
-                              className="ed-chat-offer"
-                              key={offer.id}
-                            >
-                              <span className="ed-chat-offer-meta">
-                                {offer.offeredBy === "CUSTOMER"
-                                  ? "You proposed"
-                                  : "Rushayat proposed"}
-                              </span>
-                              <span className="ed-chat-offer-amount">
-                                ৳{formatBDT(offer.offeredAmount)}
-                              </span>
-                              <span
-                                className={
-                                  "status-pill " +
-                                  statusPillClass(offer.status)
-                                }
-                              >
-                                {offerStatusLabel(offer.status)}
-                              </span>
-                              {canRespond ? (
-                                <div className="ed-chat-offer-actions">
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    onClick={() =>
-                                      respondToOffer(offer.id, "ACCEPTED")
-                                    }
-                                  >
-                                    Accept
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={() =>
-                                      respondToOffer(offer.id, "REJECTED")
-                                    }
-                                  >
-                                    Decline
-                                  </button>
-                                </div>
-                              ) : null}
-                            </article>
-                          );
-                        })}
                       </div>
                     </div>
                     {showJumpToLatest ? (
@@ -779,7 +831,7 @@ export default function ChatPageContent() {
                         onClick={jumpToLatest}
                         aria-label="Jump to latest message"
                       >
-                        <Icon name="chevron" size={11} /> Jump to latest
+                        <Icon name="chevron" size={14} />
                       </button>
                     ) : null}
                   </>
@@ -792,38 +844,50 @@ export default function ChatPageContent() {
                       event.preventDefault();
                       sendMessage();
                     }}
+                    aria-label="Send a message"
                   >
-                    <div className="ed-chat-input-attachments">
-                      <button
-                        type="button"
-                        className="ed-chat-input-chip"
-                        onClick={attachMockFile}
+                    {showQuickReplies ? (
+                      <div
+                        className="ed-chat-quick-replies"
+                        aria-label="Suggested replies"
                       >
-                        <Icon name="paperclip" size={11} /> Attach image
-                      </button>
-                      <button
-                        type="button"
-                        className="ed-chat-input-chip"
-                        onClick={attachMockFile}
-                      >
-                        <Icon name="image" size={11} /> Payment proof
-                      </button>
-                      {attachmentLabel ? (
-                        <span className="ed-chat-input-chip is-active">
-                          <Icon name="paperclip" size={11} />{" "}
-                          {attachmentLabel}
+                        {QUICK_REPLIES.map((q) => (
                           <button
+                            key={q.label}
                             type="button"
-                            onClick={() => setAttachmentLabel(null)}
-                            aria-label="Remove attachment"
-                            className="ed-chat-input-chip-x"
+                            className="ed-chat-quick-reply"
+                            onClick={() => applyQuickReply(q.text)}
                           >
-                            <Icon name="x" size={10} />
+                            {q.label}
                           </button>
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="ed-chat-input-row">
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {attachmentLabel ? (
+                      <div className="ed-chat-input-attachment">
+                        <Icon name="paperclip" size={12} />
+                        <span>{attachmentLabel}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAttachmentLabel(null)}
+                          aria-label="Remove attachment"
+                          className="ed-chat-input-attachment-x"
+                        >
+                          <Icon name="x" size={11} />
+                        </button>
+                      </div>
+                    ) : null}
+
+                    <div className="ed-chat-composer">
+                      <button
+                        type="button"
+                        className="ed-chat-composer-attach"
+                        onClick={attachMockFile}
+                        aria-label="Attach an image"
+                      >
+                        <Icon name="paperclip" size={16} />
+                      </button>
                       <label
                         htmlFor="chat-message-input"
                         className="visually-hidden"
@@ -833,11 +897,12 @@ export default function ChatPageContent() {
                       <textarea
                         id="chat-message-input"
                         ref={textareaRef}
-                        className="ed-chat-input-textarea"
+                        className="ed-chat-composer-textarea"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         placeholder="Write a message to Rushayat…"
                         rows={1}
+                        aria-describedby="chat-message-hint"
                         onKeyDown={(event) => {
                           if (
                             event.key === "Enter" &&
@@ -850,22 +915,31 @@ export default function ChatPageContent() {
                       />
                       <button
                         type="submit"
-                        className="ed-chat-input-send"
+                        className={
+                          "ed-chat-composer-send" +
+                          (draft.trim() || attachmentLabel
+                            ? " is-enabled"
+                            : "")
+                        }
+                        disabled={!draft.trim() && !attachmentLabel}
+                        aria-label="Send message"
                       >
-                        <span
-                          className="ed-chat-input-send-rule"
-                          aria-hidden="true"
-                        />
-                        <span className="ed-chat-input-send-text">
-                          <Icon name="send" size={13} /> Send
-                        </span>
-                        <span
-                          className="ed-chat-input-send-rule"
-                          aria-hidden="true"
+                        <Icon
+                          name={
+                            draft.trim() || attachmentLabel
+                              ? "send"
+                              : "arrow"
+                          }
+                          size={15}
                         />
                       </button>
                     </div>
-                    <BrandSignature text="We answer as ourselves" />
+                    <p id="chat-message-hint" className="ed-chat-input-hint">
+                      <span className="ed-chat-input-hint-keys">
+                        <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line
+                      </span>
+                      <BrandSignature text="We answer as ourselves" />
+                    </p>
                   </form>
                 ) : null}
               </section>
@@ -878,32 +952,289 @@ export default function ChatPageContent() {
   );
 }
 
+// -----------------------------------------------------------------
+//  Thread — renders messages with day-separators, bubbles, offers,
+//  and the typing indicator. Bubbles cluster when consecutive from
+//  the same sender.
+// -----------------------------------------------------------------
+
+function Thread({
+  messages,
+  offers,
+  adminTyping,
+  lastOfferId,
+  respondToOffer,
+}: {
+  messages: MockMessage[];
+  offers: MockOffer[];
+  adminTyping: boolean;
+  lastOfferId: string | null;
+  respondToOffer: (offerId: string, response: "ACCEPTED" | "REJECTED") => void;
+}) {
+  const items: Array<
+    | { kind: "day"; label: string; key: string }
+    | { kind: "message"; message: MockMessage; key: string; cluster: { prev: boolean; next: boolean } }
+    | { kind: "offer"; offer: MockOffer; key: string }
+    | { kind: "typing"; key: string }
+  > = [];
+
+  let lastDayLabel = "";
+  messages.forEach((message, idx) => {
+    const dayLabel = formatDayLabel(message.createdAt);
+    if (dayLabel !== lastDayLabel) {
+      items.push({ kind: "day", label: dayLabel, key: `day-${message.id}` });
+      lastDayLabel = dayLabel;
+    }
+    const prev = idx > 0 ? messages[idx - 1] : null;
+    const next = idx < messages.length - 1 ? messages[idx + 1] : null;
+    const cluster = {
+      prev: Boolean(
+        prev &&
+          prev.senderType === message.senderType &&
+          formatDayLabel(prev.createdAt) === dayLabel,
+      ),
+      next: Boolean(
+        next &&
+          next.senderType === message.senderType &&
+          formatDayLabel(next.createdAt) === dayLabel,
+      ),
+    };
+    items.push({ kind: "message", message, key: message.id, cluster });
+  });
+
+  if (adminTyping) {
+    const todayLabel = formatDayLabel(new Date().toISOString());
+    if (lastDayLabel !== todayLabel) {
+      items.push({ kind: "day", label: todayLabel, key: "day-typing" });
+      lastDayLabel = todayLabel;
+    }
+    items.push({ kind: "typing", key: "typing" });
+  }
+
+  offers.forEach((offer) => {
+    items.push({ kind: "offer", offer, key: offer.id });
+  });
+
+  return (
+    <ol className="ed-chat-thread-list" aria-label="Messages and offers">
+      {items.map((item) => {
+        if (item.kind === "day") {
+          return (
+            <li className="ed-chat-day-sep" key={item.key}>
+              <span className="ed-chat-day-sep-rule" />
+              <span className="ed-chat-day-sep-chip">
+                {item.label}
+              </span>
+              <span className="ed-chat-day-sep-rule" />
+            </li>
+          );
+        }
+        if (item.kind === "message") {
+          const cls = [
+            "ed-chat-thread-row",
+              `is-${item.cluster.prev ? "cluster-prev" : "cluster-start"}`,
+              `is-${item.cluster.next ? "cluster-next" : "cluster-end"}`,
+            ];
+          return (
+            <li className={cls.join(" ")} key={item.key}>
+              <Bubble message={item.message} />
+            </li>
+          );
+        }
+        if (item.kind === "offer") {
+          const isLatest = lastOfferId === item.offer.id;
+          const canRespond =
+            item.offer.status === "PENDING" &&
+            item.offer.offeredBy === "ADMIN" &&
+            isLatest;
+          return (
+            <li className="ed-chat-thread-row cluster-start cluster-end" key={item.key}>
+              <OfferCard
+                offer={item.offer}
+                canRespond={canRespond}
+                onAccept={() => respondToOffer(item.offer.id, "ACCEPTED")}
+                onDecline={() => respondToOffer(item.offer.id, "REJECTED")}
+              />
+            </li>
+          );
+        }
+        return (
+          <li className="ed-chat-thread-row cluster-start cluster-end" key={item.key}>
+            <div
+              className="ed-chat-typing"
+              role="status"
+              aria-label="Rushayat is typing"
+            >
+              <span className="ed-chat-typing-avatar" aria-hidden="true">
+                <BrandLogo size={20} variant="outline" />
+              </span>
+              <span className="ed-chat-typing-dots">
+                <span /> <span /> <span />
+              </span>
+              <span className="ed-chat-typing-text">Rushayat is typing…</span>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// -----------------------------------------------------------------
+//  Bubble — renders an admin/customer/system message with avatar,
+//  timestamp, read-receipt for customer messages, and proper a11y
+// -----------------------------------------------------------------
+
 function Bubble({ message }: { message: MockMessage }) {
+  const isCustomer = message.senderType === "CUSTOMER";
+  const isSystem = message.senderType === "SYSTEM";
+  const isAdmin = message.senderType === "ADMIN";
+
   const cls =
     "ed-chat-bubble " +
-    (message.senderType === "CUSTOMER"
-      ? "is-customer"
-      : message.senderType === "SYSTEM"
-        ? "is-system"
-        : "is-admin") +
-    (message.messageType === "IMAGE" ? " is-image" : "");
+    (isCustomer ? "is-customer" : isSystem ? "is-system" : "is-admin");
+
+  if (isSystem) {
+    return (
+      <article className={cls} aria-label="System event">
+        <span className="ed-chat-bubble-content">{message.content}</span>
+      </article>
+    );
+  }
+
   return (
-    <div className={cls}>
-      {message.messageType === "IMAGE" ? (
-        <div className="ed-chat-bubble-attachment">
-          <span className="ed-chat-bubble-image" aria-hidden="true">
-            <Icon name="image" size={18} />
+    <article
+      className={cls}
+      aria-label={
+        isCustomer ? "Your message" : "Message from Rushayat"
+      }
+    >
+      {isAdmin ? (
+        <span className="ed-chat-bubble-avatar" aria-hidden="true">
+          <BrandLogo size={32} />
+        </span>
+      ) : null}
+      <div className="ed-chat-bubble-stack">
+        {message.messageType === "IMAGE" ? (
+          <div className="ed-chat-bubble-attachment">
+            <span className="ed-chat-bubble-image" aria-hidden="true">
+              <Icon name="image" size={18} />
+            </span>
+            <span>{message.attachmentName ?? "Image attachment"}</span>
+          </div>
+        ) : null}
+        <p className="ed-chat-bubble-content">{message.content}</p>
+        <small className="ed-chat-bubble-meta">
+          <time dateTime={message.createdAt}>
+            {formatTime(message.createdAt)}
+          </time>
+          {isCustomer ? (
+            <ReadReceipt read={message.isRead} />
+          ) : !message.isRead ? (
+            <span className="ed-chat-bubble-new">new</span>
+          ) : null}
+        </small>
+      </div>
+    </article>
+  );
+}
+
+// -----------------------------------------------------------------
+//  ReadReceipt — visual double-tick to show customer message status
+// -----------------------------------------------------------------
+
+function ReadReceipt({ read }: { read: boolean }) {
+  return (
+    <span
+      className={"ed-chat-receipt" + (read ? " is-read" : "")}
+      aria-label={read ? "Read by Rushayat" : "Sent"}
+    >
+      <svg viewBox="0 0 18 12" aria-hidden="true">
+        <path
+          d="M1 6.5 L4.5 10 L10 3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M7 6.5 L10.5 10 L16 3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+// -----------------------------------------------------------------
+//  OfferCard — the bargain proposal / counter-offer card
+// -----------------------------------------------------------------
+
+function OfferCard({
+  offer,
+  canRespond,
+  onAccept,
+  onDecline,
+}: {
+  offer: MockOffer;
+  canRespond: boolean;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  const isCustomer = offer.offeredBy === "CUSTOMER";
+  return (
+    <article
+      className={
+        "ed-chat-offer" + (isCustomer ? " is-customer" : " is-admin")
+      }
+      aria-label={`Bargain offer ${offerStatusLabel(offer.status)}`}
+    >
+      <header className="ed-chat-offer-head">
+        <div className="ed-chat-offer-head-meta">
+          <span className="ed-chat-offer-eyebrow">
+            {isCustomer ? "You proposed" : "Rushayat proposed"}
           </span>
-          <span>{message.attachmentName ?? "Image attachment"}</span>
+          <span className="ed-chat-offer-amount">
+            ৳{formatBDT(offer.offeredAmount)}
+            <span className="ed-chat-offer-amount-label">
+              discount
+            </span>
+          </span>
+        </div>
+        <span
+          className={"status-pill " + statusPillClass(offer.status)}
+        >
+          {offerStatusLabel(offer.status)}
+        </span>
+      </header>
+      <p className="ed-chat-offer-lede">
+        {isCustomer
+          ? "Awaiting a response from Rushayat on this discount."
+          : "Review the offer and respond — accepted amounts are locked into your total."}
+      </p>
+      {canRespond ? (
+        <div className="ed-chat-offer-actions" role="group" aria-label="Respond to offer">
+          <button
+            type="button"
+            className="ed-chat-offer-action is-accept"
+            onClick={onAccept}
+          >
+            <Icon name="check" size={13} /> Accept
+          </button>
+          <button
+            type="button"
+            className="ed-chat-offer-action is-decline"
+            onClick={onDecline}
+          >
+            <Icon name="x" size={13} /> Decline
+          </button>
         </div>
       ) : null}
-      <span className="ed-chat-bubble-content">{message.content}</span>
-      <small className="ed-chat-bubble-meta">
-        {formatTime(message.createdAt)}
-        {message.senderType !== "CUSTOMER" && !message.isRead
-          ? " · new"
-          : ""}
-      </small>
-    </div>
+    </article>
   );
 }

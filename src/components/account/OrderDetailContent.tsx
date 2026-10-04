@@ -14,11 +14,35 @@ import {
 import StatusBadge from "@/components/shared/StatusBadge";
 import OrderTimeline from "@/components/shared/OrderTimeline";
 import Icon from "@/components/shared/Icon";
-import { LoadingState, ErrorState } from "@/components/shared/States";
+import { LoadingState } from "@/components/shared/States";
 import { formatBDT } from "@/lib/catalog";
 import { getMockOrderByNumber } from "@/lib/mock/orders";
 import { paymentArrangementLabel } from "@/lib/mock/payment";
 import { useHasMounted } from "@/hooks/useHasMounted";
+
+function formatLongDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function purposeLabel(purpose: string): string {
+  return purpose
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/^\w/, (c) => c.toUpperCase());
+}
 
 export default function OrderDetailContent({
   orderNumber,
@@ -75,13 +99,20 @@ export default function OrderDetailContent({
 
   const latestPayment =
     order.paymentRecords[order.paymentRecords.length - 1];
+  const totalItems = order.items.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
 
   return (
     <div className="page-shell">
       <StorefrontHeader activeNav="account" />
       <main>
         {/* Editorial order detail hero */}
-        <section className="ed-order-detail-hero" aria-labelledby="order-detail-heading">
+        <section
+          className="ed-order-detail-hero"
+          aria-labelledby="order-detail-heading"
+        >
           <div className="ed-order-detail-hero-flower" aria-hidden="true">
             <BrandFlower variant="watermark" size={460} />
           </div>
@@ -116,15 +147,19 @@ export default function OrderDetailContent({
               </div>
             </div>
             <div className="ed-order-detail-hero-title">
+              <span className="ed-order-detail-hero-num" aria-hidden="true">
+                Order
+              </span>
               <h1 id="order-detail-heading">
-                {order.orderNumber}
+                <em>{order.orderNumber}</em>
               </h1>
               <p className="ed-order-detail-hero-meta-row">
                 Placed on{" "}
-                <strong>
-                  {new Date(order.createdAt).toLocaleString()}
-                </strong>
-                .
+                <time dateTime={order.createdAt}>
+                  <strong>{formatLongDate(order.createdAt)}</strong>
+                </time>{" "}
+                · {totalItems} item{totalItems === 1 ? "" : "s"} ·{" "}
+                ৳{formatBDT(order.finalAmount)}
               </p>
             </div>
           </div>
@@ -169,15 +204,19 @@ export default function OrderDetailContent({
                         <em>Items</em>
                       </h2>
                     </div>
+                    <span className="ed-success-card-count">
+                      {order.items.length} piece
+                      {order.items.length === 1 ? "" : "s"}
+                    </span>
                   </header>
-                  <div className="ed-success-items">
+                  <ol className="ed-success-items">
                     {order.items.map((item, idx) => (
-                      <article className="ed-success-item" key={item.slug}>
-                        <span className="ed-success-item-num">
+                      <li className="ed-success-item" key={item.slug}>
+                        <span className="ed-success-item-num" aria-hidden="true">
                           0{idx + 1}
                         </span>
                         <div className="ed-success-item-image">
-                          <img src={item.image} alt={item.name} />
+                          <img src={item.image} alt={item.name} loading="lazy" />
                         </div>
                         <div className="ed-success-item-meta">
                           <span className="ed-success-item-name">
@@ -189,11 +228,16 @@ export default function OrderDetailContent({
                           </span>
                         </div>
                         <div className="ed-success-item-total">
-                          ৳{formatBDT(item.lineTotal)}
+                          <span className="ed-success-item-total-label">
+                            Subtotal
+                          </span>
+                          <span className="ed-success-item-total-value">
+                            ৳{formatBDT(item.lineTotal)}
+                          </span>
                         </div>
-                      </article>
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 </section>
 
                 {/* Payment attempts */}
@@ -209,25 +253,36 @@ export default function OrderDetailContent({
                           Payment <em>attempts</em>
                         </h2>
                       </div>
+                      <span className="ed-success-card-count">
+                        {order.paymentRecords.length} attempt
+                        {order.paymentRecords.length === 1 ? "" : "s"}
+                      </span>
                     </header>
-                    <div className="ed-success-attempts">
+                    <ol className="ed-success-attempts">
                       {order.paymentRecords.map((attempt, idx) => (
-                        <article
+                        <li
                           className="ed-success-attempt"
                           key={attempt.id}
                         >
-                          <span className="ed-success-attempt-num">
+                          <span
+                            className="ed-success-attempt-num"
+                            aria-hidden="true"
+                          >
                             0{idx + 1}
                           </span>
                           <div className="ed-success-attempt-body">
                             <div className="ed-success-attempt-head">
                               <strong>
-                                ৳
-                                {formatBDT(
-                                  attempt.paidAmount ??
-                                    attempt.expectedAmount,
-                                )}{" "}
-                                · {attempt.method}
+                                <span className="ed-success-attempt-amount">
+                                  ৳
+                                  {formatBDT(
+                                    attempt.paidAmount ??
+                                      attempt.expectedAmount,
+                                  )}
+                                </span>
+                                <span className="ed-success-attempt-method">
+                                  {attempt.method}
+                                </span>
                               </strong>
                               <StatusBadge
                                 kind="payment"
@@ -235,15 +290,33 @@ export default function OrderDetailContent({
                               />
                             </div>
                             <div className="ed-success-attempt-meta">
-                              {attempt.transactionId
-                                ? `Trx ${attempt.transactionId} · `
-                                : null}
-                              {attempt.senderNumber
-                                ? `Sender ${attempt.senderNumber} · `
-                                : null}
-                              {new Date(
-                                attempt.createdAt,
-                              ).toLocaleString()}
+                              {attempt.transactionId ? (
+                                <span>
+                                  <Icon
+                                    name="info"
+                                    size={10}
+                                    aria-hidden
+                                  />{" "}
+                                  Trx {attempt.transactionId}
+                                </span>
+                              ) : null}
+                              {attempt.senderNumber ? (
+                                <span>· Sender {attempt.senderNumber}</span>
+                              ) : null}
+                              <span>
+                                ·{" "}
+                                <time dateTime={attempt.createdAt}>
+                                  {formatDateTime(attempt.createdAt)}
+                                </time>
+                              </span>
+                              {attempt.verifiedAt ? (
+                                <span>
+                                  · verified{" "}
+                                  <time dateTime={attempt.verifiedAt}>
+                                    {formatDateTime(attempt.verifiedAt)}
+                                  </time>
+                                </span>
+                              ) : null}
                             </div>
                             {attempt.rejectionReason ? (
                               <div className="ed-success-attempt-reject">
@@ -252,9 +325,9 @@ export default function OrderDetailContent({
                               </div>
                             ) : null}
                           </div>
-                        </article>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
                   </section>
                 ) : null}
 
@@ -280,15 +353,17 @@ export default function OrderDetailContent({
                       {order.shipment.trackingId ? (
                         <li>
                           <span>Tracking ID</span>
-                          <span>{order.shipment.trackingId}</span>
+                          <span className="is-tabular">
+                            {order.shipment.trackingId}
+                          </span>
                         </li>
                       ) : null}
                       <li>
                         <span>Last update</span>
                         <span>
-                          {new Date(
-                            order.shipment.updatedAt,
-                          ).toLocaleString()}
+                          <time dateTime={order.shipment.updatedAt}>
+                            {formatDateTime(order.shipment.updatedAt)}
+                          </time>
                         </span>
                       </li>
                     </ul>
@@ -340,15 +415,20 @@ export default function OrderDetailContent({
                       </h2>
                     </div>
                   </header>
-                  <p className="ed-success-block">
-                    {order.address.recipientName} · {order.address.phone}
-                    <br />
-                    {order.address.fullAddress}, {order.address.area},{" "}
-                    {order.address.district}, {order.address.division}
+                  <address className="ed-success-block">
+                    <strong>{order.address.recipientName}</strong>
+                    <span>· {order.address.phone}</span>
+                    <span>
+                      {order.address.fullAddress}, {order.address.area},{" "}
+                      {order.address.district}, {order.address.division}
+                    </span>
                     {order.address.landmark ? (
-                      <> · {order.address.landmark}</>
+                      <span className="ed-success-block-landmark">
+                        <Icon name="location" size={10} />{" "}
+                        {order.address.landmark}
+                      </span>
                     ) : null}
-                  </p>
+                  </address>
                   <div className="ed-checkout-notice">
                     <Icon name="info" size={12} />
                     <div>
@@ -376,21 +456,34 @@ export default function OrderDetailContent({
                     </div>
                   </header>
                   <p className="ed-success-block">
-                    {paymentArrangementLabel(order.paymentArrangement)}
+                    <strong>
+                      {paymentArrangementLabel(order.paymentArrangement)}
+                    </strong>
+                    <span>
+                      How the total is split between payment channels.
+                    </span>
                   </p>
-                  <ul className="ed-success-list">
-                    {order.paymentAllocations.map((allocation) => (
+                  <ol className="ed-success-payment-list">
+                    {order.paymentAllocations.map((allocation, idx) => (
                       <li key={allocation.purpose}>
-                        <span>{allocation.method}</span>
-                        <span>
-                          {allocation.purpose
-                            .replace(/_/g, " ")
-                            .toLowerCase()}{" "}
-                          · ৳{formatBDT(allocation.expectedAmount)}
+                        <span
+                          className="ed-success-payment-list-num"
+                          aria-hidden="true"
+                        >
+                          0{idx + 1}
+                        </span>
+                        <span className="ed-success-payment-list-method">
+                          {allocation.method}
+                        </span>
+                        <span className="ed-success-payment-list-purpose">
+                          {purposeLabel(allocation.purpose)}
+                        </span>
+                        <span className="ed-success-payment-list-amount">
+                          ৳{formatBDT(allocation.expectedAmount)}
                         </span>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </section>
 
                 <div className="ed-account-actions">

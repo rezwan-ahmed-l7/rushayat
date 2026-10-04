@@ -21,7 +21,7 @@ export default function BackLink({
 }) {
   return (
     <Link href={href} className="back-link">
-      <Icon name="arrow" size={12} style={{ transform: "rotate(180deg)" }} />
+      <Icon name="arrow" size={12} className="icon-flip-y" />
       {children ?? `Back to ${label}`}
     </Link>
   );

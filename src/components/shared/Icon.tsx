@@ -33,7 +33,10 @@ export type IconName =
   | "send"
   | "image"
   | "paperclip"
-  | "x";
+  | "x"
+  | "facebook"
+  | "globe"
+  | "twitter";
 
 const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
   search: (
@@ -142,6 +145,21 @@ const PATH_BY_NAME: Record<IconName, React.ReactNode> = {
     <path d="M16 7 9 14a3 3 0 0 0 4.2 4.2l8-8a5 5 0 0 0-7-7l-8 8a7 7 0 0 0 9.9 9.9L19 9" />
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  facebook: (
+    <>
+      <path d="M14 8h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3h2.5v7H14v-7h2.4l.6-3H14v-1.5A12 12 0 0 1 14 8Z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  twitter: (
+    <path d="M4 4h3.5l4 5.5L16 4h2.5l-5.5 7 6 9H15l-4.2-6L6 20H3.5l6-7.6L4 4Z" fill="currentColor" stroke="none" />
+  ),
 };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {

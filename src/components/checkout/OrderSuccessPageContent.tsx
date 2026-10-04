@@ -676,7 +676,7 @@ export default function OrderSuccessPageContent() {
                 <Icon
                   name="arrow"
                   size={12}
-                  style={{ transform: "rotate(180deg)" }}
+                  className="icon-flip-y"
                 />{" "}
                 Continue shopping
               </Link>

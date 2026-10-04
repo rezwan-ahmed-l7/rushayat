@@ -1,48 +1,99 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { formatBDT, type Product } from "@/lib/catalog";
-import Icon from "./Icon";
+import Link from "next/link";
+import { formatBDT, type Product as CatalogProduct } from "@/lib/catalog";
+import Icon from "@/components/shared/Icon";
+import { useWishlist } from "@/hooks/useWishlist";
+import { readCart, writeCart } from "@/lib/cart";
 import type { Availability } from "@/lib/types";
 
+export type Product = CatalogProduct & {
+  availability?: Availability;
+  requestable?: boolean;
+  rating?: number;
+  reviewCount?: number;
+  stockCount?: number;
+};
+
 export interface ProductCardProps {
-  product: Product & { availability?: Availability; requestable?: boolean };
+  product: Product;
   variant?: "default" | "compact" | "minimal";
   showWishlist?: boolean;
+  index?: number;
 }
 
 /**
  * Editorial product card.
  *
- *   - Image with a subtle gold hairline frame and a
- *     hover lift that reveals a centered wishlist/quick-view
- *     affordance bar.
- *   - Below the image: a numbered eyebrow (e.g. "01"),
- *     product name in serif italic, a category label, a
- *     price block, and a loves counter treated like a
- *     magazine byline.
+ * Composition (default variant):
  *
- * The composition stays the same in all three variants —
- * `compact` and `minimal` only adjust sizing.
+ *   ┌──────────────────────────────┐
+ *   │  [01]   [discount / badge]   │  topline
+ *   │                              │
+ *   │        [ product image ]     │  image area
+ *   │                              │
+ *   │  [love] [save] [view] [bag] │  actions (hover)
+ *   ├──────────────────────────────┤
+ *   │  01 · category               │  meta eyebrow
+ *   │  Product Name      ♡ 24     │  heading + loves
+ *   │  ৳price  −old  −15%         │  price block
+ *   │  [unavailable note]         │  optional note
+ *   └──────────────────────────────┘
+ *
+ * The love and save actions are integrated with the real
+ * wishlist hook so the in-card state matches the dedicated
+ * wishlist page and the header counter.
  */
 export default function ProductCard({
   product,
   variant = "default",
-  showWishlist = false,
+  showWishlist = true,
+  index,
 }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
   const [loved, setLoved] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const wishlist = useWishlist();
 
   const isUnavailable = product.availability === "UNAVAILABLE";
   const isRequestable =
     product.availability === "REQUESTABLE" || product.requestable === true;
   const canPurchase = !isUnavailable;
+  const saved = wishlist.isSaved(product.slug);
+
   const discount =
     product.oldPrice && product.oldPrice > product.price
       ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
       : null;
+
+  const totalLoves = product.loves + (loved ? 1 : 0);
+  const inStock =
+    typeof product.stockCount === "number" && product.stockCount > 0
+      ? product.stockCount
+      : null;
+
+  function quickAdd() {
+    if (!canPurchase) return;
+    const cart = readCart();
+    const existing = cart.find((line) => line.slug === product.slug);
+    if (existing) existing.quantity += 1;
+    else cart.push({ slug: product.slug, quantity: 1 });
+    writeCart(cart);
+    window.dispatchEvent(new Event("rushayat-cart-updated"));
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1400);
+  }
+
+  function toggleSave() {
+    wishlist.toggle(product.slug);
+  }
+
+  function toggleLove(event: React.MouseEvent | React.KeyboardEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    setLoved(!loved);
+  }
 
   if (variant === "minimal") {
     return (
@@ -63,25 +114,39 @@ export default function ProductCard({
           )}
         </span>
         <span className="pc-meta">
+          <span className="pc-minimal-eyebrow">
+            {product.category}
+          </span>
           <span className="pc-name">{product.name}</span>
           <span className="pc-price-row">
+            {product.oldPrice ? (
+              <del className="pc-minimal-old">৳{formatBDT(product.oldPrice)}</del>
+            ) : null}
             <span className="now">৳{formatBDT(product.price)}</span>
           </span>
+        </span>
+        <span className="pc-minimal-arrow" aria-hidden="true">
+          →
         </span>
       </Link>
     );
   }
+
+  const indexLabel = typeof index === "number" ? `0${index + 1}` : null;
 
   return (
     <article
       className={
         "product-card" +
         (variant === "compact" ? " product-card-compact" : "") +
-        (isUnavailable ? " pc-unavailable" : "")
+        (isUnavailable ? " pc-unavailable" : "") +
+        (saved ? " pc-saved" : "") +
+        (loved ? " pc-loved" : "")
       }
     >
       <div className="pc-image-wrap">
-        <span className="pc-image-frame-rule" aria-hidden="true" />
+        <span className="pc-image-frame-corner pc-image-frame-corner-tl" aria-hidden="true" />
+        <span className="pc-image-frame-corner pc-image-frame-corner-br" aria-hidden="true" />
         <Link
           href={`/product/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -101,22 +166,21 @@ export default function ProductCard({
                 onError={() => setImageError(true)}
               />
             )}
-          </div>
-          <div className="pc-image-tag">
-            <span className="pc-image-tag-num">R</span>
-            <span className="pc-image-tag-rule" aria-hidden="true" />
-            <span className="pc-image-tag-text">rushayat</span>
+            <span className="pc-image-vignette" aria-hidden="true" />
           </div>
         </Link>
 
         <div className="pc-topline">
-          {discount ? (
-            <span className="pc-discount">−{discount}%</span>
-          ) : product.badge ? (
-            <span className="pc-discount">{product.badge}</span>
-          ) : (
-            <span />
-          )}
+          <div className="pc-topline-left">
+            {indexLabel ? (
+              <span className="pc-index">{indexLabel}</span>
+            ) : null}
+            {discount ? (
+              <span className="pc-discount">−{discount}%</span>
+            ) : product.badge ? (
+              <span className="pc-discount is-badge">{product.badge}</span>
+            ) : null}
+          </div>
           {isUnavailable ? (
             <span className="pc-tag">
               {isRequestable ? "Request only" : "Unavailable"}
@@ -133,9 +197,12 @@ export default function ProductCard({
             className={"pc-action" + (loved ? " is-active" : "")}
             aria-label={loved ? `Remove love from ${product.name}` : `Love ${product.name}`}
             aria-pressed={loved}
-            onClick={() => setLoved(!loved)}
+            onClick={toggleLove}
           >
-            <Icon name={loved ? "heartFilled" : "heart"} size={15} />
+            <Icon name={loved ? "heartFilled" : "heart"} size={14} />
+            <span className="pc-action-label">
+              {loved ? "Loved" : "Love"}
+            </span>
           </button>
           {showWishlist ? (
             <button
@@ -143,44 +210,96 @@ export default function ProductCard({
               className={"pc-action" + (saved ? " is-active" : "")}
               aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
               aria-pressed={saved}
-              onClick={() => setSaved(!saved)}
+              onClick={toggleSave}
             >
-              <Icon name={saved ? "check" : "paperclip"} size={15} />
+              <Icon name={saved ? "check" : "paperclip"} size={14} />
+              <span className="pc-action-label">
+                {saved ? "Saved" : "Save"}
+              </span>
             </button>
           ) : null}
+          <Link
+            href={`/product/${product.slug}`}
+            className="pc-action pc-action-view"
+            aria-label={`View ${product.name}`}
+          >
+            <Icon name="eye" size={14} />
+            <span className="pc-action-label">View</span>
+          </Link>
           {canPurchase ? (
-            <Link
-              href={`/product/${product.slug}`}
-              className="pc-action pc-action-view"
-              aria-label={`View ${product.name}`}
+            <button
+              type="button"
+              className={
+                "pc-action pc-action-bag" + (justAdded ? " is-added" : "")
+              }
+              aria-label={`Add ${product.name} to bag`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                quickAdd();
+              }}
             >
-              <Icon name="eye" size={15} />
-            </Link>
+              <Icon name={justAdded ? "check" : "bag"} size={14} />
+              <span className="pc-action-label">
+                {justAdded ? "Added" : "Bag"}
+              </span>
+            </button>
           ) : null}
         </div>
       </div>
 
       <div className="pc-meta">
         <div className="pc-meta-eyebrow">
-          <span className="pc-meta-eyebrow-num">01</span>
-          <span className="pc-meta-eyebrow-rule" aria-hidden="true" />
+          {indexLabel ? (
+            <>
+              <span className="pc-meta-eyebrow-num">{indexLabel}</span>
+              <span className="pc-meta-eyebrow-rule" aria-hidden="true" />
+            </>
+          ) : null}
           <span className="pc-meta-eyebrow-cat">{product.category}</span>
         </div>
-        <div className="pc-heading-row">
-          <h3 className="pc-name">
-            <Link href={`/product/${product.slug}`}>{product.name}</Link>
-          </h3>
-          <span className="pc-loves">
-            <Icon name="heart" size={11} />
-            {product.loves + (loved ? 1 : 0)}
-          </span>
-        </div>
-        <div className="pc-price-row">
-          {product.oldPrice ? (
-            <del>৳{formatBDT(product.oldPrice)}</del>
-          ) : null}
-          <span className="now">৳{formatBDT(product.price)}</span>
-          {discount ? <span className="pc-price-tag">−{discount}%</span> : null}
+        <h3 className="pc-name">
+          <Link href={`/product/${product.slug}`}>{product.name}</Link>
+        </h3>
+        {product.description ? (
+          <p className="pc-blurb">{product.description}</p>
+        ) : null}
+        <div className="pc-meta-foot">
+          <div className="pc-price-row">
+            {product.oldPrice ? (
+              <del className="pc-price-old">
+                ৳{formatBDT(product.oldPrice)}
+              </del>
+            ) : null}
+            <span className="now">৳{formatBDT(product.price)}</span>
+            {discount ? (
+              <span className="pc-price-tag">−{discount}%</span>
+            ) : null}
+          </div>
+          <div className="pc-meta-foot-right">
+            <span className="pc-loves" aria-label={`${totalLoves} loves`}>
+              <Icon
+                name={loved ? "heartFilled" : "heart"}
+                size={11}
+              />
+              {totalLoves}
+            </span>
+            {inStock !== null && inStock <= 5 ? (
+              <span className="pc-low-stock" aria-label={`Only ${inStock} left`}>
+                <span className="pc-low-stock-dot" aria-hidden="true" />
+                Only {inStock} left
+              </span>
+            ) : null}
+            {saved ? (
+              <span
+                className="pc-saved-tag"
+                aria-live="polite"
+                title="In your wishlist"
+              >
+                <Icon name="check" size={10} /> Saved
+              </span>
+            ) : null}
+          </div>
         </div>
         {isUnavailable && isRequestable ? (
           <p className="product-card-note">

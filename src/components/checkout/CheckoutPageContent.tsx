@@ -1061,7 +1061,7 @@ export default function CheckoutPageContent() {
                     <Icon
                       name="arrow"
                       size={12}
-                      style={{ transform: "rotate(180deg)" }}
+                      className="icon-flip-y"
                     />{" "}
                     Back to bag
                   </Link>

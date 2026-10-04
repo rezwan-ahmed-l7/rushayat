@@ -215,7 +215,7 @@ export default function CartPageContent() {
                           ৳{formatBDT(line.product.price)} each
                         </span>
                         <div className="ed-cart-line-controls">
-                          <div className="pdp-qty">
+                          <div className="ed-qty-stepper">
                             <button
                               type="button"
                               onClick={() =>
