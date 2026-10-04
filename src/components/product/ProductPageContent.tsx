@@ -375,8 +375,8 @@ export default function ProductPageContent({ slug }: { slug: string }) {
                 <div className="item">
                   <Icon name="truck" size={16} />
                   <div>
-                    <strong>Tracked delivery</strong>
-                    <span>Across all 64 districts</span>
+                    <strong>Delivery Tracking</strong>
+                    <span>CarryBee shipment updates</span>
                   </div>
                 </div>
                 <div className="item">
