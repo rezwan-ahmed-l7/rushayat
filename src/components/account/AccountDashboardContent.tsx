@@ -144,7 +144,9 @@ export default function AccountDashboardContent() {
 
         <section className="ed-account-section">
           <div className="site-shell">
-            <CustomerIdentityCard />\n\n            {/* Stats row */}
+            <CustomerIdentityCard />
+
+            {/* Stats row */}
             <ol className="ed-account-stats" aria-label="Account summary">
               <li className="ed-account-stat">
                 <span className="ed-account-stat-icon" aria-hidden="true">
