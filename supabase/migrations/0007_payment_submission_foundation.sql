@@ -1,3 +1,50 @@
+create or replace function private.get_delivery_charge(p_delivery_area text)
+returns numeric
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_charge numeric(12,2);
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required.';
+  end if;
+
+  if p_delivery_area not in ('INSIDE_DHAKA','OUTSIDE_DHAKA') then
+    raise exception 'Invalid delivery area.';
+  end if;
+
+  select case
+    when p_delivery_area = 'INSIDE_DHAKA' then inside_dhaka_charge
+    else outside_dhaka_charge
+  end
+  into v_charge
+  from public.delivery_charge_settings
+  where id = true;
+
+  if v_charge is null then
+    raise exception 'Delivery charge is not configured.';
+  end if;
+
+  return v_charge;
+end;
+$$;
+
+revoke all on function private.get_delivery_charge(text) from public;
+
+create or replace function public.get_delivery_charge(p_delivery_area text)
+returns numeric
+language sql
+security invoker
+set search_path = public
+as $$
+  select private.get_delivery_charge(p_delivery_area);
+$$;
+
+revoke all on function public.get_delivery_charge(text) from public;
+grant execute on function public.get_delivery_charge(text) to authenticated;
+
 -- Rushayat V1 Phase 4I payment submission and verification foundation
 -- Code-first migration. Live Supabase verification is intentionally deferred.
 
