@@ -30,6 +30,9 @@ import {
   getBargainTooltip,
 } from "@/lib/mock/bargain";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import { setCartQuantityAction } from "@/lib/cart/actions";
+
+function lineSlugParts(slug: string) { const i = slug.indexOf("::"); return i === -1 ? { productSlug: slug, variationId: null } : { productSlug: slug.slice(0, i), variationId: slug.slice(i + 2) }; }
 
 export default function CartPageContent({ initialCart = null, initialProducts = [] }: { initialCart?: CartView | null; initialProducts?: Product[] }) {
   const hydrated = useHasMounted();
@@ -70,13 +73,21 @@ export default function CartPageContent({ initialCart = null, initialProducts = 
             line.slug === slug ? { ...line, quantity } : line,
           );
     setCart(next);
-    writeCart(next);
+    if (initialCart) {
+      const { productSlug, variationId } = lineSlugParts(slug);
+      const product = initialProducts.find((item) => item.slug === productSlug);
+      if (product) void setCartQuantityAction({ productId: product.id, variationId, quantity }).catch(() => setCart(cart));
+    } else writeCart(next);
   };
 
   const remove = (slug: string) => {
     const next = cart.filter((line) => line.slug !== slug);
     setCart(next);
-    writeCart(next);
+    if (initialCart) {
+      const { productSlug, variationId } = lineSlugParts(slug);
+      const product = initialProducts.find((item) => item.slug === productSlug);
+      if (product) void setCartQuantityAction({ productId: product.id, variationId, quantity: 0 }).catch(() => setCart(cart));
+    } else writeCart(next);
   };
 
   const bargainActive = isBargainActive(mockBargainSettings);
