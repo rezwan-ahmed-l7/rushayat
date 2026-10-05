@@ -45,6 +45,13 @@ export async function buildCheckoutQuote(input: {
   for (const item of input.items) if (!Number.isInteger(item.quantity) || item.quantity <= 0) throw new Error("Invalid quantity.");
 
   const supabase = await createClient();
+  const { data: deliveryCharge, error: deliveryError } = await supabase.rpc("get_delivery_charge", {
+    p_delivery_area: input.deliveryArea,
+  });
+  if (deliveryError || deliveryCharge === null || deliveryCharge === undefined) {
+    throw new Error("Delivery charge is not configured.");
+  }
+
   const productIds = [...new Set(input.items.map((item) => item.product_id))];
   const variationIds = [...new Set(input.items.flatMap((item) => item.variation_id ? [item.variation_id] : []))];
   const [{ data: products, error: productError }, { data: variations, error: variationError }] = await Promise.all([
@@ -63,5 +70,7 @@ export async function buildCheckoutQuote(input: {
     if (!product.has_variations && item.variation_id) throw new Error("Invalid variation selection.");
     subtotal += (variation?.offer_price ?? variation?.price ?? product.offer_price ?? product.base_price) * item.quantity;
   }
-  return { subtotal, delivery_charge: 0, discount: 0, total: subtotal, payment_method: input.paymentMethod, delivery_area: input.deliveryArea };
+  const delivery = Number(deliveryCharge);
+  const total = subtotal + delivery;
+  return { subtotal, delivery_charge: delivery, discount: 0, total, payment_method: input.paymentMethod, delivery_area: input.deliveryArea };
 }
