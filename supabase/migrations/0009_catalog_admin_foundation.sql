@@ -102,8 +102,8 @@ begin
  if length(trim(coalesce(p_name,'')))=0 or p_price<0 or p_stock_quantity<0 then raise exception 'Invalid variation.'; end if;
  if p_offer_price is not null and p_offer_price<0 then raise exception 'Invalid offer price.'; end if;
  if p_id is null then
-  insert into product_variations(product_id,label,color,size,price,stock_quantity,low_stock_threshold,is_active)
-  values(p_product_id,trim(p_name),nullif(trim(p_color),''),nullif(trim(p_size),''),p_price,p_stock_quantity,p_low_stock_threshold,coalesce(p_is_active,true))
+  insert into product_variations(product_id,label,color,size,price,offer_price,description,availability,stock_quantity,low_stock_threshold,is_active)
+  values(p_product_id,trim(p_name),nullif(trim(p_color),''),nullif(trim(p_size),''),p_price,p_offer_price,coalesce(p_description,''),p_availability,p_stock_quantity,p_low_stock_threshold,coalesce(p_is_active,true))
   returning id into v_id;
  else
   update product_variations set product_id=p_product_id,label=trim(p_name),color=nullif(trim(p_color),''),size=nullif(trim(p_size),''),price=p_price,offer_price=p_offer_price,description=coalesce(p_description,''),availability=p_availability,stock_quantity=p_stock_quantity,low_stock_threshold=p_low_stock_threshold,is_active=coalesce(p_is_active,true)
