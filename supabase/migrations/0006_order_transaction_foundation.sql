@@ -57,6 +57,7 @@ declare
   v_discount numeric(12,2) := 0;
   v_final numeric(12,2);
   v_product record;
+  v_variation record;
   v_item record;
   v_unit_price numeric(12,2);
   v_address jsonb;
@@ -178,17 +179,17 @@ begin
 
       select pv.id, pv.product_id, pv.name, pv.availability,
              pv.price, pv.offer_price
-      into v_product
+      into v_variation
       from public.product_variations pv
       where pv.id = v_item.variation_id
         and pv.product_id = v_item.product_id
         and pv.is_active = true;
 
-      if not found or v_product.availability <> 'AVAILABLE' then
+      if not found or v_variation.availability <> 'AVAILABLE' then
         raise exception 'Product variation is unavailable.';
       end if;
 
-      v_unit_price := coalesce(v_product.offer_price, v_product.price);
+      v_unit_price := coalesce(v_variation.offer_price, v_variation.price);
 
       insert into public.order_items (
         order_id, product_id, variation_id,
@@ -197,7 +198,7 @@ begin
       )
       values (
         v_order_id, v_item.product_id, v_item.variation_id,
-        v_product.name, v_product.name,
+        v_product.name, v_variation.name,
         v_unit_price, v_item.quantity, 0, v_unit_price * v_item.quantity
       );
     else
@@ -268,6 +269,28 @@ begin
     );
   end if;
 
+  insert into public.delivery_addresses (
+    order_id, recipient_name, phone, division, district, area, full_address, landmark
+  )
+  values (
+    v_order_id,
+    trim(coalesce(p_address->>'recipient_name','')),
+    trim(coalesce(p_address->>'phone','')),
+    trim(coalesce(p_address->>'division','')),
+    trim(coalesce(p_address->>'district','')),
+    trim(coalesce(p_address->>'area','')),
+    trim(coalesce(p_address->>'full_address','')),
+    nullif(trim(coalesce(p_address->>'landmark','')), '')
+  );
+
+  if exists (
+    select 1 from public.delivery_addresses da
+    where da.order_id = v_order_id
+      and (da.recipient_name = '' or da.phone = '' or da.division = '' or da.district = '' or da.area = '' or da.full_address = '')
+  ) then
+    raise exception 'Complete delivery address is required.';
+  end if;
+
   update public.order_contexts
   set status = 'FINALIZED',
       closed_at = now()
@@ -281,8 +304,8 @@ begin
 end;
 $$;
 
-revoke all on function private.create_order_from_cart(uuid,text,text,boolean) from public;
-grant execute on function private.create_order_from_cart(uuid,text,text,boolean) to authenticated;
+revoke all on function private.create_order_from_cart(uuid,text,text,boolean,jsonb) from public;
+grant execute on function private.create_order_from_cart(uuid,text,text,boolean,jsonb) to authenticated;
 
 create or replace function public.create_order_from_cart(
   p_order_context_id uuid, p_delivery_area text, p_payment_plan text,
@@ -336,15 +359,34 @@ begin
     return true;
   end if;
 
-  -- COD can finalize immediately. bKash allocations must be verified first.
+  -- COD can finalize immediately. A bKash order requires at least one
+  -- verified bKash payment and must have no unresolved submitted/pending
+  -- bKash attempt. Rejected attempts do not block a later retry.
   if exists (
     select 1
     from public.payments p
     where p.order_id = p_order_id
       and p.payment_method = 'BKASH'
-      and p.payment_status <> 'VERIFIED'
   ) then
-    v_requires_bkash := true;
+    if exists (
+      select 1
+      from public.payments p
+      where p.order_id = p_order_id
+        and p.payment_method = 'BKASH'
+        and p.payment_status in ('PENDING','SUBMITTED')
+    ) then
+      v_requires_bkash := true;
+    end if;
+
+    if not exists (
+      select 1
+      from public.payments p
+      where p.order_id = p_order_id
+        and p.payment_method = 'BKASH'
+        and p.payment_status = 'VERIFIED'
+    ) then
+      v_requires_bkash := true;
+    end if;
   end if;
 
   if v_requires_bkash then

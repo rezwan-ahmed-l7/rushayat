@@ -20,7 +20,7 @@ test("checkout rejects unavailable and invalid variations", () => {
 });
 
 test("customer cannot provide delivery charge", () => {
-  assert.match(source, /calculateDeliveryCharge\(input\.deliveryArea\)/);
+  assert.match(source, /rpc\("get_delivery_charge"/);
   assert.doesNotMatch(source, /input\.deliveryCharge/);
 });
 

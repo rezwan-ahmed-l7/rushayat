@@ -5,11 +5,11 @@ export type DeliveryArea = "INSIDE_DHAKA" | "OUTSIDE_DHAKA";
 export interface CheckoutAddress {
   recipient_name: string;
   phone: string;
-  address_line: string;
-  area: string;
-  city: string;
+  division: string;
   district: string;
-  postal_code: string | null;
+  area: string;
+  full_address: string;
+  landmark: string | null;
 }
 
 export interface CheckoutItem {
