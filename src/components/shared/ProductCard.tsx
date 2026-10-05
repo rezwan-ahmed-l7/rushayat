@@ -92,7 +92,7 @@ export default function ProductCard({
   }
 
   function toggleSave() {
-    wishlist.toggle(product.slug);
+    void wishlist.toggle(product.slug, product.id);
   }
 
   function toggleLove(event: React.MouseEvent | React.KeyboardEvent) {
