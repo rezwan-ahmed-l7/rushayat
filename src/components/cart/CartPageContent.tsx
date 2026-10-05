@@ -12,7 +12,9 @@ import {
   ChapterMark,
 } from "@/components/shared/Brand";
 import { BackToLink } from "@/components/shared/Brand";
-import { formatBDT } from "@/lib/catalog";
+import { formatBDT, type Product } from "@/lib/catalog";
+import type { CartView } from "@/lib/cart/types";
+import { resolveCartAgainstCatalog } from "@/lib/cart/storefront";
 import { STORAGE_KEYS } from "@/lib/store/keys";
 import {
   cartSubtotal,
@@ -29,11 +31,15 @@ import {
 } from "@/lib/mock/bargain";
 import { useHasMounted } from "@/hooks/useHasMounted";
 
-export default function CartPageContent() {
+export default function CartPageContent({ initialCart = null, initialProducts = [] }: { initialCart?: CartView | null; initialProducts?: Product[] }) {
   const hydrated = useHasMounted();
-  const [cart, setCart] = useState<CartLine[]>(() =>
-    typeof window === "undefined" ? [] : readCart(),
-  );
+  const [cart, setCart] = useState<CartLine[]>(() => {
+    if (initialCart) return initialCart.items.map((item) => ({
+      slug: item.product.slug + (item.variation_id ? `::${item.variation_id}` : ""),
+      quantity: item.quantity,
+    }));
+    return typeof window === "undefined" ? [] : readCart();
+  });
 
   useEffect(() => {
     if (!hydrated) return;
@@ -48,7 +54,7 @@ export default function CartPageContent() {
   }, [hydrated]);
 
   const resolvedLines: ResolvedCartLine[] = useMemo(
-    () => resolveCart(cart),
+    () => initialProducts.length ? resolveCartAgainstCatalog(cart, initialProducts) : resolveCart(cart),
     [cart],
   );
   const subtotal = useMemo(
