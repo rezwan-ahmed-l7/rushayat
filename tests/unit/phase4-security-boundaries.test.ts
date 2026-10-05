@@ -18,7 +18,7 @@ const migrationPath = join(
   "..",
   "supabase",
   "migrations",
-  "0006_phase4_security_boundaries.sql",
+  "0006_phase4a_security_hardening.sql",
 );
 const migration = readFileSync(migrationPath, "utf8");
 
