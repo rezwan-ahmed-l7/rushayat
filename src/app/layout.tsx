@@ -98,7 +98,10 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <SocialLinksProvider value={socialLinks}>\n          <CustomerDataSync />\n          {children}\n        </SocialLinksProvider>
+        <SocialLinksProvider value={socialLinks}>
+          <CustomerDataSync />
+          {children}
+        </SocialLinksProvider>
       </body>
     </html>
   );
