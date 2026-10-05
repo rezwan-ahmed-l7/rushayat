@@ -28,7 +28,8 @@ export function useWishlist() {
       }
     };
     window.addEventListener("storage", refresh);
-    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);\n    window.addEventListener("rushayat-customer-data-synced", refreshRemote);
+    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
+    window.addEventListener("rushayat-customer-data-synced", refreshRemote);
 
     async function loadRemote() {
       try {
@@ -45,7 +46,8 @@ export function useWishlist() {
     return () => {
       active = false;
       window.removeEventListener("storage", refresh);
-      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);\n      window.removeEventListener("rushayat-customer-data-synced", refreshRemote);
+      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
+      window.removeEventListener("rushayat-customer-data-synced", refreshRemote);
     };
   }, [mounted]);
 
