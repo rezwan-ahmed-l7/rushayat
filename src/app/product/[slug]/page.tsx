@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import ProductPageContent from "@/components/product/ProductPageContent";
-import { products } from "@/lib/catalog";
 import { getStorefrontProduct } from "@/lib/catalog/storefront";
 
 export async function generateMetadata({
