@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getSocialLinks } from "@/lib/social/links";
 import { SocialLinksProvider } from "@/components/shared/SocialLinksProvider";
+import CustomerDataSync from "@/components/customer/CustomerDataSync";
 
 /**
  * The site origin used to resolve relative URLs in metadata
@@ -97,7 +98,10 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <SocialLinksProvider value={socialLinks}>{children}</SocialLinksProvider>
+        <SocialLinksProvider value={socialLinks}>
+          <CustomerDataSync />
+          {children}
+        </SocialLinksProvider>
       </body>
     </html>
   );

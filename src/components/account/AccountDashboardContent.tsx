@@ -20,6 +20,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { mockAddresses } from "@/lib/mock/addresses";
 import { safeFormatDate } from "@/lib/safe";
+import CustomerIdentityCard from "@/components/customer/CustomerIdentityCard";
 
 function formatJoinedMonth(): string {
   return safeFormatDate(new Date(), undefined, {
@@ -143,42 +144,7 @@ export default function AccountDashboardContent() {
 
         <section className="ed-account-section">
           <div className="site-shell">
-            {/* Profile / identity card */}
-            <article className="ed-account-profile" id="account-overview">
-              <div className="ed-account-profile-avatar" aria-hidden="true">
-                <BrandLogo size={56} variant="soft" withRing />
-              </div>
-              <div className="ed-account-profile-body">
-                <span className="ed-account-profile-eyebrow">
-                  Signed in
-                </span>
-                <h2>
-                  Sample <em>Customer</em>
-                </h2>
-                <ul className="ed-account-profile-meta">
-                  <li>
-                    <Icon name="user" size={11} aria-hidden />
-                    <span>+880 1700 000 000</span>
-                  </li>
-                  <li>
-                    <Icon name="info" size={11} aria-hidden />
-                    <span>Member since {formatJoinedMonth()}</span>
-                  </li>
-                  <li>
-                    <Icon name="shield" size={11} aria-hidden />
-                    <span>Guest checkout also enabled</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="ed-account-profile-cta">
-                <Link
-                  href="/chat"
-                  className="btn btn-secondary"
-                >
-                  <Icon name="chat" size={12} /> Talk to us
-                </Link>
-              </div>
-            </article>
+            <CustomerIdentityCard />
 
             {/* Stats row */}
             <ol className="ed-account-stats" aria-label="Account summary">

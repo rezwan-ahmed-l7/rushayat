@@ -9,6 +9,7 @@ import { useHasMounted } from "@/hooks/useHasMounted";
 import { readCart, writeCart } from "@/lib/cart";
 import { STORAGE_KEYS } from "@/lib/store/keys";
 import type { Availability } from "@/lib/types";
+import { addToCartAction } from "@/lib/cart/actions";
 
 export type Product = CatalogProduct & {
   availability?: Availability;
@@ -79,20 +80,32 @@ export default function ProductCard({
       ? product.stockCount
       : null;
 
-  function quickAdd() {
+  async function quickAdd() {
     if (!canPurchase) return;
-    const cart = readCart();
-    const existing = cart.find((line) => line.slug === product.slug);
-    if (existing) existing.quantity += 1;
-    else cart.push({ slug: product.slug, quantity: 1 });
-    writeCart(cart);
-    window.dispatchEvent(new Event(STORAGE_KEYS.cartUpdatedEvent));
+    try {
+      const result = await addToCartAction({ productId: product.id, quantity: 1 });
+      if (result.ok) {
+        window.dispatchEvent(new Event(STORAGE_KEYS.cartUpdatedEvent));
+      } else {
+        const cart = readCart();
+        const existing = cart.find((line) => line.slug === product.slug);
+        if (existing) existing.quantity += 1;
+        else cart.push({ slug: product.slug, quantity: 1 });
+        writeCart(cart);
+      }
+    } catch {
+      const cart = readCart();
+      const existing = cart.find((line) => line.slug === product.slug);
+      if (existing) existing.quantity += 1;
+      else cart.push({ slug: product.slug, quantity: 1 });
+      writeCart(cart);
+    }
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   }
 
   function toggleSave() {
-    wishlist.toggle(product.slug);
+    void wishlist.toggle(product.slug, product.id);
   }
 
   function toggleLove(event: React.MouseEvent | React.KeyboardEvent) {
@@ -242,7 +255,7 @@ export default function ProductCard({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                quickAdd();
+                void quickAdd();
               }}
             >
               <Icon name={justAdded ? "check" : "bag"} size={14} />
