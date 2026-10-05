@@ -55,7 +55,8 @@ export default function CustomerDataSync() {
           localStorage.removeItem("rushayat-cart");
           localStorage.removeItem("rushayat-wishlist");
           window.dispatchEvent(new Event("rushayat-cart-updated"));
-          window.dispatchEvent(new Event("rushayat-wishlist-updated"));\n          window.dispatchEvent(new Event("rushayat-customer-data-synced"));
+          window.dispatchEvent(new Event("rushayat-wishlist-updated"));
+          window.dispatchEvent(new Event("rushayat-customer-data-synced"));
         }
       } catch {
         // Keep guest data locally if remote synchronization fails.
