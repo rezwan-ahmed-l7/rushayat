@@ -17,6 +17,6 @@ export const metadata: Metadata = {
 export default async function CartPage() {
   const user = await getAuthenticatedUser();
   const initialCart = user ? await getOrCreateActiveCart() : null;
-  const catalog = user ? await getStorefrontCatalog() : null;
-  return <CartPageContent initialCart={initialCart} initialProducts={catalog?.products ?? []} />;
+  const catalog = await getStorefrontCatalog();
+  return <CartPageContent initialCart={initialCart} initialProducts={catalog.products} />;
 }
