@@ -17,8 +17,18 @@ export function useWishlist() {
     if (!mounted) return;
     let active = true;
     const refresh = () => setItems(readWishlist());
+    const refreshRemote = async () => {
+      try {
+        const result = await syncWishlistAction([]);
+        if (!active || !result.ok) return;
+        setAuthenticated(true);
+        setItems(result.items.map((item) => ({ slug: item.slug, addedAt: item.addedAt })));
+      } catch {
+        // Keep local fallback.
+      }
+    };
     window.addEventListener("storage", refresh);
-    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
+    window.addEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);\n    window.addEventListener("rushayat-customer-data-synced", refreshRemote);
 
     async function loadRemote() {
       try {
@@ -35,7 +45,7 @@ export function useWishlist() {
     return () => {
       active = false;
       window.removeEventListener("storage", refresh);
-      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);
+      window.removeEventListener(STORAGE_KEYS.wishlistUpdatedEvent, refresh);\n      window.removeEventListener("rushayat-customer-data-synced", refreshRemote);
     };
   }, [mounted]);
 
