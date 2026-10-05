@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const root=process.cwd();
+const shop=readFileSync(join(root,'src/app/shop/page.tsx'),'utf8');
+const search=readFileSync(join(root,'src/app/search/page.tsx'),'utf8');
+const product=readFileSync(join(root,'src/app/product/[slug]/page.tsx'),'utf8');
+const adapter=readFileSync(join(root,'src/lib/catalog/storefront.ts'),'utf8');
+test('shop and search routes load catalog server-side',()=>{assert.match(shop,/getStorefrontCatalog/);assert.match(search,/getStorefrontCatalog/);});
+test('PDP loads product details server-side',()=>{assert.match(product,/getStorefrontProduct/);assert.match(product,/initialProduct/);});
+test('adapter uses safe catalog layer',()=>{assert.match(adapter,/getVisibleCategories/);assert.match(adapter,/getVisibleProducts/);assert.match(adapter,/getProductBySlug/);});
+test('customer adapter does not expose exact stock',()=>{assert.doesNotMatch(adapter,/stock_quantity|stockQuantity/);});
+test('catalog images use product-images bucket',()=>{assert.match(adapter,/product-images/);});

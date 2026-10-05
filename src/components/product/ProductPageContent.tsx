@@ -16,13 +16,13 @@ import {
 import { BackToLink } from "@/components/shared/Brand";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
-import { formatBDT, getProduct, products } from "@/lib/catalog";
+import { formatBDT, type Product } from "@/lib/catalog";
 import { readCart, writeCart, encodeCartSlug } from "@/lib/cart";
 
-export default function ProductPageContent({ slug }: { slug: string }) {
+export default function ProductPageContent({ slug, initialProduct, initialImages = [] }: { slug: string; initialProduct: Product | null; initialImages?: string[] }) {
   const hydrated = useHasMounted();
 
-  const product = getProduct(slug);
+  const product = initialProduct;
   const [quantity, setQuantity] = useState(1);
   const [selectedVariation, setSelectedVariation] = useState<string | null>(
     product?.hasVariations && product.variations?.[0]

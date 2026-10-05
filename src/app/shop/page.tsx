@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ShopPageContent from "@/components/shop/ShopPageContent";
+import { getStorefrontCatalog } from "@/lib/catalog/storefront";
 
 export const metadata: Metadata = {
   title: "Shop the collection",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ShopPage() {
-  return <ShopPageContent />;
+export default async function ShopPage() {
+  const catalog = await getStorefrontCatalog();
+  return <ShopPageContent initialCategories={catalog.categories} initialProducts={catalog.products} />;
 }
