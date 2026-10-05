@@ -13,7 +13,10 @@ import {
   BrandFlower,
   ChapterMark,
 } from "@/components/shared/Brand";
-import { categories, products } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
+
+const fallbackCategories: { name: string; slug: string; image: string }[] = [];
+
 
 type SortKey =
   | "featured"
@@ -43,8 +46,12 @@ const PRICE_PRESETS: ReadonlyArray<{
 
 export default function ShopPageContent({
   initialQuery = "",
+  initialCategories = fallbackCategories,
+  initialProducts = [],
 }: {
   initialQuery?: string;
+  initialCategories?: { name: string; slug: string; image: string }[];
+  initialProducts?: Product[];
 }) {
   // The browse/search view reads search params via useSearchParams,
   // which Next.js requires to be wrapped in a Suspense boundary.
@@ -52,7 +59,7 @@ export default function ShopPageContent({
   // own the URL-driven state.
   return (
     <Suspense fallback={<ShopPageFallback />}>
-      <ShopPageContentInner initialQuery={initialQuery} />
+      <ShopPageContentInner initialQuery={initialQuery} initialCategories={initialCategories} initialProducts={initialProducts} />
     </Suspense>
   );
 }
@@ -96,9 +103,9 @@ function ShopPageFallback() {
 }
 
 function ShopPageContentInner({
-  initialQuery = "",
+  initialQuery = "", initialCategories, initialProducts,
 }: {
-  initialQuery?: string;
+  initialQuery?: string; initialCategories: { name: string; slug: string; image: string }[]; initialProducts: Product[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -112,6 +119,8 @@ function ShopPageContentInner({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const pageSize = 12;
+  const categories = initialCategories;
+  const products = initialProducts;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
