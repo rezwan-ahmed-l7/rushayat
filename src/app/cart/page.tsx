@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import CartPageContent from "@/components/cart/CartPageContent";
+import { getAuthenticatedUser } from "@/lib/auth/server";
+import { getOrCreateActiveCart } from "@/lib/cart/server";
 
 export const metadata: Metadata = {
   title: "Your bag",
@@ -11,6 +13,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CartPage() {
-  return <CartPageContent />;
+export default async function CartPage() {
+  const user = await getAuthenticatedUser();
+  const initialCart = user ? await getOrCreateActiveCart() : null;
+  return <CartPageContent initialCart={initialCart} />;
 }
