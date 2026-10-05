@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ProductPageContent from "@/components/product/ProductPageContent";
-import { getStorefrontProduct } from "@/lib/catalog/storefront";
+import { getStorefrontCatalog, getStorefrontProduct } from "@/lib/catalog/storefront";
 
 export async function generateMetadata({
   params,
@@ -49,5 +49,9 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
   const data = await getStorefrontProduct(slug);
-  return <ProductPageContent slug={slug} initialProduct={data?.product ?? null} initialImages={data?.images ?? []} />;
+  const catalog = data ? await getStorefrontCatalog() : null;
+  const relatedProducts = catalog && data
+    ? catalog.products.filter((item) => item.category === data.product.category)
+    : [];
+  return <ProductPageContent slug={slug} initialProduct={data?.product ?? null} initialImages={data?.images ?? []} relatedProducts={relatedProducts} />;
 }
