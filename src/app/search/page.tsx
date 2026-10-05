@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ShopPageContent from "@/components/shop/ShopPageContent";
+import { getStorefrontCatalog } from "@/lib/catalog/storefront";
 
 /**
  * The /search route renders the existing shop view — the
@@ -31,5 +32,6 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const params = await searchParams;
-  return <ShopPageContent initialQuery={params.q ?? ""} />;
+  const catalog = await getStorefrontCatalog();
+  return <ShopPageContent initialQuery={params.q ?? ""} initialCategories={catalog.categories} initialProducts={catalog.products} />;
 }
