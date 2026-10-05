@@ -320,7 +320,7 @@ export default function WishlistContent() {
                       <button
                         type="button"
                         className="ed-wishlist-card-remove"
-                        onClick={() => wishlist.toggle(entry.product.slug)}
+                        onClick={() => void wishlist.toggle(entry.product.slug, entry.product.id)}
                         aria-label={`Remove ${entry.product.name} from wishlist`}
                       >
                         <Icon name="x" size={11} /> Remove
