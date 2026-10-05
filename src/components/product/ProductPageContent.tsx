@@ -16,7 +16,7 @@ import {
 import { BackToLink } from "@/components/shared/Brand";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useHasMounted } from "@/hooks/useHasMounted";
-import { formatBDT, products, type Product } from "@/lib/catalog";
+import { formatBDT, type Product } from "@/lib/catalog";
 import { readCart, writeCart, encodeCartSlug } from "@/lib/cart";
 
 export default function ProductPageContent({ slug, initialProduct, initialImages = [] }: { slug: string; initialProduct: Product | null; initialImages?: string[] }) {
