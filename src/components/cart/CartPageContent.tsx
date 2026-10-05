@@ -76,7 +76,8 @@ export default function CartPageContent({ initialCart = null, initialProducts = 
     if (initialCart) {
       const { productSlug, variationId } = lineSlugParts(slug);
       const product = initialProducts.find((item) => item.slug === productSlug);
-      if (product) void setCartQuantityAction({ productId: product.id, variationId, quantity }).catch(() => setCart(cart));
+      const serverItem = initialCart?.items.find((item) => item.product_id && item.product.slug === productSlug && (item.variation_id ?? null) === variationId);
+      if (product && serverItem) void setCartQuantityAction({ productId: serverItem.product_id, variationId, quantity }).catch(() => setCart(cart));
     } else writeCart(next);
   };
 
@@ -86,7 +87,8 @@ export default function CartPageContent({ initialCart = null, initialProducts = 
     if (initialCart) {
       const { productSlug, variationId } = lineSlugParts(slug);
       const product = initialProducts.find((item) => item.slug === productSlug);
-      if (product) void setCartQuantityAction({ productId: product.id, variationId, quantity: 0 }).catch(() => setCart(cart));
+      const serverItem = initialCart?.items.find((item) => item.product_id && item.product.slug === productSlug && (item.variation_id ?? null) === variationId);
+      if (product && serverItem) void setCartQuantityAction({ productId: serverItem.product_id, variationId, quantity: 0 }).catch(() => setCart(cart));
     } else writeCart(next);
   };
 
