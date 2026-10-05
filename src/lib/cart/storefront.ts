@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/catalog";
-import type { CartLine, ResolvedCartLine } from "./index";
+import type { CartLine, ResolvedCartLine } from "@/lib/cart";
 
 export function resolveCartAgainstCatalog(cart: CartLine[], products: Product[]): ResolvedCartLine[] {
   return cart.map((line) => {
