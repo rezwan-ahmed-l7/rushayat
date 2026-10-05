@@ -66,11 +66,11 @@ begin
   if not p_has_variations and (p_stock_quantity is null or p_stock_quantity < 0) then raise exception 'Non-variation products require valid stock.'; end if;
 
   if p_id is null then
-    insert into products(category_id,name,slug,description,has_variations,base_price,sale_price,stock_quantity,low_stock_threshold,availability_status,is_archived,is_visible)
+    insert into products(category_id,name,slug,description,has_variations,base_price,offer_price,stock_quantity,low_stock_threshold,availability_status,is_archived,is_visible)
     values(p_category_id,trim(p_name),lower(trim(p_slug)),coalesce(p_description,''),p_has_variations,p_base_price,p_sale_price,p_stock_quantity,p_low_stock_threshold,p_availability,coalesce(p_is_archived,false),coalesce(p_is_visible,true))
     returning id into v_id;
   else
-    update products set category_id=p_category_id,name=trim(p_name),slug=lower(trim(p_slug)),description=coalesce(p_description,''),has_variations=p_has_variations,base_price=p_base_price,sale_price=p_sale_price,stock_quantity=p_stock_quantity,low_stock_threshold=p_low_stock_threshold,availability_status=p_availability,is_archived=coalesce(p_is_archived,false),is_visible=coalesce(p_is_visible,true)
+    update products set category_id=p_category_id,name=trim(p_name),slug=lower(trim(p_slug)),description=coalesce(p_description,''),has_variations=p_has_variations,base_price=p_base_price,offer_price=p_sale_price,stock_quantity=p_stock_quantity,low_stock_threshold=p_low_stock_threshold,availability_status=p_availability,is_archived=coalesce(p_is_archived,false),is_visible=coalesce(p_is_visible,true)
     where id=p_id returning id into v_id;
     if v_id is null then raise exception 'Product not found.'; end if;
   end if;
@@ -106,7 +106,7 @@ begin
   values(p_product_id,trim(p_name),nullif(trim(p_color),''),nullif(trim(p_size),''),p_price,p_stock_quantity,p_low_stock_threshold,coalesce(p_is_active,true))
   returning id into v_id;
  else
-  update product_variations set product_id=p_product_id,label=trim(p_name),color=nullif(trim(p_color),''),size=nullif(trim(p_size),''),price=p_price,stock_quantity=p_stock_quantity,low_stock_threshold=p_low_stock_threshold,is_active=coalesce(p_is_active,true)
+  update product_variations set product_id=p_product_id,label=trim(p_name),color=nullif(trim(p_color),''),size=nullif(trim(p_size),''),price=p_price,offer_price=p_offer_price,description=coalesce(p_description,''),availability=p_availability,stock_quantity=p_stock_quantity,low_stock_threshold=p_low_stock_threshold,is_active=coalesce(p_is_active,true)
   where id=p_id returning id into v_id;
   if v_id is null then raise exception 'Variation not found.'; end if;
  end if;
