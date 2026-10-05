@@ -8,5 +8,5 @@ const server=readFileSync(join(root,"src/lib/admin/catalog.ts"),"utf8");
 test("catalog mutations require admin authorization",()=>{assert.match(sql,/public\.is_admin\(auth\.uid\(\)\)/);assert.match(server,/requireAdmin/g);});
 test("direct customer catalog writes are revoked",()=>{assert.match(sql,/revoke insert,update,delete on public\.products, public\.categories, public\.product_variations, public\.product_images from authenticated/);});
 test("admin product management preserves all three availability states",()=>{assert.match(sql,/product_availability/);assert.match(server,/REQUESTABLE/);});
-test("stock is admin-managed and non-negative",()=>{assert.match(sql,/p_stock_quantity < 0/);assert.match(sql,/stock_quantity/);});
+test("stock is admin-managed and non-negative",()=>{assert.match(sql,/p_stock_quantity < 0/);assert.match(sql,/stock_quantity/); assert.match(sql,/offer_price/); assert.match(sql,/availability/);});
 test("archive removes product from storefront visibility",()=>{assert.match(sql,/is_archived=true,is_visible=false/);});
