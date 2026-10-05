@@ -12,7 +12,9 @@ import {
   ChapterMark,
 } from "@/components/shared/Brand";
 import { BackToLink } from "@/components/shared/Brand";
-import { formatBDT } from "@/lib/catalog";
+import { formatBDT, type Product } from "@/lib/catalog";
+import type { CartView } from "@/lib/cart/types";
+import { resolveCartAgainstCatalog } from "@/lib/cart/storefront";
 import { STORAGE_KEYS } from "@/lib/store/keys";
 import {
   cartSubtotal,
@@ -28,17 +30,25 @@ import {
   getBargainTooltip,
 } from "@/lib/mock/bargain";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import { setCartQuantityAction } from "@/lib/cart/actions";
 
-export default function CartPageContent() {
+function lineSlugParts(slug: string) { const i = slug.indexOf("::"); return i === -1 ? { productSlug: slug, variationId: null } : { productSlug: slug.slice(0, i), variationId: slug.slice(i + 2) }; }
+
+export default function CartPageContent({ initialCart = null, initialProducts = [] }: { initialCart?: CartView | null; initialProducts?: Product[] }) {
   const hydrated = useHasMounted();
-  const [cart, setCart] = useState<CartLine[]>(() =>
-    typeof window === "undefined" ? [] : readCart(),
-  );
+  const [cart, setCart] = useState<CartLine[]>(() => {
+    if (initialCart) return initialCart.items.map((item) => ({
+      slug: item.product.slug + (item.variation_id ? `::${item.variation_id}` : ""),
+      quantity: item.quantity,
+    }));
+    return typeof window === "undefined" ? [] : readCart();
+  });
 
   useEffect(() => {
     if (!hydrated) return;
     const sync = () => setCart(readCart());
-    sync();
+    if (!initialCart) sync();
+    if (initialCart) return;
     window.addEventListener("storage", sync);
     window.addEventListener(STORAGE_KEYS.cartUpdatedEvent, sync);
     return () => {
@@ -48,7 +58,7 @@ export default function CartPageContent() {
   }, [hydrated]);
 
   const resolvedLines: ResolvedCartLine[] = useMemo(
-    () => resolveCart(cart),
+    () => initialProducts.length ? resolveCartAgainstCatalog(cart, initialProducts) : resolveCart(cart),
     [cart],
   );
   const subtotal = useMemo(
@@ -64,13 +74,23 @@ export default function CartPageContent() {
             line.slug === slug ? { ...line, quantity } : line,
           );
     setCart(next);
-    writeCart(next);
+    if (initialCart) {
+      const { productSlug, variationId } = lineSlugParts(slug);
+      const product = initialProducts.find((item) => item.slug === productSlug);
+      const serverItem = initialCart?.items.find((item) => item.product_id && item.product.slug === productSlug && (item.variation_id ?? null) === variationId);
+      if (product && serverItem) void setCartQuantityAction({ productId: serverItem.product_id, variationId, quantity }).catch(() => setCart(cart));
+    } else writeCart(next);
   };
 
   const remove = (slug: string) => {
     const next = cart.filter((line) => line.slug !== slug);
     setCart(next);
-    writeCart(next);
+    if (initialCart) {
+      const { productSlug, variationId } = lineSlugParts(slug);
+      const product = initialProducts.find((item) => item.slug === productSlug);
+      const serverItem = initialCart?.items.find((item) => item.product_id && item.product.slug === productSlug && (item.variation_id ?? null) === variationId);
+      if (product && serverItem) void setCartQuantityAction({ productId: serverItem.product_id, variationId, quantity: 0 }).catch(() => setCart(cart));
+    } else writeCart(next);
   };
 
   const bargainActive = isBargainActive(mockBargainSettings);

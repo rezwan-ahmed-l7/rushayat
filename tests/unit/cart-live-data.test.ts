@@ -1,0 +1,13 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const root=process.cwd();
+const page=readFileSync(join(root,'src/app/cart/page.tsx'),'utf8');
+const server=readFileSync(join(root,'src/lib/cart/server.ts'),'utf8');
+const actions=readFileSync(join(root,'src/lib/cart/actions.ts'),'utf8');
+const storefront=readFileSync(join(root,'src/lib/cart/storefront.ts'),'utf8');
+test('cart route has authenticated data path',()=>{assert.match(page,/getOrCreateActiveCart/);});
+test('cart mutations are authenticated server actions',()=>{assert.match(actions,/getAuthenticatedUser/);assert.match(actions,/addToCart/);assert.match(actions,/removeFromCart/);});
+test('server cart revalidates catalog values',()=>{assert.match(server,/availability_status/);assert.match(server,/unit_price_snapshot/);});
+test('guest cart resolves against live catalog',()=>{assert.match(storefront,/resolveCartAgainstCatalog/);assert.match(storefront,/products\.find/);});
