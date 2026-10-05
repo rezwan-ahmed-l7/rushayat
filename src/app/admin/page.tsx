@@ -1,38 +1,14 @@
 import Link from "next/link";
 import { getAdminDashboardStats } from "@/lib/admin/dashboard";
-
-export const dynamic = "force-dynamic";
-
-function money(value: number | null) {
-  return value === null ? "Unavailable" : "৳" + value.toLocaleString("en-BD", { maximumFractionDigits: 2 });
-}
-
-export default async function AdminDashboardPage() {
-  const stats = await getAdminDashboardStats();
-  const metrics = [
-    ["Today's sales", money(stats.todaySales)],
-    ["This month's sales", money(stats.monthSales)],
-    ["Total orders", stats.totalOrders],
-    ["Pending payments", stats.pendingPayments],
-    ["Processing", stats.processingOrders],
-    ["Out for delivery", stats.outForDelivery],
-    ["Delivered", stats.deliveredOrders],
-    ["Pending bargains", stats.pendingBargains],
-    ["Product requests", stats.productRequests],
-    ["Unread notifications", stats.unreadNotifications],
-  ];
-
-  return (
-    <section className="admin-dashboard" aria-labelledby="admin-dashboard-title">
-      <header className="admin-dashboard__head">
-        <div><p className="admin-dashboard__eyebrow">Operations</p><h2 id="admin-dashboard-title">Rushayat overview</h2><p>Live operational metrics from the database. No mock numbers are shown.</p></div>
-        <Link href="/admin/settings" className="btn btn-secondary">Settings</Link>
-      </header>
-      <div className="admin-dashboard__grid">
-        {metrics.map(([label, value]) => (
-          <article key={label} className="admin-dashboard__card"><p>{label}</p><strong>{value}</strong></article>
-        ))}
-      </div>
-    </section>
-  );
+import styles from "./admin-page.module.css";
+export const dynamic="force-dynamic";
+function money(value:number|null){return value===null?"Unavailable":"৳"+value.toLocaleString("en-BD",{maximumFractionDigits:2})}
+const quickLinks=[["Orders","/admin/orders","Review incoming orders and fulfilment status."],["Payments","/admin/payments","Review payment obligations and verification work."],["Conversations","/admin/conversations","Continue private customer purchase conversations."],["Products","/admin/products","Manage the storefront catalog when CRUD is connected."]];
+export default async function AdminDashboardPage(){
+ const stats=await getAdminDashboardStats();
+ const metrics=[["Today's sales",money(stats.todaySales),"Revenue"],["This month's sales",money(stats.monthSales),"Revenue"],["Total orders",stats.totalOrders,"All orders"],["Pending payments",stats.pendingPayments,"Needs review"],["Processing",stats.processingOrders,"Order status"],["Out for delivery",stats.outForDelivery,"Shipment status"],["Delivered",stats.deliveredOrders,"Completed"],["Pending bargains",stats.pendingBargains,"Needs action"],["Product requests",stats.productRequests,"Customer demand"],["Unread notifications",stats.unreadNotifications,"Attention"]];
+ return <section className={styles.page}><header className={styles.head}><div><p className={styles.eyebrow}>Overview</p><h2>Good evening, Rushayat.</h2><p className={styles.lede}>A focused view of the work that needs attention across the store.</p></div><span className={styles.live}><span/>Live data</span></header>
+ <div><div className={styles.sectionHead}><div><p className={styles.eyebrow}>At a glance</p><h3>Store performance</h3></div></div><div className={styles.metrics}>{metrics.map(([label,value,hint])=><article key={label} className={styles.metric}><p>{label}</p><strong>{value}</strong><span>{hint}</span></article>)}</div></div>
+ <div className={styles.lower}><section className={styles.panel}><div className={styles.sectionHead}><div><p className={styles.eyebrow}>Shortcuts</p><h3>Workspaces</h3></div></div><div className={styles.quick}>{quickLinks.map(([label,href,description])=><Link key={href} href={href} className={styles.quickCard}><span>{label}</span><p>{description}</p><b>→</b></Link>)}</div></section><aside className={styles.panel+" "+styles.note}><p className={styles.eyebrow}>System boundary</p><h3>UI is ready. Data connects by module.</h3><p>This workspace intentionally avoids invented mock records. Each module can connect to its authoritative Supabase data layer as that backend slice is completed.</p></aside></div>
+ </section>
 }
