@@ -1,10 +1,9 @@
-"use client";
-
 import Link from "next/link";
 import Icon from "@/components/shared/Icon";
 import StorefrontHeader from "@/components/shared/StorefrontHeader";
 import StorefrontFooter from "@/components/shared/StorefrontFooter";
 import ProductCard from "@/components/shared/ProductCard";
+import InstagramStrip from "@/components/home/InstagramStrip";
 import {
   BrandFlower,
   BrandMonogram,
@@ -256,48 +255,9 @@ export default function HomePageContent() {
         </EditorialSection>
 
         {/* ============================================================
-            INSTAGRAM STRIP — @rushayat_official
+            INSTAGRAM STRIP — destination comes from admin settings
            ============================================================ */}
-        <EditorialSection
-          variant="default"
-          watermark="none"
-          className="ed-igra ed-igra-modern"
-        >
-          <div className="site-shell">
-            <header className="ed-featured-head">
-              <div>
-                <p className="ed-featured-eyebrow">Follow The Studio</p>
-                <h2 className="ed-featured-title">
-                  <em>@rushayat_official</em>
-                </h2>
-              </div>
-              <div></div>
-              <a
-                href="https://instagram.com/rushayat_official"
-                target="_blank"
-                rel="noreferrer"
-                className="ed-categories-viewall"
-              >
-                View on Instagram <Icon name="instagram" size={12} />
-              </a>
-            </header>
-            <div className="ed-igra-strip-modern">
-              {products.slice(0, 7).map((product) => (
-                <a
-                  key={product.slug}
-                  href={`/product/${product.slug}`}
-                  className="ed-igra-tile-modern"
-                  aria-label={`View ${product.name}`}
-                >
-                  <img src={product.image} alt={product.name} loading="lazy" />
-                  <span className="ed-igra-tile-overlay-modern" aria-hidden="true">
-                    <Icon name="instagram" size={18} />
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </EditorialSection>
+        <InstagramStrip />
 
       </main>
 

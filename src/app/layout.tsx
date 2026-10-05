@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { getSocialLinks } from "@/lib/social/links";
+import { SocialLinksProvider } from "@/components/shared/SocialLinksProvider";
 
 /**
  * The site origin used to resolve relative URLs in metadata
@@ -71,9 +73,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Fetch the admin-configured social destinations once at the
+  // root layout so every page renders the same values and the
+  // server-side Supabase client stays out of the client bundle.
+  // The provider hands the values to client components via a
+  // React Context — see `SocialLinksProvider`.
+  const socialLinks = await getSocialLinks();
   return (
     <html lang="en">
       <head>
@@ -88,7 +96,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <SocialLinksProvider value={socialLinks}>{children}</SocialLinksProvider>
+      </body>
     </html>
   );
 }

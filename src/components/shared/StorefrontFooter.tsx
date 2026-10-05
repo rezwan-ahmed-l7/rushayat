@@ -3,10 +3,10 @@
 import Link from "next/link";
 import Icon from "./Icon";
 import { BrandMonogram } from "./Brand";
-import { getSocialLinks } from "@/lib/social/links";
+import { useSocialLinks } from "./SocialLinksProvider";
 
 /**
- * Editorial footer composition.
+ * Editorial footer composition (client-side renderer).
  *
  *  - A compact dark band with a brand panel (italic gold
  *    wordmark, description, social circles) plus three
@@ -14,19 +14,18 @@ import { getSocialLinks } from "@/lib/social/links";
  *  - A baseline row holding the year + a small monogram
  *    signature on the right.
  *
- * Social icons (Facebook, Instagram, WhatsApp) render
- * structurally so the layout is in place. Their destinations
- * come from `src/lib/social/links.ts` — which currently
- * returns `null` for every social because no verified
- * Rushayat social identity has been provided yet. When
- * verified destinations land (admin-settings phase), the
- * same module will return non-null values and the icons
- * become real anchor links automatically. Until then the
- * icons render as muted, non-clickable affordances and a
- * tooltip explains the deferred state.
+ * Social destinations are read from the
+ * `<SocialLinksProvider>` context, which is populated by the
+ * root server layout from `public.social_settings`. This keeps
+ * the server-only Supabase code out of the client bundle.
+ *
+ * The footer keeps the existing Rushayat visual design — when a
+ * channel is unconfigured the corresponding circle renders as a
+ * muted, non-clickable span with an explanatory tooltip (the
+ * existing `.footer-social-circle--deferred` style).
  */
 export default function StorefrontFooter() {
-  const social = getSocialLinks();
+  const social = useSocialLinks();
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="site-shell footer-grid">
@@ -46,7 +45,7 @@ export default function StorefrontFooter() {
               <a
                 href={social.facebook}
                 aria-label="Rushayat on Facebook"
-                rel="noreferrer"
+                rel="noreferrer noopener"
                 target="_blank"
                 className="footer-social-circle"
               >
@@ -68,7 +67,7 @@ export default function StorefrontFooter() {
               <a
                 href={social.instagram}
                 aria-label="Rushayat on Instagram"
-                rel="noreferrer"
+                rel="noreferrer noopener"
                 target="_blank"
                 className="footer-social-circle"
               >
@@ -90,7 +89,7 @@ export default function StorefrontFooter() {
               <a
                 href={social.whatsapp}
                 aria-label="Chat with Rushayat on WhatsApp"
-                rel="noreferrer"
+                rel="noreferrer noopener"
                 target="_blank"
                 className="footer-social-circle"
               >

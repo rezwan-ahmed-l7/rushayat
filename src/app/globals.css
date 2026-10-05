@@ -11266,3 +11266,211 @@ main > section + section {
   .ed-chat-composer-attach { width: 32px; height: 32px; }
   .ed-chat-composer-send { width: 36px; height: 36px; }
 }
+
+/* ============================================================
+   ADMIN SETTINGS — Social destinations
+   ------------------------------------------------------------
+   Minimal, additive styles for the Phase-2 admin social form.
+   Reuses the existing design tokens (--ink, --bg, --line,
+   --gold-soft, --font-display, --font-body) and the global .btn
+   system so this block doesn't introduce a parallel design
+   language.
+   ============================================================ */
+.admin-settings {
+  padding: 56px 0 96px;
+  background: var(--bg);
+  min-height: 60vh;
+}
+.admin-settings-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 720px;
+}
+.admin-settings-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-settings-eyebrow {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin: 0;
+}
+.admin-settings-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.05;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+.admin-settings-lede {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: 540px;
+}
+.admin-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 28px 32px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+}
+.admin-settings-card h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0;
+  font-weight: 500;
+}
+.admin-settings-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.admin-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 32px 32px 36px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-field-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.admin-field-input {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  transition: border-color var(--t-base) var(--ease-quick),
+              box-shadow var(--t-base) var(--ease-quick);
+}
+.admin-field-input:focus-visible {
+  outline: none;
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 3px rgba(214, 182, 104, 0.22);
+}
+.admin-field-input[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(180, 60, 60, 0.16);
+}
+.admin-field-input:disabled {
+  background: var(--line-soft);
+  cursor: not-allowed;
+}
+.admin-field-hint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.admin-field-error {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+.admin-settings-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--bg);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.admin-settings-preview h3 {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+  font-weight: 600;
+}
+.admin-settings-preview ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-settings-preview li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.admin-settings-preview-label {
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+.admin-settings-preview-value {
+  color: var(--ink);
+  word-break: break-all;
+}
+.admin-settings-preview-value code {
+  font-family: var(--font-body);
+  font-size: 12px;
+  background: var(--line-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.admin-settings-preview-empty {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.admin-settings-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.admin-settings-banner--error {
+  background: rgba(180, 60, 60, 0.08);
+  border: 1px solid rgba(180, 60, 60, 0.28);
+  color: var(--danger);
+}
+.admin-settings-banner--success {
+  background: rgba(76, 142, 90, 0.10);
+  border: 1px solid rgba(76, 142, 90, 0.32);
+  color: #2e6a45;
+}
+.admin-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+}
