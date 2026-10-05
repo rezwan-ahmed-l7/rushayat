@@ -56,14 +56,14 @@ export async function saveAdminProduct(input: {
 
 export async function saveAdminVariation(input: {
   id?: string | null; productId: string; name: string; color?: string | null; size?: string | null;
-  price: number; stockQuantity: number; lowStockThreshold?: number | null; isActive?: boolean;
+  price: number; offerPrice?: number | null; description?: string | null; availability?: "AVAILABLE" | "UNAVAILABLE" | "REQUESTABLE"; stockQuantity: number; lowStockThreshold?: number | null; isActive?: boolean;
 }) {
   await requireAdmin();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_save_variation", {
     p_id: input.id ?? null, p_product_id: input.productId, p_name: input.name,
     p_color: input.color ?? null, p_size: input.size ?? null, p_price: input.price,
-    p_offer_price: null, p_description: null, p_availability: "AVAILABLE",
+    p_offer_price: input.offerPrice ?? null, p_description: input.description ?? null, p_availability: input.availability ?? "AVAILABLE",
     p_stock_quantity: input.stockQuantity, p_low_stock_threshold: input.lowStockThreshold ?? null,
     p_is_active: input.isActive ?? true,
   });
