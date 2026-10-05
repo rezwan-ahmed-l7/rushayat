@@ -47,7 +47,8 @@ export default function CartPageContent({ initialCart = null, initialProducts = 
   useEffect(() => {
     if (!hydrated) return;
     const sync = () => setCart(readCart());
-    sync();
+    if (!initialCart) sync();
+    if (initialCart) return;
     window.addEventListener("storage", sync);
     window.addEventListener(STORAGE_KEYS.cartUpdatedEvent, sync);
     return () => {
