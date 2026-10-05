@@ -359,15 +359,34 @@ begin
     return true;
   end if;
 
-  -- COD can finalize immediately. bKash allocations must be verified first.
+  -- COD can finalize immediately. A bKash order requires at least one
+  -- verified bKash payment and must have no unresolved submitted/pending
+  -- bKash attempt. Rejected attempts do not block a later retry.
   if exists (
     select 1
     from public.payments p
     where p.order_id = p_order_id
       and p.payment_method = 'BKASH'
-      and p.payment_status <> 'VERIFIED'
   ) then
-    v_requires_bkash := true;
+    if exists (
+      select 1
+      from public.payments p
+      where p.order_id = p_order_id
+        and p.payment_method = 'BKASH'
+        and p.payment_status in ('PENDING','SUBMITTED')
+    ) then
+      v_requires_bkash := true;
+    end if;
+
+    if not exists (
+      select 1
+      from public.payments p
+      where p.order_id = p_order_id
+        and p.payment_method = 'BKASH'
+        and p.payment_status = 'VERIFIED'
+    ) then
+      v_requires_bkash := true;
+    end if;
   end if;
 
   if v_requires_bkash then
